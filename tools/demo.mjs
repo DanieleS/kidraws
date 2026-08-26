@@ -8,10 +8,10 @@ const p = await b.newPage({ viewport: { width: 1180, height: 820 }, deviceScaleF
 p.on('pageerror', (e) => console.log('[pageerror]', e.message));
 const PORT = process.env.PORT || '8123';
 await p.goto(`http://127.0.0.1:${PORT}/index.html`);
-await p.waitForFunction(() => window.__coloriamo && window.__coloriamo.regions());
-await p.evaluate(() => window.__coloriamo.openPage({ id: 'pesce', name: 'p', file: 'art/pesce.svg' }));
-await p.waitForFunction(() => window.__coloriamo.regions() !== null);
-await p.evaluate(() => window.__coloriamo.clearAll());
+await p.waitForFunction(() => window.__pastellandia && window.__pastellandia.regions());
+await p.evaluate(() => window.__pastellandia.openPage({ id: 'pesce', name: 'p', file: 'art/pesce.svg' }));
+await p.waitForFunction(() => window.__pastellandia.regions() !== null);
+await p.evaluate(() => window.__pastellandia.clearAll());
 
 const toClient = (x, y) => p.evaluate(([a, c]) => {
   const el = document.getElementById('canvas'); const r = el.getBoundingClientRect();
@@ -39,22 +39,22 @@ const demo = [
   ['brillantini', '#8b5cf6', [[1000, 300], [900, 250], [820, 300]]],
 ];
 for (const [tool, color, pts] of demo) {
-  await p.evaluate(([t, c]) => { window.__coloriamo.setTool(t); window.__coloriamo.state.color = c; }, [tool, color]);
+  await p.evaluate(([t, c]) => { window.__pastellandia.setTool(t); window.__pastellandia.state.color = c; }, [tool, color]);
   await stroke(pts);
 }
 // adesivi
-await p.evaluate(() => { window.__coloriamo.setTool('sticker'); window.__coloriamo.state.sticker = '⭐'; });
+await p.evaluate(() => { window.__pastellandia.setTool('sticker'); window.__pastellandia.state.sticker = '⭐'; });
 let [sx, sy] = await toClient(300, 300); await p.mouse.click(sx, sy);
-await p.evaluate(() => { window.__coloriamo.state.sticker = '🌈'; });
+await p.evaluate(() => { window.__pastellandia.state.sticker = '🌈'; });
 [sx, sy] = await toClient(1500, 1050); await p.mouse.click(sx, sy);
-await p.evaluate(() => { window.__coloriamo.state.sticker = '🦋'; });
+await p.evaluate(() => { window.__pastellandia.state.sticker = '🦋'; });
 [sx, sy] = await toClient(430, 1050); await p.mouse.click(sx, sy);
 await p.waitForTimeout(150);
 const OUT = 'docs';
 await p.screenshot({ path: `${OUT}/anteprima.png` });
 // controllo che il pennello morbido non abbia sforato nel corpo vicino
 const bleed = await p.evaluate(() => {
-  const pc = window.__coloriamo.layers.paint.getContext('2d');
+  const pc = window.__pastellandia.layers.paint.getContext('2d');
   const at = (x, y) => pc.getImageData(x, y, 1, 1).data[3];
   return { fuori: at(1300, 1100), dentro: at(1000, 560) };
 });

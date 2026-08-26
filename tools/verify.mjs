@@ -23,7 +23,7 @@ const page = await browser.newPage({ viewport: { width: 1180, height: 820 }, dev
 page.on('console', (m) => { if (m.type() === 'error') console.log('  [console]', m.text()); });
 page.on('pageerror', (e) => console.log('  [pageerror]', e.message));
 await page.goto(BASE);
-await page.waitForFunction(() => window.__coloriamo && window.__coloriamo.regions());
+await page.waitForFunction(() => window.__pastellandia && window.__pastellandia.regions());
 
 let failures = 0;
 const fail = (msg) => { console.log(`  ✗ ${msg}`); failures++; };
@@ -40,7 +40,7 @@ async function toClient(cx, cy) {
 /** alpha del livello "paint" in un punto (0 = non colorato) */
 function alphaAt(cx, cy) {
   return page.evaluate(([x, y]) => {
-    const p = window.__coloriamo.layers.paint;
+    const p = window.__pastellandia.layers.paint;
     return p.getContext('2d').getImageData(Math.round(x), Math.round(y), 1, 1).data[3];
   }, [cx, cy]);
 }
@@ -59,13 +59,13 @@ async function drag(from, to, steps = 40) {
 
 for (const [id, probes] of Object.entries(PROBES)) {
   console.log(`\n=== ${id} ===`);
-  await page.evaluate((pid) => window.__coloriamo.openPage(
+  await page.evaluate((pid) => window.__pastellandia.openPage(
     { id: pid, name: pid, file: `art/${pid}.svg` }), id);
-  await page.waitForFunction(() => window.__coloriamo.regions() !== null);
-  await page.evaluate(() => window.__coloriamo.clearAll());
+  await page.waitForFunction(() => window.__pastellandia.regions() !== null);
+  await page.evaluate(() => window.__pastellandia.clearAll());
 
   const info = await page.evaluate(() => {
-    const R = window.__coloriamo.regions();
+    const R = window.__pastellandia.regions();
     const total = R.w * R.h;
     return {
       count: R.regions.length,
@@ -76,9 +76,9 @@ for (const [id, probes] of Object.entries(PROBES)) {
   if (info.count < 5) fail(`solo ${info.count} aree: il disegno non e' chiuso bene`);
 
   // ogni punto interno deve stare in un'area diversa dallo sfondo
-  const outside = await page.evaluate(() => window.__coloriamo.labelAt(8, 8));
+  const outside = await page.evaluate(() => window.__pastellandia.labelAt(8, 8));
   for (const [name, x, y] of probes) {
-    const lab = await page.evaluate(([px, py]) => window.__coloriamo.labelAt(px, py), [x, y]);
+    const lab = await page.evaluate(([px, py]) => window.__pastellandia.labelAt(px, py), [x, y]);
     if (lab === null) fail(`${name}: nessuna area sotto (${x},${y})`);
     else if (lab === outside) fail(`${name}: fa parte dello sfondo → il colore sborda`);
     else ok(`${name}: area #${lab}`);
@@ -86,29 +86,29 @@ for (const [id, probes] of Object.entries(PROBES)) {
 
   if (SHOTS) {
     // coloriamo qualcosa per la foto
-    await page.evaluate(() => window.__coloriamo.setTool('riempi'));
+    await page.evaluate(() => window.__pastellandia.setTool('riempi'));
     const palette = ['#ffd93d', '#4cc86a', '#3aa0ff', '#ff4d6d', '#8b5cf6'];
     for (let i = 0; i < probes.length; i++) {
-      await page.evaluate((c) => { window.__coloriamo.state.color = c; }, palette[i % palette.length]);
+      await page.evaluate((c) => { window.__pastellandia.state.color = c; }, palette[i % palette.length]);
       const [cx, cy] = await toClient(probes[i][1], probes[i][2]);
       await page.mouse.click(cx, cy);
     }
-    await page.evaluate(() => window.__coloriamo.setTool('pennarello'));
+    await page.evaluate(() => window.__pastellandia.setTool('pennarello'));
     await page.waitForTimeout(120);
     await page.screenshot({ path: `screenshots/shot-${id}.png` });
-    await page.evaluate(() => window.__coloriamo.clearAll());
+    await page.evaluate(() => window.__pastellandia.clearAll());
   }
 }
 
 /* ---- il test che conta: il tratto non deve uscire dall'area ---- */
 console.log('\n=== vincolo dei bordi (pesce) ===');
-await page.evaluate(() => window.__coloriamo.openPage({ id: 'pesce', name: 'pesce', file: 'art/pesce.svg' }));
-await page.waitForFunction(() => window.__coloriamo.regions() !== null);
+await page.evaluate(() => window.__pastellandia.openPage({ id: 'pesce', name: 'pesce', file: 'art/pesce.svg' }));
+await page.waitForFunction(() => window.__pastellandia.regions() !== null);
 await page.evaluate(() => {
-  window.__coloriamo.clearAll();
-  window.__coloriamo.setTool('pennarello');
-  window.__coloriamo.state.color = '#ff0000';
-  window.__coloriamo.state.size = 1.7;
+  window.__pastellandia.clearAll();
+  window.__pastellandia.setTool('pennarello');
+  window.__pastellandia.state.color = '#ff0000';
+  window.__pastellandia.state.size = 1.7;
 });
 
 // tratto che parte dentro il corpo e tira su fino a uscire dal foglio
@@ -121,7 +121,7 @@ if (above === 0) ok('sopra il bordo: pulito'); else fail(`sopra il bordo sbordat
 if (wayAbove === 0) ok('molto sopra il bordo: pulito'); else fail(`sbordato in alto (alpha ${wayAbove})`);
 
 // tratto dentro l'occhio, minuscolo, tirato lontanissimo
-await page.evaluate(() => { window.__coloriamo.state.color = '#0000ff'; });
+await page.evaluate(() => { window.__pastellandia.state.color = '#0000ff'; });
 await drag([1180, 500], [1750, 1050]);
 const eye = await alphaAt(1180, 505);
 const outEye = await alphaAt(1500, 800);
@@ -130,9 +130,9 @@ if (outEye === 0) ok('fuori dall\'occhio: pulito'); else fail(`sbordato fuori da
 
 // riempimento: deve fermarsi ai bordi
 await page.evaluate(() => {
-  window.__coloriamo.clearAll();
-  window.__coloriamo.setTool('riempi');
-  window.__coloriamo.state.color = '#00aa00';
+  window.__pastellandia.clearAll();
+  window.__pastellandia.setTool('riempi');
+  window.__pastellandia.state.color = '#00aa00';
 });
 const [fx, fy] = await toClient(300, 650);
 await page.mouse.click(fx, fy);
@@ -143,18 +143,18 @@ if (tail > 200) ok('coda riempita'); else fail(`coda non riempita (alpha ${tail}
 if (notTail === 0) ok('corpo intatto'); else fail(`il riempimento e' passato nel corpo (alpha ${notTail})`);
 
 // annulla
-await page.evaluate(() => window.__coloriamo.undo());
+await page.evaluate(() => window.__pastellandia.undo());
 const afterUndo = await alphaAt(300, 650);
 if (afterUndo === 0) ok('annulla funziona'); else fail(`annulla non ha ripulito (alpha ${afterUndo})`);
 
 // gomma
 await page.evaluate(() => {
-  window.__coloriamo.setTool('pennarello');
-  window.__coloriamo.state.color = '#ff00ff';
+  window.__pastellandia.setTool('pennarello');
+  window.__pastellandia.state.color = '#ff00ff';
 });
 await drag([910, 650], [910, 500]);
 const painted = await alphaAt(910, 600);
-await page.evaluate(() => window.__coloriamo.setTool('gomma'));
+await page.evaluate(() => window.__pastellandia.setTool('gomma'));
 await drag([910, 650], [910, 500]);
 const erased = await alphaAt(910, 600);
 if (painted > 200 && erased === 0) ok('gomma funziona'); else fail(`gomma: prima ${painted}, dopo ${erased}`);

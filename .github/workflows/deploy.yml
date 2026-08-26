@@ -21,7 +21,7 @@ on:
   workflow_dispatch:
 
 env:
-  CF_PROJECT: kidraws
+  CF_PROJECT: pastellandia
 
 jobs:
   deploy:

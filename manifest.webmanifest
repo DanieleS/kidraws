@@ -1,7 +1,7 @@
 {
-  "name": "Coloriamo!",
-  "short_name": "Coloriamo",
-  "description": "Album da colorare con la Apple Pencil.",
+  "name": "Pastellandia",
+  "short_name": "Pastellandia",
+  "description": "Il paese dei pastelli: album da colorare con la Apple Pencil.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

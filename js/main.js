@@ -681,7 +681,7 @@ if ('serviceWorker' in navigator && window.isSecureContext) {
 }
 
 // comodo per i test automatici e per smanettare dalla console
-window.__coloriamo = {
+window.__pastellandia = {
   state, regions: () => regions, openPage, undo, clearAll, setTool,
   layers: { view, art, paint, stroke, masked },
   labelAt: (x, y) => labelAt(regions, x, y),

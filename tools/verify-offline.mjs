@@ -27,7 +27,7 @@ const context = await browser.newContext({ viewport: { width: 1180, height: 820 
 const page = await context.newPage();
 page.on('pageerror', (e) => console.log('  [pageerror]', e.message));
 
-const pronta = () => page.waitForFunction(() => window.__coloriamo && window.__coloriamo.regions());
+const pronta = () => page.waitForFunction(() => window.__pastellandia && window.__pastellandia.regions());
 const nCarte = () => page.evaluate(() => document.querySelectorAll('#gallery .card').length);
 
 try {
@@ -51,7 +51,7 @@ try {
   await context.setOffline(true);
   await page.reload();
   await pronta();
-  const aree = await page.evaluate(() => window.__coloriamo.regions().regions.length);
+  const aree = await page.evaluate(() => window.__pastellandia.regions().regions.length);
   aree > 5 ? ok(`l'app parte offline e riconosce ${aree} aree`) : fail(`offline rotta (${aree} aree)`);
   const carteOffline = await nCarte();
   carteOffline === 6 ? ok('galleria completa offline (6 disegni)') : fail(`galleria offline con ${carteOffline} disegni`);

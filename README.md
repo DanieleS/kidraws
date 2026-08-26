@@ -1,8 +1,8 @@
-# Coloriamo!
+# Pastellandia
 
 Album da colorare per iPad, pensato per una bimba piccola con la Apple Pencil.
 Il colore **non esce dai bordi**: quando appoggi la penna dentro un'area, il
-tratto resta dentro quell'area finché non solleci la penna.
+tratto resta dentro quell'area finché non sollevi la penna.
 
 ![anteprima](docs/anteprima.png)
 
@@ -80,7 +80,7 @@ lanciare. Il deploy dura una decina di secondi e nel dashboard vedi la lista con
 il commit di ognuno; "Retry deployment" rifà l'ultimo senza bisogno di un commit
 nuovo.
 
-Ottieni un indirizzo `https://kidraws.pages.dev`. Poi sull'iPad: Safari →
+Ottieni un indirizzo `https://pastellandia.pages.dev`. Poi sull'iPad: Safari →
 Condividi → **Aggiungi a Home**. Da lì parte a schermo pieno, senza barre, e
 funziona anche senza rete.
 

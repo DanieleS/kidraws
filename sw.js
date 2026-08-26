@@ -9,7 +9,7 @@
  * Non ricarichiamo la pagina da soli: se lo facessimo mentre la bimba sta
  * colorando le sparirebbe il disegno sotto le mani.
  */
-const CACHE_VERSION = 'coloriamo-v2';
+const CACHE_VERSION = 'pastellandia-v1';
 const ASSETS = [
   './',
   './index.html',

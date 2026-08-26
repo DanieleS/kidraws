@@ -17,9 +17,9 @@ const cdp = await context.newCDPSession(page);
 
 const PORT = process.env.PORT || '8123';
 await page.goto(`http://127.0.0.1:${PORT}/index.html`);
-await page.waitForFunction(() => window.__coloriamo && window.__coloriamo.regions());
-await page.evaluate(() => window.__coloriamo.openPage({ id: 'pesce', name: 'p', file: 'art/pesce.svg' }));
-await page.waitForFunction(() => window.__coloriamo.regions() !== null);
+await page.waitForFunction(() => window.__pastellandia && window.__pastellandia.regions());
+await page.evaluate(() => window.__pastellandia.openPage({ id: 'pesce', name: 'p', file: 'art/pesce.svg' }));
+await page.waitForFunction(() => window.__pastellandia.regions() !== null);
 
 let failures = 0;
 const ok = (m) => console.log(`  ✓ ${m}`);
@@ -33,7 +33,7 @@ const toClient = (x, y) => page.evaluate(([a, b]) => {
 
 /** quanti pixel colorati ci sono nel corpo del pesce */
 const painted = () => page.evaluate(() => {
-  const d = window.__coloriamo.layers.paint.getContext('2d').getImageData(900, 560, 260, 200).data;
+  const d = window.__pastellandia.layers.paint.getContext('2d').getImageData(900, 560, 260, 200).data;
   let n = 0;
   for (let i = 3; i < d.length; i += 4) if (d[i] > 40) n++;
   return n;
@@ -41,10 +41,10 @@ const painted = () => page.evaluate(() => {
 
 async function reset() {
   await page.evaluate(() => {
-    window.__coloriamo.clearAll();
-    window.__coloriamo.setTool('pennarello');
-    window.__coloriamo.state.color = '#ff0000';
-    window.__coloriamo.state.size = 1.7;
+    window.__pastellandia.clearAll();
+    window.__pastellandia.setTool('pennarello');
+    window.__pastellandia.state.color = '#ff0000';
+    window.__pastellandia.state.size = 1.7;
   });
   await page.waitForTimeout(30);
 }
@@ -112,7 +112,7 @@ await reset();
 await drawTouch();
 n = await painted();
 n > 2000 ? ok(`disegna col dito (${n} px)`) : fail(`touch non disegna (${n} px)`);
-let solo = await page.evaluate(() => window.__coloriamo.state.penOnly);
+let solo = await page.evaluate(() => window.__pastellandia.state.penOnly);
 solo === false ? ok('il dito non accende "solo Pencil"') : fail('il dito ha acceso "solo Pencil"');
 
 console.log('\n=== Apple Pencil ===');
@@ -120,7 +120,7 @@ await reset();
 await drawPen();
 n = await painted();
 n > 2000 ? ok(`disegna con la penna (${n} px)`) : fail(`penna non disegna (${n} px)`);
-solo = await page.evaluate(() => window.__coloriamo.state.penOnly);
+solo = await page.evaluate(() => window.__pastellandia.state.penOnly);
 solo === true ? ok('la penna accende "solo Pencil" da sola') : fail('palm rejection non attivata');
 
 console.log('\n=== palmo ignorato dopo la penna ===');
@@ -134,7 +134,7 @@ await page.evaluate(() => {
   const b = [...document.querySelectorAll('#tools .btn')].find((x) => x.title.startsWith('Solo Pencil'));
   b.click();
 });
-solo = await page.evaluate(() => window.__coloriamo.state.penOnly);
+solo = await page.evaluate(() => window.__pastellandia.state.penOnly);
 solo === false ? ok('pulsante ✋ spegne "solo Pencil"') : fail('il pulsante non ha spento la modalita');
 await reset();
 await drawTouch();

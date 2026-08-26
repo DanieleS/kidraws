@@ -5,7 +5,7 @@
  * severo sulla quota. IndexedDB tiene Blob nativi senza base64.
  */
 
-const DB_NAME = 'coloriamo';
+const DB_NAME = 'pastellandia';
 const STORE = 'disegni';
 let dbPromise = null;
 
