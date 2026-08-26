@@ -56,7 +56,7 @@ def polpo():
     for c in ((1480, 210, 62), (1610, 110, 40), (1400, 96, 28)):
         shapes.append(Circ(*c).svg())
     probes += [('bolla', (1480, 210))]
-    shapes.append(waves(1230, 120, 700, 55, 2))
+    shapes.append(waves(1235))
     return shapes, black, probes
 
 
@@ -92,7 +92,7 @@ def tartaruga():
     e, p = occhio(1350, 430, 44)
     shapes.append(e)
     shapes.append(curve((1400, 505), (1350, 535), (1300, 522)))
-    shapes.append(waves(1235, 140, 780, 55, 2))
+    shapes.append(waves(1240))
     probes.append(('occhio', (1350, 400)))
     return shapes, [p], probes
 
@@ -168,7 +168,7 @@ def balena():
     e, p = occhio(1160, 560, 50)
     shapes.append(e)
     shapes.append(curve((1265, 690), (1215, 740), (1140, 728)))
-    shapes.append(waves(1240, 150, 800, 55, 2))
+    shapes.append(waves(1245))
     probes.append(('occhio', (1160, 522)))
     return shapes, [p], probes
 
@@ -189,9 +189,8 @@ def brontosauro():
     shapes.append(svg)
     probes.append(('coda', pr))
 
-    for i, (a1, a2, ln) in enumerate(((18, 46, 240), (56, 82, 255),
-                                      (100, 126, 255), (136, 162, 240))):
-        svg, pr = leg(body, a1, a2, ln)
+    for i, (a1, a2) in enumerate(((18, 46), (56, 82), (100, 126), (136, 162))):
+        svg, pr = leg(body, a1, a2, to_y=1197)
         shapes.append(svg)
         probes.append((f'zampa{i + 1}', pr))
 
@@ -226,9 +225,8 @@ def triceratopo():
     shapes.append(svg)
     probes.append(('coda', pr))
 
-    for i, (a1, a2, ln) in enumerate(((20, 48, 235), (58, 84, 250),
-                                      (100, 126, 250), (136, 162, 235))):
-        svg, pr = leg(body, a1, a2, ln)
+    for i, (a1, a2) in enumerate(((20, 48), (58, 84), (100, 126), (136, 162))):
+        svg, pr = leg(body, a1, a2, to_y=1197)
         shapes.append(svg)
         probes.append((f'zampa{i + 1}', pr))
 
@@ -262,8 +260,8 @@ def trex():
     shapes.append(svg)
     probes.append(('braccio', pr))
 
-    for i, (a1, a2, ln) in enumerate(((22, 58, 290), (100, 136, 290))):
-        svg, pr = leg(body, a1, a2, ln, foot=25)
+    for i, (a1, a2) in enumerate(((22, 58), (100, 136))):
+        svg, pr = leg(body, a1, a2, foot=25, to_y=1207)
         shapes.append(svg)
         probes.append((f'zampa{i + 1}', pr))
 

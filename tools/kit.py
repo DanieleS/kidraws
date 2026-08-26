@@ -138,10 +138,12 @@ def fin(shape, a1, a2, length, lean=0.0, bulge=25.0, probe_t=0.34):
     return taper(shape, a1, a2, tip, bulge, -bulge, probe_t)
 
 
-def leg(shape, a1, a2, length, foot=0.0, lean=0.0):
+def leg(shape, a1, a2, length=0.0, foot=0.0, lean=0.0, to_y=None):
     """
     Zampa: due lati che scendono dal contorno e un piede arrotondato in fondo.
     `lean` sposta il piede in orizzontale, `foot` lo allarga.
+    Con `to_y` il piede finisce a quella quota: usando la stessa per tutte le
+    zampe l'animale poggia sul terreno invece di bucarlo.
     """
     p1, p2 = shape.at(a1), shape.at(a2)
     # gli angoli crescenti possono andare verso sinistra o verso destra a
@@ -151,7 +153,7 @@ def leg(shape, a1, a2, length, foot=0.0, lean=0.0):
         p1, p2 = p2, p1
     half = abs(p2[0] - p1[0]) / 2 + foot
     cx = (p1[0] + p2[0]) / 2 + lean
-    y = max(p1[1], p2[1]) + length
+    y = to_y if to_y is not None else max(p1[1], p2[1]) + length
     l, rr = cx - half, cx + half
     d = (f'M {r(p1[0])} {r(p1[1])} L {r(l)} {r(y - 45)} '
          f'Q {r(l)} {r(y)} {r(l + 55)} {r(y)} L {r(rr - 55)} {r(y)} '
@@ -186,7 +188,7 @@ def ground(y):
     return f'<path d="M -30 {y} L {W + 30} {y}"/>'
 
 
-def waves(y, x0=120, x1=760, amp=60, n=2):
+def waves(y, x0=150, x1=1670, amp=45, n=4):
     d = f'M {r(x0)} {r(y)}'
     step = (x1 - x0) / n
     for i in range(n):
