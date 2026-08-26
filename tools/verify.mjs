@@ -5,7 +5,8 @@
  */
 import { chromium } from 'playwright';
 
-const BASE = 'http://127.0.0.1:8123/index.html';
+const PORT = process.env.PORT || '8123';
+const BASE = `http://127.0.0.1:${PORT}/index.html`;
 const SHOTS = process.argv.includes('--screenshots');
 
 const PROBES = {

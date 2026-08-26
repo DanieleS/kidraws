@@ -1,0 +1,24 @@
+# Cloudflare Pages: header per file statici.
+# index.html, sw.js, js e css devono rivalidare, altrimenti un deploy nuovo
+# resta invisibile. Con l'ETag la rivalidazione costa un 304, quindi e' gratis.
+
+/sw.js
+  Cache-Control: no-cache
+
+/index.html
+  Cache-Control: no-cache
+
+/manifest.webmanifest
+  Cache-Control: no-cache
+
+/js/*
+  Cache-Control: no-cache
+
+/css/*
+  Cache-Control: no-cache
+
+/art/*
+  Cache-Control: public, max-age=3600
+
+/icons/*
+  Cache-Control: public, max-age=86400

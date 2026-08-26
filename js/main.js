@@ -674,7 +674,9 @@ const lastId = localStorage.getItem('ultimaPagina');
 const first = PAGES.find((p) => p.id === lastId) || PAGES[0];
 openPage(first).catch(showError);
 
-if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+// isSecureContext e' esattamente la condizione che serve: vero su https, su
+// localhost e su 127.0.0.1, falso su file:// e su http in rete locale.
+if ('serviceWorker' in navigator && window.isSecureContext) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 

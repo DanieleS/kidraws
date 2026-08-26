@@ -15,7 +15,8 @@ const page = await context.newPage();
 page.on('pageerror', (e) => console.log('  [pageerror]', e.message));
 const cdp = await context.newCDPSession(page);
 
-await page.goto('http://127.0.0.1:8123/index.html');
+const PORT = process.env.PORT || '8123';
+await page.goto(`http://127.0.0.1:${PORT}/index.html`);
 await page.waitForFunction(() => window.__coloriamo && window.__coloriamo.regions());
 await page.evaluate(() => window.__coloriamo.openPage({ id: 'pesce', name: 'p', file: 'art/pesce.svg' }));
 await page.waitForFunction(() => window.__coloriamo.regions() !== null);

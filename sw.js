@@ -1,6 +1,15 @@
-/* Service worker: cache-first, cosi' l'app funziona anche senza rete.
-   Quando aggiungi o cambi file, alza CACHE_VERSION. */
-const CACHE_VERSION = 'coloriamo-v1';
+/**
+ * Service worker: l'app funziona anche senza rete e si aggiorna da sola.
+ *
+ * Strategia "stale-while-revalidate": rispondiamo subito con la copia in cache
+ * (avvio istantaneo, e offline funziona) e in parallelo scarichiamo la versione
+ * nuova per la volta dopo. Cosi' un deploy arriva sull'iPad al secondo avvio,
+ * senza dover toccare CACHE_VERSION a ogni push.
+ *
+ * Non ricarichiamo la pagina da soli: se lo facessimo mentre la bimba sta
+ * colorando le sparirebbe il disegno sotto le mani.
+ */
+const CACHE_VERSION = 'coloriamo-v2';
 const ASSETS = [
   './',
   './index.html',
@@ -40,16 +49,24 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
-  e.respondWith(
-    caches.match(e.request).then((hit) => {
-      if (hit) return hit;
-      return fetch(e.request).then((res) => {
-        if (res.ok && new URL(e.request.url).origin === location.origin) {
-          const copy = res.clone();
-          caches.open(CACHE_VERSION).then((c) => c.put(e.request, copy));
-        }
+  if (new URL(e.request.url).origin !== location.origin) return;
+
+  e.respondWith((async () => {
+    const cache = await caches.open(CACHE_VERSION);
+    const cached = await cache.match(e.request);
+
+    const fresh = fetch(e.request)
+      .then((res) => {
+        if (res && res.ok) cache.put(e.request, res.clone());
         return res;
-      });
-    })
-  );
+      })
+      .catch(() => null);
+
+    if (cached) {
+      // aggiorna in sottofondo per il prossimo avvio
+      try { e.waitUntil(fresh); } catch { /* evento già chiuso: pazienza */ }
+      return cached;
+    }
+    return (await fresh) || new Response('offline', { status: 503 });
+  })());
 });

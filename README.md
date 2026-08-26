@@ -65,13 +65,37 @@ o qualsiasi altra cosa: `python3 -m http.server 8123`, `npx serve`, ecc.
 `http://<ip-del-computer>:8123` in Safari sull'iPad. Funziona tutto tranne
 l'uso offline (il service worker richiede HTTPS).
 
-**Opzione buona: GitHub Pages.** Sono file statici, non c'è niente da compilare.
-Nelle impostazioni del repo → Pages → Deploy from a branch → scegli il branch e
-`/ (root)`. Dopo un minuto hai un indirizzo `https://…github.io/kidraws/`.
-Poi sull'iPad: Safari → Condividi → **Aggiungi a Home**. Da lì parte a schermo
-pieno, senza barre, e funziona anche senza rete.
+**Opzione buona: Cloudflare Pages.** Sono file statici, non c'è niente da
+compilare. Collegato il repo, la configurazione è:
 
-Netlify e Vercel vanno bene uguale (trascini la cartella e sei online).
+| campo | valore |
+|---|---|
+| Framework preset | **None** |
+| Build command | **vuoto** |
+| Build output directory | **/** (la radice del repo) |
+| Production branch | **main** |
+
+Da lì in poi **ogni push su `main` fa un deploy da solo**: non c'è un comando da
+lanciare. Il deploy dura una decina di secondi e nel dashboard vedi la lista con
+il commit di ognuno; "Retry deployment" rifà l'ultimo senza bisogno di un commit
+nuovo.
+
+Ottieni un indirizzo `https://kidraws.pages.dev`. Poi sull'iPad: Safari →
+Condividi → **Aggiungi a Home**. Da lì parte a schermo pieno, senza barre, e
+funziona anche senza rete.
+
+Due cose da controllare la prima volta:
+
+- Il **production branch** deve essere `main`. Cloudflare propone il branch di
+  default del repo, che all'inizio qui non era `main`: se il deploy non parte
+  quando fai push, è quasi sempre questo.
+- Se il log del deploy prova a installare le dipendenze e si lamenta, è per il
+  `package.json` (che serve solo ai test, non all'app). Lascia il build command
+  vuoto; se insiste, in Settings → Environment variables aggiungi
+  `CI = false`, oppure sposta i test in un repo a parte.
+
+GitHub Pages, Netlify e Vercel vanno bene uguale: sempre nessun build, output la
+radice.
 
 ## Come funziona il vincolo dei bordi
 
@@ -114,7 +138,8 @@ canvas   quello visibile: bianco + paint + masked + art + adesivi
 1. Metti il file in `art/`. Vanno bene SVG e anche PNG/JPG (linee scure su fondo
    chiaro), quindi puoi usare line art scaricata.
 2. Aggiungi una riga in `js/pages.js`.
-3. Aggiungi il file alla lista in `sw.js` e alza `CACHE_VERSION`.
+3. Aggiungi il file alla lista in `sw.js` (così è disponibile offline al primo
+   avvio; non serve alzare `CACHE_VERSION`).
 
 Requisiti del disegno:
 
@@ -130,12 +155,32 @@ Requisiti del disegno:
 
 Poi lancia i test: dicono subito se un disegno perde.
 
+## Aggiornamenti e uso offline
+
+Il service worker usa una strategia **stale-while-revalidate**: risponde subito
+con la copia in cache — quindi l'avvio è istantaneo e senza rete funziona tutto —
+e in parallelo scarica la versione nuova per l'avvio successivo. In pratica: fai
+push, Cloudflare deploya, e **al secondo avvio** l'iPad ha la versione nuova.
+
+Non ricarica la pagina da sé: farlo mentre la bimba colora le cancellerebbe il
+disegno sotto le mani.
+
+Il file `_headers` dice a Cloudflare di far rivalidare `index.html`, `sw.js`, i
+js e i css (con l'ETag costa un 304), mentre disegni e icone possono stare in
+cache più a lungo. Senza quello, la CDN potrebbe servire file vecchi al service
+worker e l'aggiornamento non arriverebbe mai.
+
+Offline funziona solo in **contesto sicuro**: https, `localhost` o `127.0.0.1`.
+Su `http://<ip-del-computer>:8123` l'app va, ma senza service worker e senza
+offline.
+
 ## Test
 
 ```bash
 npm start &            # serve il server attivo
 npm run verify         # aree dei disegni + vincolo dei bordi
 npm run verify:input   # mouse, dito, Pencil, pressione, palm rejection
+npm run verify:offline # service worker: avvio senza rete e auto-aggiornamento
 npm run screenshots    # come verify, e salva le immagini in screenshots/
 ```
 
@@ -150,6 +195,12 @@ emulato) e con la penna, e controlla che tutti e tre lascino il segno; poi che l
 penna accenda il palm rejection da sola, che dopo il dito venga davvero ignorato,
 che il pulsante ✋ lo riabiliti, e che una pressione leggera lasci un tratto piu'
 sottile di una forte.
+
+`tools/verify-offline.mjs` installa il service worker, **stacca la rete** e
+verifica che l'app parta comunque con tutti i disegni; poi modifica un file,
+ricarica una prima volta (deve servire la copia in cache) e una seconda (deve
+aver preso la versione nuova). È il test che dimostra che un tuo deploy arriva
+davvero sull'iPad.
 
 ## Struttura
 
@@ -166,6 +217,8 @@ art/*.svg               i disegni
 sw.js                   service worker (offline)
 tools/verify.mjs        test: aree dei disegni e vincolo dei bordi
 tools/verify-input.mjs  test: mouse, dito, Pencil, palm rejection
+tools/verify-offline.mjs test: offline e aggiornamento dopo un deploy
+_headers                header di cache per Cloudflare Pages
 tools/demo.mjs          genera docs/anteprima.png
 tools/make_icons.py     genera le icone PNG (solo zlib, zero dipendenze)
 ```
