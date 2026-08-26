@@ -142,6 +142,7 @@ async function openPage(page) {
   const dw = iw * scala;
   const dh = ih * scala;
   artCtx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
+  soloInchiostro();
   paintCtx.clearRect(0, 0, W, H);
   strokeCtx.clearRect(0, 0, W, H);
   maskedCtx.clearRect(0, 0, W, H);
@@ -169,6 +170,34 @@ async function openPage(page) {
   localStorage.setItem('ultimaPagina', page.id);
   setLoading(false);
   invalidate();
+}
+
+/**
+ * Tiene solo l'inchiostro del disegno, buttando il fondo.
+ *
+ * Serve per la line art raster: un PNG scaricato ha il fondo bianco OPACO, e
+ * siccome le linee stanno sopra il livello del colore, quel bianco copriva
+ * tutto quello che veniva colorato. Qui ogni pixel diventa nero con
+ * trasparenza pari a quanto e' scuro: il fondo sparisce, le linee restano e
+ * l'antialiasing si conserva.
+ *
+ * La formula tiene conto dell'alpha di partenza (colore visto su bianco),
+ * quindi va bene anche per i nostri SVG, che il fondo trasparente lo hanno
+ * gia': per loro e' quasi un'operazione a vuoto.
+ */
+function soloInchiostro() {
+  const img = artCtx.getImageData(0, 0, W, H);
+  const d = img.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const a = d[i + 3] / 255;
+    const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+    const suBianco = lum * a + 255 * (1 - a);
+    d[i] = 0;
+    d[i + 1] = 0;
+    d[i + 2] = 0;
+    d[i + 3] = 255 - Math.round(suBianco);
+  }
+  artCtx.putImageData(img, 0, 0);
 }
 
 /* ---------- maschere ---------- */

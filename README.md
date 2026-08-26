@@ -135,7 +135,7 @@ e per cambiare area bisogna sollevare la penna.
 I livelli (tutti 1820×1300):
 
 ```
-art      linee nere del disegno
+art      linee nere del disegno (il fondo viene reso trasparente)
 paint    il colore messo dalla bimba  ← è questo che si salva
 stroke   il tratto in corso, grezzo
 masked   il tratto in corso ritagliato
@@ -193,6 +193,36 @@ fondo chiaro.
 deformarlo, quindi un A4 verticale o un quadrato vanno bene — restano solo dei
 margini bianchi ai lati, che diventano sfondo colorabile. Il collaudo lo segnala
 con `!` invece di bocciarlo.
+
+### Convertire e semplificare un raster
+
+Un PNG funziona cosi' com'e', ma vettorizzarlo conviene: le linee restano
+nitide a qualunque dimensione e si possono buttare i dettagli troppo fini.
+
+```bash
+npm run import-art -- scaricato.png art/nuovo.svg --minarea=3500
+npm run map-art -- art/nuovo.svg      # mappa a colori di tutte le aree
+```
+
+`tools/import-art.mjs` binarizza, ispessisce le linee se chiesto, **chiude le
+areole bianche sotto `--minarea` pixel** e poi vettorizza con potrace. Il terzo
+passo e' la semplificazione vera: la "pulizia" di potrace scarta le macchie
+NERE, mentre le schegge che danno noia a noi sono piccole aree BIANCHE (riflessi
+negli occhi, buchi delle lettere, nervature). Chiudendole diventano linea, e
+restano solo le aree che una mano di tre anni riesce a colorare.
+
+Su una pagina d'esempio di 1447x2048: 26 schegge col PNG originale, 10 dopo
+l'importazione con `--minarea=3500`, mantenendo tutte le 14 aree buone.
+Alzando troppo `--minarea` si perde: a 6000 zampe e braccia si riempiono di nero.
+
+`tools/map-art.mjs` riempie ogni area con un colore diverso e salva un PNG:
+serve a **vedere** se un disegno si colora bene, cosa che i numeri di check-art
+non dicono. Quello che resta bianco non e' colorabile.
+
+Un avvertimento sul diritto d'autore: le pagine dei siti per bambini sono
+protette e quasi sempre consentono l'uso personale ma non la redistribuzione.
+Tienile in `_prove/` (ignorata da git) per l'iPad di casa; non metterle in
+`art/`, perche' da lì finiscono committate e pubblicate sull'indirizzo pubblico.
 
 Cosa guardare quando scegli una raccolta:
 
@@ -261,6 +291,7 @@ npm run verify         # aree dei disegni + vincolo dei bordi
 npm run verify:input   # mouse, dito, Pencil, pressione, palm rejection
 npm run verify:offline # service worker: avvio senza rete e auto-aggiornamento
 npm run check-art art/*.svg   # verdetto su un disegno qualsiasi
+npm run map-art art/*.svg     # mappa visiva delle aree colorabili
 npm run screenshots    # come verify, e salva le immagini in screenshots/
 ```
 
@@ -313,6 +344,8 @@ tools/demo.mjs          genera docs/anteprima.png
 tools/kit.py            stile di casa + geometria degli attacchi
 tools/draw_pages.py     i disegni generati, e tools/probes.json
 tools/check-art.mjs     verdetto su line art qualsiasi, anche di altri
+tools/map-art.mjs       mappa a colori delle aree, per guardarla
+tools/import-art.mjs    raster -> SVG vettorizzato e semplificato
 tools/make_icons.py     genera le icone PNG (solo zlib, zero dipendenze)
 ```
 
