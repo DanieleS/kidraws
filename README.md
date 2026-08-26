@@ -94,8 +94,16 @@ Due cose da controllare la prima volta:
   vuoto; se insiste, in Settings → Environment variables aggiungi
   `CI = false`, oppure sposta i test in un repo a parte.
 
-GitHub Pages, Netlify e Vercel vanno bene uguale: sempre nessun build, output la
-radice.
+**Alternativa piu' rapida: GitHub Pages.** Zero servizi esterni da autorizzare:
+Settings -> Pages -> Source "Deploy from a branch" -> `main` + `/ (root)`.
+Dopo un minuto hai `https://danieles.github.io/kidraws/` e ogni push su `main`
+ridistribuisce da solo. Unica differenza: `_headers` non viene letto (e' un file
+specifico di Cloudflare e Netlify), quindi un aggiornamento arriva sull'iPad
+entro qualche minuto invece che subito. Il file `.nojekyll` nella radice serve a
+questo: senza, GitHub proverebbe a passare il sito da Jekyll, che ignora i file
+che iniziano con `_`.
+
+Netlify e Vercel vanno bene uguale: sempre nessun build, output la radice.
 
 ## Come funziona il vincolo dei bordi
 
