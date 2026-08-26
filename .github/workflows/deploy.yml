@@ -3,16 +3,15 @@
 # Parte a ogni push su main, e si puo' lanciare a mano dal tab "Actions" di
 # GitHub (comodo dal telefono: c'e' il pulsante "Run workflow").
 #
-# Serve una volta sola:
-#   1. su Cloudflare crea il progetto con "Upload your static files",
-#      chiamalo esattamente come CF_PROJECT qui sotto
-#   2. metti due secrets nel repo (Settings -> Secrets and variables -> Actions):
-#      CLOUDFLARE_API_TOKEN   token con permesso "Cloudflare Pages: Edit"
-#      CLOUDFLARE_ACCOUNT_ID  la stringa che vedi nell'URL della dashboard,
-#                             subito dopo dash.cloudflare.com/
+# Serve una volta sola: due secrets nel repo
+# (Settings -> Secrets and variables -> Actions):
+#   CLOUDFLARE_API_TOKEN   token con permesso "Cloudflare Pages: Edit"
+#   CLOUDFLARE_ACCOUNT_ID  la stringa nell'URL della dashboard, subito dopo
+#                          dash.cloudflare.com/
 #
-# Nota: il progetto va creato come "direct upload", non collegato a Git.
-# Un progetto Pages collegato a Git rifiuta i deploy da riga di comando.
+# Il progetto Pages viene creato dal workflow al primo giro, quindi sulla
+# dashboard non c'e' niente da preparare. Viene creato come "direct upload":
+# un progetto collegato a Git rifiuterebbe i deploy da riga di comando.
 
 name: Deploy
 
@@ -32,6 +31,16 @@ jobs:
       deployments: write
     steps:
       - uses: actions/checkout@v4
+
+      # Al primo giro crea il progetto; dai giri dopo esiste gia' e questo
+      # passo fallisce senza conseguenze.
+      - name: Crea il progetto Pages se non esiste
+        continue-on-error: true
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages project create ${{ env.CF_PROJECT }} --production-branch=main
 
       # Copiamo solo cio' che serve all'app: fuori test, README e strumenti.
       - name: Prepara i file da pubblicare

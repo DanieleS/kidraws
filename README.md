@@ -191,20 +191,19 @@ account Cloudflare), c'e' una strada che non passa dalla dashboard:
 `.github/workflows/deploy.yml`. Parte a ogni push su `main` e si puo' lanciare a
 mano dal tab **Actions** di GitHub — pulsante "Run workflow", comodo dal telefono.
 
-Da fare una volta sola:
+Da fare una volta sola, e sulla dashboard Cloudflare non c'e' niente da
+preparare: il progetto Pages lo crea il workflow al primo giro.
 
-1. Su Cloudflare crea il progetto con **Upload your static files** e chiamalo
-   `kidraws`. Serve solo a far esistere il progetto: il contenuto lo mettera' il
-   workflow. Deve essere un progetto **direct upload**, non collegato a Git —
-   un progetto collegato a Git rifiuta i deploy da riga di comando.
-2. Crea un API token: **My Profile -> API Tokens -> Create Token**, permesso
-   *Cloudflare Pages: Edit*.
-3. L'**account ID** e' la stringa nell'URL della dashboard subito dopo
+1. API token: **My Profile -> API Tokens -> Create Token -> Create Custom
+   Token**, e come permesso **Account -> Cloudflare Pages -> Edit**. Il token si
+   vede una volta sola: copialo subito.
+2. **Account ID**: la stringa nell'URL della dashboard subito dopo
    `dash.cloudflare.com/`.
-4. Su GitHub: **Settings -> Secrets and variables -> Actions -> New repository
+3. Su GitHub: **Settings -> Secrets and variables -> Actions -> New repository
    secret**, due volte:
    - `CLOUDFLARE_API_TOKEN`
    - `CLOUDFLARE_ACCOUNT_ID`
+4. **Actions -> Deploy -> Run workflow**.
 
 Da lì in poi ogni push va online da solo. Il workflow pubblica solo i file che
 servono all'app (19 in tutto): test, README e strumenti restano fuori.
