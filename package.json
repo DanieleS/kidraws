@@ -7,6 +7,7 @@
   "scripts": {
     "start": "npx --yes http-server -p 8123 -c-1 .",
     "verify": "node tools/verify.mjs",
+    "verify:input": "node tools/verify-input.mjs",
     "screenshots": "node tools/verify.mjs --screenshots",
     "anteprima": "node tools/demo.mjs",
     "icone": "python3 tools/make_icons.py"

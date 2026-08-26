@@ -30,8 +30,23 @@ Quindi: parti da qui. Se un giorno la cosa cresce (tante pagine, sincronizzazion
 vendita sullo Store) il porting nativo si fa, ma è un'altra settimana di lavoro
 per vantaggi che lei non noterà.
 
-**Palm rejection**: appena l'app vede un evento della Pencil passa in "solo
-Pencil" e ignora dita e palmo. Il pulsante ✋/✏️ in alto a destra lo commuta a mano.
+## Mouse, dito, Pencil
+
+Si disegna con tutti e tre, quindi puoi provarla sul computer col mouse prima di
+metterla sull'iPad.
+
+C'e' pero' una regola voluta, il **palm rejection**: appena l'app vede un evento
+della Pencil passa in "solo Pencil" e da quel momento ignora dita e palmo, cosi'
+la mano appoggiata sullo schermo non lascia segni. Il pulsante ✋/✏️ in alto a
+destra lo spegne e riaccende; la modalita' non viene ricordata tra una sessione e
+l'altra, quindi ogni volta che riapre l'app il dito funziona di nuovo finche' non
+tocca la Pencil.
+
+Sullo spessore del tratto: la Pencil da' la pressione vera, dito e mouse usano un
+valore fisso a metà scala. Le tre dimensioni S/M/L nella barra valgono per tutti.
+
+`npm run verify:input` verifica tutto questo in Chromium (mouse, touch emulato,
+penna con pressione via CDP), palm rejection compreso.
 
 ## Provarla sul computer
 
@@ -118,9 +133,10 @@ Poi lancia i test: dicono subito se un disegno perde.
 ## Test
 
 ```bash
-npm start &          # serve il server attivo
-npm run verify       # controlla aree e vincolo dei bordi in Chromium
-npm run screenshots  # come sopra, e salva le immagini in screenshots/
+npm start &            # serve il server attivo
+npm run verify         # aree dei disegni + vincolo dei bordi
+npm run verify:input   # mouse, dito, Pencil, pressione, palm rejection
+npm run screenshots    # come verify, e salva le immagini in screenshots/
 ```
 
 `tools/verify.mjs` apre l'app in Chromium (Playwright), per ogni disegno conta le
@@ -128,6 +144,12 @@ aree colorabili e verifica che dei punti noti (occhio, coda, orecchio, prato…)
 **non** finiscano nell'area di sfondo. Poi simula tratti che partono dentro una
 zona e tirano fuori dal foglio, e controlla pixel per pixel che fuori sia rimasto
 pulito. Copre anche riempimento, annulla e gomma.
+
+`tools/verify-input.mjs` disegna lo stesso tratto col mouse, col dito (touch
+emulato) e con la penna, e controlla che tutti e tre lascino il segno; poi che la
+penna accenda il palm rejection da sola, che dopo il dito venga davvero ignorato,
+che il pulsante ✋ lo riabiliti, e che una pressione leggera lasci un tratto piu'
+sottile di una forte.
 
 ## Struttura
 
@@ -142,7 +164,8 @@ js/storage.js           IndexedDB per i disegni in corso
 js/pages.js             elenco dei disegni
 art/*.svg               i disegni
 sw.js                   service worker (offline)
-tools/verify.mjs        test automatici
+tools/verify.mjs        test: aree dei disegni e vincolo dei bordi
+tools/verify-input.mjs  test: mouse, dito, Pencil, palm rejection
 tools/demo.mjs          genera docs/anteprima.png
 tools/make_icons.py     genera le icone PNG (solo zlib, zero dipendenze)
 ```
