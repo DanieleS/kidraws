@@ -4,19 +4,15 @@
  * uso: node tools/verify.mjs [--screenshots]
  */
 import { chromium } from 'playwright';
+import { readFileSync } from 'node:fs';
 
 const PORT = process.env.PORT || '8123';
 const BASE = `http://127.0.0.1:${PORT}/index.html`;
 const SHOTS = process.argv.includes('--screenshots');
 
-const PROBES = {
-  pesce:     [['corpo', 910, 650], ['coda', 300, 650], ['occhio', 1180, 500], ['bolla', 1560, 270], ['pinna', 900, 300]],
-  gatto:     [['testa', 910, 400], ['corpo', 910, 1000], ['orecchio', 703, 243], ['naso', 910, 630], ['coda', 1390, 957]],
-  fiore:     [['petalo', 910, 220], ['centro', 910, 560], ['stelo', 910, 1000], ['foglia', 740, 1055], ['sole', 1580, 190], ['prato', 900, 1250]],
-  farfalla:  [['corpo', 910, 650], ['testa', 910, 300], ['ala-sx-alta', 700, 480], ['ala-sx-bassa', 800, 900], ['pallino', 540, 410]],
-  macchina:  [['carrozzeria', 700, 700], ['finestra', 830, 520], ['ruota', 520, 790], ['prato', 900, 1150], ['nuvola', 330, 200]],
-  dinosauro: [['corpo', 845, 660], ['testa', 1380, 400], ['collo', 1120, 480], ['zampa', 1070, 1050], ['macchia', 760, 700], ['prato', 900, 1250]],
-};
+// I punti di prova sono generati da tools/draw_pages.py, così restano in
+// pari con la geometria dei disegni invece di essere ricopiati a mano.
+const PROBES = JSON.parse(readFileSync(new URL('probes.json', import.meta.url), 'utf8'));
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1180, height: 820 }, deviceScaleFactor: 2 });

@@ -12,7 +12,7 @@
  * scelta al pointerdown e non cambia piu' finche' la penna non si alza.
  */
 
-import { PAGES } from './pages.js';
+import { PAGES, THEMES } from './pages.js';
 import { BRUSHES, BRUSH_BY_ID, brushRadius, drawSegment } from './brushes.js';
 import { STICKERS, drawStickers, stickerAt } from './stickers.js';
 import { buildRegions, labelAt, regionMask } from './regions.js';
@@ -619,26 +619,32 @@ function buildGallery() {
   const h = document.createElement('h1');
   h.textContent = 'Cosa coloriamo?';
   box.appendChild(h);
-  const grid = document.createElement('div');
-  grid.className = 'grid';
-  for (const p of PAGES) {
-    const card = document.createElement('button');
-    card.type = 'button';
-    card.className = 'card';
-    const img = document.createElement('img');
-    img.src = p.file;
-    img.alt = p.name;
-    card.appendChild(img);
-    const label = document.createElement('span');
-    label.textContent = p.name;
-    card.appendChild(label);
-    card.addEventListener('click', () => {
-      gallery.classList.add('hidden');
-      openPage(p).catch(showError);
-    });
-    grid.appendChild(card);
+  for (const tema of THEMES) {
+    const titolo = document.createElement('h2');
+    titolo.innerHTML = `<span aria-hidden="true">${tema.icon}</span> ${tema.name}`;
+    box.appendChild(titolo);
+    const grid = document.createElement('div');
+    grid.className = 'grid';
+    for (const p of tema.pages) {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'card';
+      const img = document.createElement('img');
+      img.src = p.file;
+      img.alt = p.name;
+      img.loading = 'lazy';
+      card.appendChild(img);
+      const label = document.createElement('span');
+      label.textContent = p.name;
+      card.appendChild(label);
+      card.addEventListener('click', () => {
+        gallery.classList.add('hidden');
+        openPage(p).catch(showError);
+      });
+      grid.appendChild(card);
+    }
+    box.appendChild(grid);
   }
-  box.appendChild(grid);
   const close = button('Chiudi', 'close', () => gallery.classList.add('hidden'));
   box.appendChild(close);
   gallery.appendChild(box);

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1820" height="1300" viewBox="0 0 1820 1300">
+  <g fill="none" stroke="#141018" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="880" cy="700" rx="330" ry="210"/>
+    <circle cx="778" cy="372" r="64"/>
+    <circle cx="984" cy="372" r="64"/>
+    <ellipse cx="360" cy="470" rx="132" ry="98"/>
+    <ellipse cx="1400" cy="470" rx="132" ry="98"/>
+    <path d="M 767 503 L 735 420"/>
+    <path d="M 834 492 L 812 426"/>
+    <path d="M 926 492 L 950 426"/>
+    <path d="M 993 503 L 1027 420"/>
+    <path d="M 620 571 L 474 421"/>
+    <path d="M 555 664 L 474 519"/>
+    <path d="M 1140 571 L 1286 421"/>
+    <path d="M 1205 664 L 1286 519"/>
+    <path d="M 243 516 L 422 470 L 243 424"/>
+    <path d="M 1517 424 L 1338 470 L 1517 516"/>
+    <path d="M 756 895 Q 634 920 532 990 Q 568 903 643 846"/>
+    <path d="M 627 835 Q 506 822 390 859 Q 464 787 563 758"/>
+    <path d="M 557 744 Q 474 700 381 706 Q 462 660 555 664"/>
+    <path d="M 1205 664 Q 1286 709 1379 706 Q 1296 749 1203 744"/>
+    <path d="M 1197 758 Q 1271 830 1370 859 Q 1249 872 1133 835"/>
+    <path d="M 1117 846 Q 1153 933 1228 990 Q 1106 966 1004 895"/>
+    <path d="M 790 800 Q 880 860 970 800"/>
+    <path d="M -30 1215 L 1850 1215"/>
+  </g>
+  <g fill="#141018" stroke="none">
+    <circle cx="778" cy="372" r="26"/>
+    <circle cx="984" cy="372" r="26"/>
+  </g>
+</svg>

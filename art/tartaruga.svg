@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1820" height="1300" viewBox="0 0 1820 1300">
+  <g fill="none" stroke="#141018" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="880" cy="640" rx="340" ry="250"/>
+    <ellipse cx="880" cy="640" rx="185" ry="135"/>
+    <circle cx="1315" cy="470" r="108"/>
+    <path d="M 1048 697 L 1188 746"/>
+    <path d="M 896 774 L 910 889"/>
+    <path d="M 728 717 L 601 783"/>
+    <path d="M 712 583 L 572 534"/>
+    <path d="M 864 506 L 850 391"/>
+    <path d="M 1032 563 L 1159 497"/>
+    <path d="M 1168 508 L 1211 440"/>
+    <path d="M 1218 666 L 1225 530"/>
+    <path d="M 574 530 Q 543 414 427 383 Q 573 346 700 428"/>
+    <path d="M 720 861 Q 577 849 474 950 Q 478 826 586 765"/>
+    <path d="M 951 395 Q 1096 384 1184 267 Q 1201 384 1108 454"/>
+    <path d="M 1168 772 Q 1185 894 1297 943 Q 1150 959 1040 861"/>
+    <circle cx="1350" cy="430" r="44"/>
+    <path d="M 1400 505 Q 1350 535 1300 522"/>
+    <path d="M 140 1235 Q 300 1180 460 1235 Q 620 1180 780 1235"/>
+  </g>
+  <g fill="#141018" stroke="none">
+    <circle cx="1350" cy="430" r="19"/>
+  </g>
+</svg>

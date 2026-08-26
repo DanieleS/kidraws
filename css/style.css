@@ -219,6 +219,16 @@ body {
   font-size: 28px;
   text-align: center;
 }
+.gallery-box h2 {
+  margin: 22px 0 10px;
+  font-size: 21px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.gallery-box h2:first-of-type { margin-top: 6px; }
+.gallery-box h2 span { font-size: 26px; }
+
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));

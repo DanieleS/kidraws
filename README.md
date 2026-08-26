@@ -6,6 +6,7 @@ tratto resta dentro quell'area finché non sollevi la penna.
 
 ![anteprima](docs/anteprima.png)
 
+- 13 disegni raggruppati per tema: Mare, Dinosauri, Giardino, Per strada
 - 6 pennelli (pennarello, pastello, pennello, matita, spruzzo, brillantini)
 - secchiello per riempire un'area con un tocco
 - adesivi (emoji), gomma, annulla, salva nelle Foto
@@ -143,25 +144,62 @@ canvas   quello visibile: bianco + paint + masked + art + adesivi
 
 ## Aggiungere disegni
 
-1. Metti il file in `art/`. Vanno bene SVG e anche PNG/JPG (linee scure su fondo
-   chiaro), quindi puoi usare line art scaricata.
-2. Aggiungi una riga in `js/pages.js`.
-3. Aggiungi il file alla lista in `sw.js` (così è disponibile offline al primo
-   avvio; non serve alzare `CACHE_VERSION`).
+I disegni nuovi si **generano**, non si scrivono a mano:
 
-Requisiti del disegno:
+```bash
+npm run disegni      # python3 tools/draw_pages.py
+```
 
-- proporzione **7:5** (es. 1820×1300), come gli altri
-- **aree chiuse**: se un contorno ha un buco, il colore ci passa attraverso
-- linee spesse (qui 14 px su 1820 di larghezza): sigillano bene e sono più
-  facili da colorare per una mano piccola
-- gli attacchi (orecchie, zampe, pinne…) devono finire **sul** contorno, non
-  dentro la sagoma: se finiscono dentro si vedono dei trattini; se finiscono
-  fuori il colore sborda nello sfondo
-- le linee del terreno devono **uscire** dal foglio (es. da `x=-30` a `x=1850`),
-  altrimenti prato e cielo restano la stessa area
+`tools/kit.py` e' lo stile di casa (una sola definizione di spessore, colore e
+proporzione) piu' la geometria: si dice "attacca questa zampa al corpo fra 20 e
+48 gradi" e il punto sul contorno viene calcolato. `tools/draw_pages.py` sono i
+disegni descritti in quei termini.
 
-Poi lancia i test: dicono subito se un disegno perde.
+Perche' non a mano: gli attacchi (zampe, pinne, tentacoli) devono finire
+**esattamente** sul contorno. Dentro la sagoma si vedono dei trattini, fuori il
+colore sborda nello sfondo. A mano vuol dire trigonometria a ogni pezzo, ed e'
+esattamente li' che nascono gli errori — i primi sei disegni sono scritti a mano
+e ognuno ha richiesto un giro di correzioni.
+
+Lo stesso script scrive `tools/probes.json`, i punti che `npm run verify` usa per
+controllare che ogni pezzo sia un'area a se'. Nascono dalla geometria, quindi non
+restano indietro quando un disegno cambia.
+
+Aiuti disponibili in `kit.py`: `taper` (appendice affusolata), `fin` (come taper
+ma con la punta radiale, non si incrocia mai con le vicine), `leg` (zampa con
+piede), `spike` (punta triangolare), `neck` (collo fra due sagome), `ground`
+(linea di terra che esce dal foglio), `waves`.
+
+Poi: aggiungi una riga in `js/pages.js` nel tema giusto, e il file alla lista in
+`sw.js` perche' sia disponibile offline.
+
+### Usare line art di altri
+
+Si puo', e le raccolte adatte esistono: la line art da colorare ha contorni
+chiusi e linee spesse da sempre, perche' e' il requisito per stamparla e darla in
+mano a un bambino con i pastelli. Il collaudo dice in pochi secondi se un file e'
+usabile, senza scrivere sonde:
+
+```bash
+npm run check-art art/scaricato.png
+```
+
+Controlla e boccia: contorni aperti (lo sfondo si mangia il foglio), sorgente a
+bassa risoluzione (ingrandita a 1820px le linee si sfocano e non sigillano piu'),
+proporzione diversa da 7:5, troppe schegge di dettaglio, aree fuse fra loro.
+Funziona con SVG e con PNG/JPG a linee scure su fondo chiaro.
+
+Cosa guardare quando scegli una raccolta:
+
+- **licenza**: le raccolte belle e coerenti su Freepik o Vecteezy chiedono
+  attribuzione o un abbonamento; il pubblico dominio (libri pre-1929, musei con
+  open access) e' libero ma di gusto antiquato
+- **coerenza**: prendere tutto da *un* set, non pescare qua e la', altrimenti
+  l'album sembra un collage
+- **vettoriale se possibile**: un SVG regge qualunque risoluzione, un PNG deve
+  partire da almeno 1200px di lato
+- **poco dettaglio**: le linee interne fini diventano aree troppo piccole per una
+  mano di tre anni
 
 ## Aggiornamenti e uso offline
 
@@ -215,6 +253,7 @@ npm start &            # serve il server attivo
 npm run verify         # aree dei disegni + vincolo dei bordi
 npm run verify:input   # mouse, dito, Pencil, pressione, palm rejection
 npm run verify:offline # service worker: avvio senza rete e auto-aggiornamento
+npm run check-art art/*.svg   # verdetto su un disegno qualsiasi
 npm run screenshots    # come verify, e salva le immagini in screenshots/
 ```
 
@@ -255,7 +294,7 @@ js/regions.js           flood fill delle aree + maschere
 js/brushes.js           i sei pennelli
 js/stickers.js          adesivi (emoji disegnate sul canvas)
 js/storage.js           IndexedDB per i disegni in corso
-js/pages.js             elenco dei disegni
+js/pages.js             i disegni, raggruppati per tema
 art/*.svg               i disegni
 sw.js                   service worker (offline)
 tools/verify.mjs        test: aree dei disegni e vincolo dei bordi
@@ -264,12 +303,16 @@ tools/verify-offline.mjs test: offline e aggiornamento dopo un deploy
 .github/workflows/     deploy automatico su Cloudflare Pages
 _headers                header di cache per Cloudflare Pages
 tools/demo.mjs          genera docs/anteprima.png
+tools/kit.py            stile di casa + geometria degli attacchi
+tools/draw_pages.py     i disegni generati, e tools/probes.json
+tools/check-art.mjs     verdetto su line art qualsiasi, anche di altri
 tools/make_icons.py     genera le icone PNG (solo zlib, zero dipendenze)
 ```
 
 ## Idee per dopo
 
-- più disegni (è la cosa che conta di più per lei)
+- più disegni: nuovi temi (fattoria, spazio, veicoli), o più pezzi nei temi che
+  ci sono
 - riempimento con sfumatura, o texture tipo glitter per il secchiello
 - adesivi ruotabili/ridimensionabili a due dita
 - galleria dei disegni finiti, con la possibilità di rifarne uno

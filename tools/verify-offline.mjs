@@ -36,6 +36,10 @@ try {
   await pronta();
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null, null, { timeout: 15000 })
     .catch(() => {});
+  // quanti disegni ci sono davvero: cosi' il test non va ricablato ogni volta
+  // che se ne aggiunge uno
+  const attesi = await nCarte();
+  console.log(`  (${attesi} disegni in galleria)`);
   const attivo = await page.evaluate(() => !!navigator.serviceWorker.controller);
   attivo ? ok('service worker attivo e in controllo') : fail('service worker non ha preso il controllo');
 
@@ -54,23 +58,31 @@ try {
   const aree = await page.evaluate(() => window.__pastellandia.regions().regions.length);
   aree > 5 ? ok(`l'app parte offline e riconosce ${aree} aree`) : fail(`offline rotta (${aree} aree)`);
   const carteOffline = await nCarte();
-  carteOffline === 6 ? ok('galleria completa offline (6 disegni)') : fail(`galleria offline con ${carteOffline} disegni`);
+  carteOffline === attesi
+    ? ok(`galleria completa offline (${attesi} disegni)`)
+    : fail(`galleria offline con ${carteOffline} disegni invece di ${attesi}`);
 
   console.log('\n=== un deploy nuovo arriva? ===');
   await context.setOffline(false);
+  const ancora = "      { id: 'pesce',     name: 'Pesciolino', file: 'art/pesce.svg' },";
+  if (!originale.includes(ancora)) throw new Error('pages.js: riga di riferimento non trovata');
   writeFileSync(PAGES_JS, originale.replace(
-    "  { id: 'dinosauro', name: 'Dinosauro',  file: 'art/dinosauro.svg' },",
-    "  { id: 'dinosauro', name: 'Dinosauro',  file: 'art/dinosauro.svg' },\n  { id: 'prova',     name: 'Prova',      file: 'art/pesce.svg' },"
+    ancora,
+    ancora + "\n      { id: 'prova',     name: 'Prova',      file: 'art/pesce.svg' },"
   ));
   await page.reload();          // serve la copia in cache, e aggiorna in sottofondo
   await pronta();
   const primo = await nCarte();
-  primo === 6 ? ok('primo avvio dopo il deploy: parte subito con la copia in cache') : fail(`atteso 6 disegni, trovati ${primo}`);
+  primo === attesi
+    ? ok('primo avvio dopo il deploy: parte subito con la copia in cache')
+    : fail(`attesi ${attesi} disegni, trovati ${primo}`);
   await page.waitForTimeout(1000);
   await page.reload();          // adesso deve vedere la versione nuova
   await pronta();
   const secondo = await nCarte();
-  secondo === 7 ? ok('secondo avvio: prende la versione nuova (7 disegni)') : fail(`aggiornamento non arrivato (${secondo} disegni)`);
+  secondo === attesi + 1
+    ? ok(`secondo avvio: prende la versione nuova (${attesi + 1} disegni)`)
+    : fail(`aggiornamento non arrivato (${secondo} disegni invece di ${attesi + 1})`);
 } finally {
   writeFileSync(PAGES_JS, originale);
   await browser.close();
