@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Coloriamo!</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="description" content="Album da colorare con la Apple Pencil.">
+<meta name="theme-color" content="#ffdff0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Coloriamo">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="toolbar">
+    <div class="row" id="tools"></div>
+    <div class="row" id="colors"></div>
+    <div class="row hidden" id="stickerbar"></div>
+  </header>
+
+  <main id="stage">
+    <div id="page">
+      <canvas id="canvas" width="1820" height="1300"></canvas>
+    </div>
+    <div id="loading">Preparo i colori…</div>
+  </main>
+
+  <div id="gallery" class="hidden"></div>
+
+  <script type="module" src="js/main.js"></script>
+  <noscript>Questa app ha bisogno di JavaScript.</noscript>
+</body>
+</html>
