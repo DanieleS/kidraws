@@ -62,15 +62,25 @@ for (const file of files) {
   }
 
   const problemi = [];
+  const avvisi = [];
   if (src && src.w) {
     const rapporto = src.w / src.h;
-    if (src.w < 1200) {
-      problemi.push(`sorgente di soli ${src.w}x${src.h}px: ingrandita a 1820 le linee `
-        + 'si sfocano e rischiano di non sigillare piu\'');
+    // Quello che conta non e' la larghezza ma di quanto il disegno viene
+    // ingrandito una volta inserito nel foglio: un A4 verticale da 1000x1414
+    // viene ridotto, non ingrandito, e le linee restano nitide.
+    // Un SVG e' vettoriale: viene rasterizzato alla dimensione finale, quindi
+    // non si sfoca mai.
+    const ingrandimento = Math.min(1820 / src.w, 1300 / src.h);
+    if (!/\.svgz?$/i.test(file) && ingrandimento > 1.6) {
+      problemi.push(`sorgente ${src.w}x${src.h}px da ingrandire `
+        + `${ingrandimento.toFixed(1)}x: le linee si sfocano e rischiano di non sigillare`);
     }
-    if (Math.abs(rapporto - 1.4) > 0.11) {
-      problemi.push(`proporzione ${rapporto.toFixed(2)}:1 invece di 1.40:1 (7:5): `
-        + 'il disegno verrebbe schiacciato');
+    // la proporzione non e' piu' un problema: l'app centra il disegno senza
+    // deformarlo. Resta utile saperlo, perche' molto fuori da 7:5 lascia
+    // grandi margini bianchi ai lati.
+    if (Math.abs(rapporto - 1.4) > 0.25) {
+      avvisi.push(`proporzione ${rapporto.toFixed(2)}:1 lontana da 1.40:1 (7:5): `
+        + 'il disegno starà al centro con larghi margini bianchi');
     }
   }
   if (stat.sfondo > 90) {
@@ -92,6 +102,7 @@ for (const file of files) {
   if (src && src.w) console.log(`  sorgente: ${src.w}x${src.h}px`);
   console.log(`  aree colorabili: ${stat.utili}  (schegge scartabili: ${stat.schegge})`);
   console.log(`  sfondo: ${stat.sfondo.toFixed(1)}%   area piu' grande: ${stat.maggiore.toFixed(1)}%`);
+  for (const a of avvisi) console.log(`  ! ${a}`);
   if (problemi.length) {
     bocciati++;
     for (const p of problemi) console.log(`  ✗ ${p}`);

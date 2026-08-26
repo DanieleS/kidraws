@@ -133,7 +133,15 @@ async function openPage(page) {
   const img = await loadArtImage(page.file);
 
   artCtx.clearRect(0, 0, W, H);
-  artCtx.drawImage(img, 0, 0, W, H);
+  // Il disegno viene inserito senza deformarlo, centrato: così va bene
+  // qualunque proporzione (un A4 verticale scaricato, un quadrato...) e i
+  // margini diventano semplicemente parte dello sfondo colorabile.
+  const iw = img.naturalWidth || img.width || W;
+  const ih = img.naturalHeight || img.height || H;
+  const scala = Math.min(W / iw, H / ih);
+  const dw = iw * scala;
+  const dh = ih * scala;
+  artCtx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
   paintCtx.clearRect(0, 0, W, H);
   strokeCtx.clearRect(0, 0, W, H);
   maskedCtx.clearRect(0, 0, W, H);

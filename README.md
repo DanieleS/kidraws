@@ -184,20 +184,27 @@ usabile, senza scrivere sonde:
 npm run check-art art/scaricato.png
 ```
 
-Controlla e boccia: contorni aperti (lo sfondo si mangia il foglio), sorgente a
-bassa risoluzione (ingrandita a 1820px le linee si sfocano e non sigillano piu'),
-proporzione diversa da 7:5, troppe schegge di dettaglio, aree fuse fra loro.
-Funziona con SVG e con PNG/JPG a linee scure su fondo chiaro.
+Controlla e boccia: contorni aperti (lo sfondo si mangia il foglio), raster da
+ingrandire troppo (le linee si sfocano e non sigillano piu'), troppe schegge di
+dettaglio, aree fuse fra loro. Funziona con SVG e con PNG/JPG a linee scure su
+fondo chiaro.
+
+**La proporzione non conta**: l'app inserisce il disegno centrato senza
+deformarlo, quindi un A4 verticale o un quadrato vanno bene — restano solo dei
+margini bianchi ai lati, che diventano sfondo colorabile. Il collaudo lo segnala
+con `!` invece di bocciarlo.
 
 Cosa guardare quando scegli una raccolta:
 
 - **licenza**: le raccolte belle e coerenti su Freepik o Vecteezy chiedono
-  attribuzione o un abbonamento; il pubblico dominio (libri pre-1929, musei con
-  open access) e' libero ma di gusto antiquato
+  attribuzione o un abbonamento, e i siti di pagine da colorare quasi sempre
+  vietano la redistribuzione (uso personale sì, pubblicarle no); il pubblico
+  dominio e' libero ma di gusto antiquato
 - **coerenza**: prendere tutto da *un* set, non pescare qua e la', altrimenti
   l'album sembra un collage
-- **vettoriale se possibile**: un SVG regge qualunque risoluzione, un PNG deve
-  partire da almeno 1200px di lato
+- **vettoriale se possibile**: un SVG resta nitido a qualunque dimensione; un
+  raster vuole almeno ~1150px sul lato lungo, sotto quella soglia ingrandirlo
+  sfoca le linee fino a farle perdere la tenuta
 - **poco dettaglio**: le linee interne fini diventano aree troppo piccole per una
   mano di tre anni
 
