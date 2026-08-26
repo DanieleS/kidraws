@@ -3,6 +3,9 @@
  * modificato venga preso al secondo avvio (stale-while-revalidate).
  *
  * uso: PORT=8123 node tools/verify-offline.mjs
+ * ROOT=<cartella> se il server non serve la radice del repo (es. il pacchetto
+ * di deploy): il test deve modificare il file che il server sta davvero
+ * servendo, altrimenti l'aggiornamento non puo' arrivare.
  * Il server va servito senza cache HTTP (http-server -c-1), come fa
  * Cloudflare Pages grazie al file _headers.
  */
@@ -10,8 +13,9 @@ import { chromium } from 'playwright';
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const PORT = process.env.PORT || '8123';
+const ROOT = process.env.ROOT || '.';
 const URL_APP = `http://127.0.0.1:${PORT}/index.html`;
-const PAGES_JS = 'js/pages.js';
+const PAGES_JS = `${ROOT}/js/pages.js`;
 const originale = readFileSync(PAGES_JS, 'utf8');
 
 let failures = 0;

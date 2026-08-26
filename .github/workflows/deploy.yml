@@ -1,0 +1,50 @@
+# Deploy su Cloudflare Pages senza passare dalla dashboard.
+#
+# Parte a ogni push su main, e si puo' lanciare a mano dal tab "Actions" di
+# GitHub (comodo dal telefono: c'e' il pulsante "Run workflow").
+#
+# Serve una volta sola:
+#   1. su Cloudflare crea il progetto con "Upload your static files",
+#      chiamalo esattamente come CF_PROJECT qui sotto
+#   2. metti due secrets nel repo (Settings -> Secrets and variables -> Actions):
+#      CLOUDFLARE_API_TOKEN   token con permesso "Cloudflare Pages: Edit"
+#      CLOUDFLARE_ACCOUNT_ID  la stringa che vedi nell'URL della dashboard,
+#                             subito dopo dash.cloudflare.com/
+#
+# Nota: il progetto va creato come "direct upload", non collegato a Git.
+# Un progetto Pages collegato a Git rifiuta i deploy da riga di comando.
+
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  CF_PROJECT: kidraws
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      deployments: write
+    steps:
+      - uses: actions/checkout@v4
+
+      # Copiamo solo cio' che serve all'app: fuori test, README e strumenti.
+      - name: Prepara i file da pubblicare
+        run: |
+          mkdir -p _site
+          cp -r index.html manifest.webmanifest sw.js _headers .nojekyll \
+                css js art icons _site/
+          echo "File pubblicati:"
+          find _site -type f | sort
+
+      - name: Deploy su Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy _site --project-name=${{ env.CF_PROJECT }} --branch=main

@@ -182,6 +182,33 @@ Offline funziona solo in **contesto sicuro**: https, `localhost` o `127.0.0.1`.
 Su `http://<ip-del-computer>:8123` l'app va, ma senza service worker e senza
 offline.
 
+
+### Deploy senza dashboard (GitHub Actions)
+
+Se il collegamento Git di Cloudflare fa le bizze (il picker dei repo su mobile e'
+inaffidabile, e le installazioni della GitHub App sono legate a un singolo
+account Cloudflare), c'e' una strada che non passa dalla dashboard:
+`.github/workflows/deploy.yml`. Parte a ogni push su `main` e si puo' lanciare a
+mano dal tab **Actions** di GitHub — pulsante "Run workflow", comodo dal telefono.
+
+Da fare una volta sola:
+
+1. Su Cloudflare crea il progetto con **Upload your static files** e chiamalo
+   `kidraws`. Serve solo a far esistere il progetto: il contenuto lo mettera' il
+   workflow. Deve essere un progetto **direct upload**, non collegato a Git —
+   un progetto collegato a Git rifiuta i deploy da riga di comando.
+2. Crea un API token: **My Profile -> API Tokens -> Create Token**, permesso
+   *Cloudflare Pages: Edit*.
+3. L'**account ID** e' la stringa nell'URL della dashboard subito dopo
+   `dash.cloudflare.com/`.
+4. Su GitHub: **Settings -> Secrets and variables -> Actions -> New repository
+   secret**, due volte:
+   - `CLOUDFLARE_API_TOKEN`
+   - `CLOUDFLARE_ACCOUNT_ID`
+
+Da lì in poi ogni push va online da solo. Il workflow pubblica solo i file che
+servono all'app (19 in tutto): test, README e strumenti restano fuori.
+
 ## Test
 
 ```bash
@@ -208,7 +235,16 @@ sottile di una forte.
 verifica che l'app parta comunque con tutti i disegni; poi modifica un file,
 ricarica una prima volta (deve servire la copia in cache) e una seconda (deve
 aver preso la versione nuova). È il test che dimostra che un tuo deploy arriva
-davvero sull'iPad.
+davvero sull'iPad. Con `ROOT=<cartella>` si puo' puntare alla cartella che il
+server sta servendo, per collaudare il pacchetto di deploy invece del repo:
+
+```bash
+mkdir -p /tmp/site && cp -r index.html manifest.webmanifest sw.js _headers \
+  .nojekyll css js art icons /tmp/site/
+npx http-server -p 8125 -c-1 /tmp/site &
+PORT=8125 node tools/verify.mjs
+PORT=8125 ROOT=/tmp/site node tools/verify-offline.mjs
+```
 
 ## Struttura
 
@@ -226,6 +262,7 @@ sw.js                   service worker (offline)
 tools/verify.mjs        test: aree dei disegni e vincolo dei bordi
 tools/verify-input.mjs  test: mouse, dito, Pencil, palm rejection
 tools/verify-offline.mjs test: offline e aggiornamento dopo un deploy
+.github/workflows/     deploy automatico su Cloudflare Pages
 _headers                header di cache per Cloudflare Pages
 tools/demo.mjs          genera docs/anteprima.png
 tools/make_icons.py     genera le icone PNG (solo zlib, zero dipendenze)
