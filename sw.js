@@ -32,6 +32,7 @@ const ASSETS = [
   './art/trex.svg',
   './art/fiore.svg',
   './art/farfalla.svg',
+  './art/ape.svg',
   './art/gatto.svg',
   './art/macchina.svg',
   './icons/icon-192.png',

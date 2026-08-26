@@ -40,6 +40,7 @@ export const THEMES = [
     pages: [
       { id: 'fiore',    name: 'Fiore',    file: 'art/fiore.svg' },
       { id: 'farfalla', name: 'Farfalla', file: 'art/farfalla.svg' },
+      { id: 'ape',      name: 'Ape',      file: 'art/ape.svg' },
       { id: 'gatto',    name: 'Gattino',  file: 'art/gatto.svg' },
     ],
   },

@@ -276,7 +276,86 @@ def trex():
     return shapes, [p], probes
 
 
+def ape():
+    """
+    Ape. Struttura classica del genere (testa tonda, addome a strisce, antenne
+    con la pallina), forme disegnate col kit. Un solo paio d'ali, ampie: meglio
+    poche aree grandi che tante sottili, per una mano di tre anni.
+    """
+    # testa appena appoggiata all'addome: sovrapponendola di piu' nascevano
+    # scaglie sottili all'attacco delle ali
+    testa = Circ(910, 385, 200)
+    addome = Ell(910, 860, 195, 285)
+    shapes = [testa.svg(), addome.svg()]
+    probes = [('testa', (910, 250))]
+
+    # antenne: due linee dalla testa alla pallina, cosi' il gambo si colora.
+    # Gli angoli si prendono in faccia all'altra sagoma e si scostano di 8 gradi
+    # nello stesso senso di rotazione, altrimenti le due linee si incrociano.
+    for nome, pallina, ta, tb, pa, pb in (
+            ('antenna-sx', Circ(660, 150, 46), 217, 233, 53, 37),
+            ('antenna-dx', Circ(1160, 150, 46), 323, 307, 127, 143)):
+        shapes.append(pallina.svg())
+        nk, pr = neck(testa, pallina, ta, tb, pa, pb)
+        shapes += nk
+        probes.append((nome, pr))
+        probes.append((nome.replace('antenna', 'pallina'), (pallina.cx, pallina.cy)))
+
+    black = []
+    for cx in (830, 990):
+        e, p = occhio(cx, 375, 68)
+        shapes.append(e)
+        black.append(p)
+    probes += [('iride-sx', (830, 327)), ('iride-dx', (990, 327))]
+    shapes.append(curve((762, 285), (830, 247), (896, 281)))
+    shapes.append(curve((924, 281), (990, 247), (1058, 285)))
+    shapes.append(curve((836, 485), (910, 541), (984, 485)))
+
+    # ali: due curve ampie con i capi sul contorno dell'addome, come le ali
+    # della farfalla. Prese larghe alla base, non si accavallano con le zampe.
+    sx = addome.x_at_y(650)
+    sx2 = addome.x_at_y(790)
+    dx = addome.x_at_y(650, False)
+    dx2 = addome.x_at_y(790, False)
+    shapes.append(f'<path d="M {r(sx)} 650 C 690 470 460 480 445 630 '
+                  f'C 432 745 610 810 {r(sx2)} 790"/>')
+    shapes.append(f'<path d="M {r(dx)} 650 C 1130 470 1360 480 1375 630 '
+                  f'C 1388 745 1210 810 {r(dx2)} 790"/>')
+    probes += [('ala-sx', (580, 650)), ('ala-dx', (1240, 650))]
+
+    # strisce: i capi cadono esatti sul contorno, quindi ogni fascia si chiude
+    for y in (700, 810, 920, 1030):
+        shapes.append(P((addome.x_at_y(y), y), (addome.x_at_y(y, False), y)))
+    for i, y in enumerate((755, 865, 975, 1085)):
+        probes.append((f'fascia{i + 1}', (910, y)))
+
+    # braccia e zampe: punta radiale e base larga, cosi' restano cicciotte e
+    # non possono incrociarsi fra loro
+    # due paia di zampe, tutte verso il basso: di lato sembravano spine
+    for nome, a1, a2, ln, lean in (
+            ('zampa-post-sx', 126, 148, 130, -15),
+            ('zampa-ant-sx', 98, 120, 130, -5),
+            ('zampa-ant-dx', 60, 82, 130, 5),
+            ('zampa-post-dx', 32, 54, 130, 15)):
+        svg, pr = fin(addome, a1, a2, ln, lean)
+        shapes.append(svg)
+        probes.append((nome, pr))
+
+    # pungiglione: nero pieno, non e' un'area da colorare
+    black.append('<path d="M 876 1132 L 910 1228 L 944 1132 Z"/>')
+
+    # due fiorellini, per avere qualcosa anche fuori dall'ape
+    for fx, fy in ((300, 1140), (1530, 1115)):
+        shapes.append(Circ(fx, fy, 46).svg())
+        for k in range(5):
+            shapes.append(f'<ellipse cx="{fx}" cy="{fy - 74}" rx="32" ry="46" '
+                          f'transform="rotate({k * 72} {fx} {fy})"/>')
+        probes.append((f'fiore-{fx}', (fx, fy)))
+    return shapes, black, probes
+
+
 DISEGNI = {
+    'ape': ape,
     'polpo': polpo, 'tartaruga': tartaruga, 'granchio': granchio, 'balena': balena,
     'brontosauro': brontosauro, 'triceratopo': triceratopo, 'trex': trex,
 }
