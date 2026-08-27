@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "//": "L'app: src/app/*.ts -> js/*.js. E' il tsconfig che trovano gli editor.",
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": [],
+    "rootDir": "src/app",
+    "outDir": "js"
+  },
+  "include": ["src/app"]
+}

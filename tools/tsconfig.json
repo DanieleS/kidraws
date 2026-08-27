@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "//": "Gli strumenti: girano con `node tools/x.ts` (Node cancella i tipi da se'), quindi qui si controlla e non si compila.",
+  "//lib": "Serve anche DOM: il codice dentro page.evaluate() gira nel browser.",
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["node"],
+    "esModuleInterop": true,
+    "noEmit": true
+  },
+  "include": ["**/*.ts", "../src/app/bridge.d.ts", "../types"]
+}

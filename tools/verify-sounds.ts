@@ -8,9 +8,19 @@
  *   zcr  quante volte al secondo il segnale passa da zero: e' la brillantezza
  *        (la matita graffia acuto, il pennello frusica cupo)
  *
- * uso: node tools/verify-sounds.mjs (con il server attivo su :8123)
+ * uso: node tools/verify-sounds.ts (con il server attivo su :8123)
  */
 import { chromium } from 'playwright';
+import type { OneShotName, SoundKind } from '../src/app/sounds.js';
+
+/** I tipi del modulo che il browser carica: qui serve solo per controllarlo. */
+type SoundsModule = typeof import('../src/app/sounds.js');
+
+/** L'indirizzo da cui il *browser* importa i suoni (il compilato in js/). */
+const SOUNDS_URL = './js/sounds.js';
+
+/** Le due misure di un rumore. */
+interface Misura { rms: number; zcr: number }
 
 const browser = await chromium.launch({
   args: ['--autoplay-policy=no-user-gesture-required'],
@@ -19,51 +29,57 @@ const context = await browser.newContext({ viewport: { width: 1180, height: 820 
 const page = await context.newPage();
 page.on('pageerror', (e) => console.log('  [pageerror]', e.message));
 
-const PORT = process.env.PORT || '8123';
+const PORT = process.env.PORT ?? '8123';
 await page.goto(`http://127.0.0.1:${PORT}/index.html`);
 await page.waitForFunction(() => window.__pastellandia && window.__pastellandia.regions());
 
 let failures = 0;
-const ok = (m) => console.log(`  ✓ ${m}`);
-const fail = (m) => { console.log(`  ✗ ${m}`); failures++; };
+const ok = (m: string): void => console.log(`  ✓ ${m}`);
+const fail = (m: string): void => { console.log(`  ✗ ${m}`); failures++; };
 
 /** Rende una voce continua a energia fissa e la misura. */
-const misura = (kind, energy, pressure = 0.8) => page.evaluate(async ([k, e, p]) => {
-  const m = await import('./js/sounds.js');
-  const sr = 44100;
-  const dur = 0.5;
-  const off = new OfflineAudioContext(1, Math.floor(sr * dur), sr);
-  const voice = m.createVoice(off, m.SOUND_RECIPES[k], off.destination);
-  // setEnergy copre 30 ms per chiamata: ne serve una per ogni tick del tratto
-  for (let i = 0; i < Math.ceil(dur / 0.03) + 1; i++) voice.setEnergy(e, p);
-  const buf = await off.startRendering();
-  const d = buf.getChannelData(0);
-  const from = Math.floor(sr * 0.06); // salta la salita iniziale
-  let sum = 0;
-  let cross = 0;
-  for (let i = from; i < d.length; i++) {
-    sum += d[i] * d[i];
-    if ((d[i] >= 0) !== (d[i - 1] >= 0)) cross++;
-  }
-  const n = d.length - from;
-  return { rms: Math.sqrt(sum / n), zcr: (cross / n) * sr };
-}, [kind, energy, pressure]);
+const misura = (kind: SoundKind, energy: number, pressure = 0.8): Promise<Misura> => page.evaluate(
+  async ([k, e, p, url]: [SoundKind, number, number, string]): Promise<Misura> => {
+    const m = (await import(url)) as SoundsModule;
+    const sr = 44100;
+    const dur = 0.5;
+    const off = new OfflineAudioContext(1, Math.floor(sr * dur), sr);
+    const voice = m.createVoice(off, m.SOUND_RECIPES[k], off.destination);
+    // setEnergy copre 30 ms per chiamata: ne serve una per ogni tick del tratto
+    for (let i = 0; i < Math.ceil(dur / 0.03) + 1; i++) voice.setEnergy(e, p);
+    const buf = await off.startRendering();
+    const d = buf.getChannelData(0);
+    const from = Math.floor(sr * 0.06); // salta la salita iniziale
+    let sum = 0;
+    let cross = 0;
+    for (let i = from; i < d.length; i++) {
+      sum += d[i] * d[i];
+      if ((d[i] >= 0) !== (d[i - 1] >= 0)) cross++;
+    }
+    const n = d.length - from;
+    return { rms: Math.sqrt(sum / n), zcr: (cross / n) * sr };
+  },
+  [kind, energy, pressure, SOUNDS_URL] as [SoundKind, number, number, string],
+);
 
 /** Rende un suono secco (secchiello, adesivo, tinnio) e ne misura il picco. */
-const misuraSecco = (name) => page.evaluate(async (nome) => {
-  const m = await import('./js/sounds.js');
-  const sr = 44100;
-  const off = new OfflineAudioContext(1, Math.floor(sr * 0.5), sr);
-  const fn = nome === 'tinkle' ? m.tinkle : m.ONE_SHOTS[nome];
-  fn(off, off.destination, 0, 1);
-  const buf = await off.startRendering();
-  const d = buf.getChannelData(0);
-  let peak = 0;
-  for (let i = 0; i < d.length; i++) peak = Math.max(peak, Math.abs(d[i]));
-  return peak;
-}, name);
+const misuraSecco = (name: OneShotName | 'tinkle'): Promise<number> => page.evaluate(
+  async ([nome, url]: [OneShotName | 'tinkle', string]): Promise<number> => {
+    const m = (await import(url)) as SoundsModule;
+    const sr = 44100;
+    const off = new OfflineAudioContext(1, Math.floor(sr * 0.5), sr);
+    if (nome === 'tinkle') m.tinkle(off, off.destination, 0, 1);
+    else m.ONE_SHOTS[nome](off, off.destination, 0);
+    const buf = await off.startRendering();
+    const d = buf.getChannelData(0);
+    let peak = 0;
+    for (let i = 0; i < d.length; i++) peak = Math.max(peak, Math.abs(d[i]));
+    return peak;
+  },
+  [name, SOUNDS_URL] as [OneShotName | 'tinkle', string],
+);
 
-const STRUMENTI = [
+const STRUMENTI: [SoundKind, string][] = [
   ['marker', 'pennarello'],
   ['crayon', 'pastello'],
   ['soft', 'pennello'],
@@ -74,8 +90,8 @@ const STRUMENTI = [
 ];
 
 console.log('\n=== ogni strumento ha il suo rumore ===');
-const forte = {};
-const piano = {};
+const forte = {} as Record<SoundKind, Misura>;
+const piano = {} as Record<SoundKind, Misura>;
 for (const [kind, nome] of STRUMENTI) {
   forte[kind] = await misura(kind, 1);
   piano[kind] = await misura(kind, 0);
@@ -99,7 +115,7 @@ for (let i = 0; i < STRUMENTI.length; i++) {
 if (!failures) ok('i sette rumori sono distinguibili a due a due');
 
 console.log('\n=== il timbro e\' quello giusto ===');
-const brill = (k) => forte[k].zcr;
+const brill = (k: SoundKind): number => forte[k].zcr;
 brill('pencil') > brill('crayon') ? ok('la matita graffia piu\' acuto del pastello')
   : fail(`matita ${Math.round(brill('pencil'))} Hz non piu' acuta del pastello ${Math.round(brill('crayon'))} Hz`);
 brill('crayon') > brill('soft') ? ok('il pastello e\' piu\' acuto del pennello')
@@ -121,24 +137,30 @@ sp > 0.4 ? ok(`spruzzo: continua a sibilare a mano ferma (${(sp * 100).toFixed(0
   : fail(`spruzzo: si spegne a mano ferma (${(sp * 100).toFixed(0)}%)`);
 
 console.log('\n=== suoni secchi ===');
-for (const [nome, etichetta] of [['riempi', 'secchiello'], ['sticker', 'adesivo'], ['tinkle', 'tinnio dei brillantini']]) {
+const SECCHI: [OneShotName | 'tinkle', string][] = [
+  ['riempi', 'secchiello'],
+  ['sticker', 'adesivo'],
+  ['tinkle', 'tinnio dei brillantini'],
+];
+for (const [nome, etichetta] of SECCHI) {
   const peak = await misuraSecco(nome);
   peak > 0.01 ? ok(`${etichetta}: picco ${peak.toFixed(3)}`) : fail(`${etichetta}: muto (${peak.toFixed(4)})`);
 }
 
 console.log('\n=== dentro l\'app ===');
-const toClient = (x, y) => page.evaluate(([a, b]) => {
-  const c = document.getElementById('canvas');
-  const r = c.getBoundingClientRect();
-  return [r.left + (a / c.width) * r.width, r.top + (b / c.height) * r.height];
-}, [x, y]);
+const toClient = (x: number, y: number): Promise<[number, number]> =>
+  page.evaluate(([a, b]): [number, number] => {
+    const c = document.getElementById('canvas') as HTMLCanvasElement;
+    const r = c.getBoundingClientRect();
+    return [r.left + (a / c.width) * r.width, r.top + (b / c.height) * r.height];
+  }, [x, y]);
 
-async function tratto() {
+async function tratto(): Promise<{ durante: boolean; dopo: boolean }> {
   const p0 = await toClient(960, 600);
   const p1 = await toClient(1080, 660);
   await page.mouse.move(...p0);
   await page.mouse.down();
-  const stati = [];
+  const stati: boolean[] = [];
   for (let s = 1; s <= 12; s++) {
     await page.mouse.move(p0[0] + (p1[0] - p0[0]) * s / 12, p0[1] + (p1[1] - p0[1]) * s / 12);
     stati.push(await page.evaluate(() => !!window.__pastellandia.sounds.voice));

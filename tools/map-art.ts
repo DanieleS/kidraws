@@ -1,21 +1,24 @@
 /**
- * map-art.mjs — mappa visiva delle aree colorabili di un disegno.
+ * map-art.ts — mappa visiva delle aree colorabili di un disegno.
  *
  * Riempie ogni area rilevata con un colore diverso e salva un PNG. Serve per
  * capire, guardando, se un disegno preso da fuori si colora bene: i numeri di
  * check-art dicono che le aree sono chiuse, non che siano quelle giuste.
  * Quello che resta bianco non e' colorabile.
  *
- * uso: PORT=8123 node tools/map-art.mjs _prove/ape.png [altro.png ...]
+ * uso: PORT=8123 node tools/map-art.ts _prove/ape.png [altro.png ...]
  */
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
 import { basename, extname } from 'node:path';
 
-const PORT = process.env.PORT || '8123';
+/** Un punto da cliccare dentro un'area, con quanto e' grande l'area (% del foglio). */
+interface Punto { id: number; x: number; y: number; pct: number }
+
+const PORT = process.env.PORT ?? '8123';
 const files = process.argv.slice(2);
 if (!files.length) {
-  console.log('uso: node tools/map-art.mjs <file servito dal server>');
+  console.log('uso: node tools/map-art.ts <file servito dal server>');
   process.exit(2);
 }
 mkdirSync('screenshots', { recursive: true });
@@ -41,15 +44,15 @@ for (const file of files) {
 
   // per ogni area, un punto che le appartiene: il piu' vicino al centro del suo
   // rettangolo, cosi' il click cade sicuramente dentro
-  const punti = await page.evaluate(() => {
-    const R = window.__pastellandia.regions();
+  const punti = await page.evaluate((): Punto[] => {
+    const R = window.__pastellandia.regions()!;
     const sfondo = window.__pastellandia.labelAt(8, 8);
-    const out = [];
+    const out: Punto[] = [];
     for (const r of R.regions) {
       if (r.id === sfondo) continue;
       const cx = Math.round((r.minX + r.maxX) / 2);
       const cy = Math.round((r.minY + r.maxY) / 2);
-      let best = null;
+      let best: [number, number] | null = null;
       let bestD = Infinity;
       for (let y = r.minY; y <= r.maxY; y += 2) {
         for (let x = r.minX; x <= r.maxX; x += 2) {
@@ -67,8 +70,8 @@ for (const file of files) {
     const p = punti[i];
     await page.evaluate((c) => { window.__pastellandia.state.color = c; },
       PALETTE[i % PALETTE.length]);
-    const [cx, cy] = await page.evaluate(([x, y]) => {
-      const el = document.getElementById('canvas');
+    const [cx, cy] = await page.evaluate(([x, y]): [number, number] => {
+      const el = document.getElementById('canvas') as HTMLCanvasElement;
       const r = el.getBoundingClientRect();
       return [r.left + (x / el.width) * r.width, r.top + (y / el.height) * r.height];
     }, [p.x, p.y]);

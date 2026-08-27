@@ -2,7 +2,7 @@
 draw_pages.py — i disegni, descritti come geometria.
 
 Ogni funzione ritorna (forme, riempimenti_neri, punti_di_prova). I punti di
-prova finiscono in tools/probes.json e li usa verify.mjs per controllare che
+prova finiscono in tools/probes.json e li usa verify.ts per controllare che
 ogni pezzo sia davvero un'area colorabile a se' e non parte dello sfondo.
 
 uso: python3 tools/draw_pages.py

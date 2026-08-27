@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "//": "Il service worker: src/sw/sw.ts -> sw.js nella radice (la posizione decide lo scope).",
+  "//lib": "WebWorker invece di DOM: dentro un service worker non esistono window e document.",
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "WebWorker"],
+    "types": [],
+    "rootDir": ".",
+    "outDir": "../.."
+  },
+  "//files": "con `include` l'outDir (la radice) finirebbe negli esclusi, e non resterebbe niente da compilare",
+  "files": ["sw.ts"]
+}

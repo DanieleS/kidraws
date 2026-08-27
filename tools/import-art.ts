@@ -1,5 +1,5 @@
 /**
- * import-art.mjs — converte line art raster in SVG, semplificandola.
+ * import-art.ts — converte line art raster in SVG, semplificandola.
  *
  * Un PNG scaricato funziona, ma porta due problemi: ingrandito sfoca le linee
  * finche' non sigillano piu', e i dettagli fini (riflessi negli occhi,
@@ -15,7 +15,7 @@
  *      danno noia a noi sono piccole aree BIANCHE
  *   4. vettorizza con potrace
  *
- * uso: node tools/import-art.mjs ingresso.png uscita.svg [opzioni]
+ * uso: node tools/import-art.ts ingresso.png uscita.svg [opzioni]
  *   --soglia=170      quanto scuro deve essere un pixel per contare come linea (0-255)
  *   --minarea=N       areole bianche sotto N pixel diventano linea
  *                     (default: 0.05% dell'immagine)
@@ -31,11 +31,11 @@ import { writeFileSync } from 'node:fs';
 const args = process.argv.slice(2);
 const files = args.filter((a) => !a.startsWith('--'));
 if (files.length !== 2) {
-  console.log('uso: node tools/import-art.mjs ingresso.png uscita.svg [--minarea=N ...]');
+  console.log('uso: node tools/import-art.ts ingresso.png uscita.svg [--minarea=N ...]');
   process.exit(2);
 }
 const [ingresso, uscita] = files;
-const opt = (nome, def) => {
+const opt = (nome: string, def: number): number => {
   const a = args.find((x) => x.startsWith(`--${nome}=`));
   return a ? Number(a.split('=')[1]) : def;
 };
@@ -89,13 +89,14 @@ for (let y0 = 0; y0 < h; y0++) {
   for (let x0 = 0; x0 < w; x0++) {
     const start = y0 * w + x0;
     if (linea[start] || visto[start]) continue;
-    const gruppo = [];
+    const gruppo: number[] = [];
     let bordo = false;
-    const stack = [x0, y0];
+    // lo stack tiene coppie x,y: se c'e' qualcosa dentro, ci sono due numeri
+    const stack: number[] = [x0, y0];
     visto[start] = 1;
     while (stack.length) {
-      const y = stack.pop();
-      const x = stack.pop();
+      const y = stack.pop() as number;
+      const x = stack.pop() as number;
       const p = y * w + x;
       gruppo.push(p);
       if (x === 0 || y === 0 || x === w - 1 || y === h - 1) bordo = true;
@@ -123,7 +124,7 @@ for (let p = 0, n = w * h; p < n; p++) {
 }
 const buf = await img.getBufferAsync(Jimp.MIME_PNG);
 
-const svg = await new Promise((res, rej) => {
+const svg = await new Promise<string>((res, rej) => {
   trace(buf, {
     threshold: 128,
     turdSize: opt('macchie', 40),
@@ -143,7 +144,7 @@ if (!/<svg[^>]*\bwidth=/.test(svg)) {
 }
 writeFileSync(uscita, svg.trim() + '\n');
 
-const comandi = (svg.match(/[MmCcLlVvHhZz]/g) || []).length;
+const comandi = (svg.match(/[MmCcLlVvHhZz]/g) ?? []).length;
 console.log(`${ingresso} → ${uscita}`);
 console.log(`  ${w}x${h}px, ${(svg.length / 1024).toFixed(0)} KB, ~${comandi} comandi`);
 console.log(`  soglia ${soglia}, minarea ${minarea}px, spessore ${spessore}, `

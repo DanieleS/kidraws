@@ -1,18 +1,27 @@
 /**
  * Verifica automatica: apre l'app in Chromium, controlla il riconoscimento
  * delle aree e simula tratti che escono dai bordi.
- * uso: node tools/verify.mjs [--screenshots]
+ * uso: node tools/verify.ts [--screenshots]
  */
 import { chromium } from 'playwright';
 import { readFileSync } from 'node:fs';
 
-const PORT = process.env.PORT || '8123';
+/** Un punto di prova: [come si chiama, x, y] in pixel di foglio. */
+type Probe = [string, number, number];
+type Probes = Record<string, Probe[]>;
+
+/** Coordinate in pixel della finestra (quelle che vuole il mouse di Playwright). */
+type Client = [number, number];
+
+const PORT = process.env.PORT ?? '8123';
 const BASE = `http://127.0.0.1:${PORT}/index.html`;
 const SHOTS = process.argv.includes('--screenshots');
 
 // I punti di prova sono generati da tools/draw_pages.py, così restano in
 // pari con la geometria dei disegni invece di essere ricopiati a mano.
-const PROBES = JSON.parse(readFileSync(new URL('probes.json', import.meta.url), 'utf8'));
+const PROBES = JSON.parse(
+  readFileSync(new URL('probes.json', import.meta.url), 'utf8'),
+) as Probes;
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1180, height: 820 }, deviceScaleFactor: 2 });
@@ -22,26 +31,26 @@ await page.goto(BASE);
 await page.waitForFunction(() => window.__pastellandia && window.__pastellandia.regions());
 
 let failures = 0;
-const fail = (msg) => { console.log(`  ✗ ${msg}`); failures++; };
-const ok = (msg) => console.log(`  ✓ ${msg}`);
+const fail = (msg: string): void => { console.log(`  ✗ ${msg}`); failures++; };
+const ok = (msg: string): void => console.log(`  ✓ ${msg}`);
 
-async function toClient(cx, cy) {
-  return page.evaluate(([x, y]) => {
-    const c = document.getElementById('canvas');
+function toClient(cx: number, cy: number): Promise<Client> {
+  return page.evaluate(([x, y]): Client => {
+    const c = document.getElementById('canvas') as HTMLCanvasElement;
     const r = c.getBoundingClientRect();
     return [r.left + (x / c.width) * r.width, r.top + (y / c.height) * r.height];
   }, [cx, cy]);
 }
 
 /** alpha del livello "paint" in un punto (0 = non colorato) */
-function alphaAt(cx, cy) {
+function alphaAt(cx: number, cy: number): Promise<number> {
   return page.evaluate(([x, y]) => {
     const p = window.__pastellandia.layers.paint;
-    return p.getContext('2d').getImageData(Math.round(x), Math.round(y), 1, 1).data[3];
+    return p.getContext('2d')!.getImageData(Math.round(x), Math.round(y), 1, 1).data[3];
   }, [cx, cy]);
 }
 
-async function drag(from, to, steps = 40) {
+async function drag(from: Client, to: Client, steps = 40): Promise<void> {
   const [x0, y0] = await toClient(...from);
   const [x1, y1] = await toClient(...to);
   await page.mouse.move(x0, y0);
@@ -61,7 +70,7 @@ for (const [id, probes] of Object.entries(PROBES)) {
   await page.evaluate(() => window.__pastellandia.clearAll());
 
   const info = await page.evaluate(() => {
-    const R = window.__pastellandia.regions();
+    const R = window.__pastellandia.regions()!;
     const total = R.w * R.h;
     return {
       count: R.regions.length,

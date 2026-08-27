@@ -54,7 +54,7 @@ penna con pressione via CDP), palm rejection compreso.
 
 Il pastello raspa, la matita graffia sottile, il pennello frusica, la bomboletta
 sibila, i brillantini tintinnano, la gomma brontola. Sono suoni **sintetizzati**
-in `js/sounds.js` con la Web Audio API: nessun file audio da scaricare, niente
+in `src/app/sounds.ts` con la Web Audio API: nessun file audio da scaricare, niente
 megabyte in piu' nella cache, e funzionano offline come tutto il resto.
 
 Come sono fatti: un anello di rumore che gira in continuo, filtrato in modo
@@ -67,7 +67,9 @@ spegne. Unica eccezione voluta: lo **spruzzo** continua a sibilare finche' tieni
 premuto, come una bomboletta vera.
 
 Ogni strumento ha la sua ricetta in `SOUND_RECIPES`, indicizzata sul `kind` del
-pennello: un pennello nuovo con un `kind` nuovo vuole una riga in piu' li'.
+pennello: un pennello nuovo con un `kind` nuovo vuole una riga in piu' li' — e
+non c'e' modo di dimenticarsene, perche' la tabella e' un
+`Record<SoundKind, SoundRecipe>` e senza quella riga non compila.
 Fuori dai tratti ci sono tre suoni secchi: il secchiello (un "bloop" che sale),
 l'adesivo (un plop) e il tinnio dei brillantini.
 
@@ -81,14 +83,18 @@ riaprendola).
 
 ## Provarla sul computer
 
-Serve un server HTTP: aperta da `file://` Safari e Chrome bloccano
-`getImageData`, che è quello che ci serve per riconoscere le aree.
+Il codice e' TypeScript in `src/`, e i `js/` che il browser carica sono il
+compilato (vedi [TypeScript](#typescript)). Quindi: una volta `npm install`, poi
 
 ```bash
-npm start            # http://127.0.0.1:8123
+npm start            # compila e serve su http://127.0.0.1:8123
 ```
 
-o qualsiasi altra cosa: `python3 -m http.server 8123`, `npx serve`, ecc.
+Serve un server HTTP: aperta da `file://` Safari e Chrome bloccano
+`getImageData`, che è quello che ci serve per riconoscere le aree. Va bene
+qualsiasi server (`python3 -m http.server 8123`, `npx serve`, ecc.), basta
+lanciare `npm run build` prima, o tenere `npm run watch` a fianco mentre si
+lavora.
 
 ## Metterla sull'iPad
 
@@ -96,8 +102,9 @@ o qualsiasi altra cosa: `python3 -m http.server 8123`, `npx serve`, ecc.
 `http://<ip-del-computer>:8123` in Safari sull'iPad. Funziona tutto tranne
 l'uso offline (il service worker richiede HTTPS).
 
-**Opzione buona: Cloudflare Pages.** Sono file statici, non c'è niente da
-compilare. Collegato il repo, la configurazione è:
+**Opzione buona: Cloudflare Pages.** Quello che si pubblica sono file statici:
+i `js/` compilati stanno nel repo, quindi l'hosting non deve compilare niente.
+Collegato il repo, la configurazione è:
 
 | campo | valore |
 |---|---|
@@ -121,9 +128,11 @@ Due cose da controllare la prima volta:
   default del repo, che all'inizio qui non era `main`: se il deploy non parte
   quando fai push, è quasi sempre questo.
 - Se il log del deploy prova a installare le dipendenze e si lamenta, è per il
-  `package.json` (che serve solo ai test, non all'app). Lascia il build command
-  vuoto; se insiste, in Settings → Environment variables aggiungi
-  `CI = false`, oppure sposta i test in un repo a parte.
+  `package.json` (che serve al compilatore e ai test, non all'app: i js
+  pubblicati sono già nel repo). Lascia il build command vuoto; se insiste, in
+  Settings → Environment variables aggiungi `CI = false`. Se invece preferisci
+  che sia Cloudflare a compilare, build command `npm run build` e output `/`
+  funzionano uguale.
 
 **Alternativa piu' rapida: GitHub Pages.** Zero servizi esterni da autorizzare:
 Settings -> Pages -> Source "Deploy from a branch" -> `main` + `/ (root)`.
@@ -134,11 +143,12 @@ entro qualche minuto invece che subito. Il file `.nojekyll` nella radice serve a
 questo: senza, GitHub proverebbe a passare il sito da Jekyll, che ignora i file
 che iniziano con `_`.
 
-Netlify e Vercel vanno bene uguale: sempre nessun build, output la radice.
+Netlify e Vercel vanno bene uguale: nessun build necessario, output la radice.
 
 ## Come funziona il vincolo dei bordi
 
-Questa è la parte interessante, ed è tutta in `js/regions.js` + `js/main.js`.
+Questa è la parte interessante, ed è tutta in `src/app/regions.ts` +
+`src/app/main.ts`.
 
 1. **Al caricamento** il disegno viene rasterizzato su un canvas. Un pixel è
    "inchiostro" se è abbastanza opaco *e* abbastanza scuro.
@@ -200,8 +210,8 @@ ma con la punta radiale, non si incrocia mai con le vicine), `leg` (zampa con
 piede), `spike` (punta triangolare), `neck` (collo fra due sagome), `ground`
 (linea di terra che esce dal foglio), `waves`.
 
-Poi: aggiungi una riga in `js/pages.js` nel tema giusto, e il file alla lista in
-`sw.js` perche' sia disponibile offline.
+Poi: aggiungi una riga in `src/app/pages.ts` nel tema giusto, e il file alla
+lista in `src/sw/sw.ts` perche' sia disponibile offline.
 
 ### Usare line art di altri
 
@@ -234,7 +244,7 @@ npm run import-art -- scaricato.png art/nuovo.svg --minarea=3500
 npm run map-art -- art/nuovo.svg      # mappa a colori di tutte le aree
 ```
 
-`tools/import-art.mjs` binarizza, ispessisce le linee se chiesto, **chiude le
+`tools/import-art.ts` binarizza, ispessisce le linee se chiesto, **chiude le
 areole bianche sotto `--minarea` pixel** e poi vettorizza con potrace. Il terzo
 passo e' la semplificazione vera: la "pulizia" di potrace scarta le macchie
 NERE, mentre le schegge che danno noia a noi sono piccole aree BIANCHE (riflessi
@@ -245,7 +255,7 @@ Su una pagina d'esempio di 1447x2048: 26 schegge col PNG originale, 10 dopo
 l'importazione con `--minarea=3500`, mantenendo tutte le 14 aree buone.
 Alzando troppo `--minarea` si perde: a 6000 zampe e braccia si riempiono di nero.
 
-`tools/map-art.mjs` riempie ogni area con un colore diverso e salva un PNG:
+`tools/map-art.ts` riempie ogni area con un colore diverso e salva un PNG:
 serve a **vedere** se un disegno si colora bene, cosa che i numeri di check-art
 non dicono. Quello che resta bianco non e' colorabile.
 
@@ -310,12 +320,14 @@ preparare: il progetto Pages lo crea il workflow al primo giro.
    - `CLOUDFLARE_ACCOUNT_ID`
 4. **Actions -> Deploy -> Run workflow**.
 
-Da lì in poi ogni push va online da solo. Il workflow pubblica solo i file che
-servono all'app (19 in tutto): test, README e strumenti restano fuori.
+Da lì in poi ogni push va online da solo. Il workflow installa, controlla i tipi
+e ricompila, poi pubblica solo i file che servono all'app: sorgenti, test, README
+e strumenti restano fuori.
 
 ## Test
 
 ```bash
+npm run typecheck      # i tipi, app + service worker + strumenti
 npm start &            # serve il server attivo
 npm run verify         # aree dei disegni + vincolo dei bordi
 npm run verify:input   # mouse, dito, Pencil, pressione, palm rejection
@@ -326,19 +338,19 @@ npm run map-art art/*.svg     # mappa visiva delle aree colorabili
 npm run screenshots    # come verify, e salva le immagini in screenshots/
 ```
 
-`tools/verify.mjs` apre l'app in Chromium (Playwright), per ogni disegno conta le
+`tools/verify.ts` apre l'app in Chromium (Playwright), per ogni disegno conta le
 aree colorabili e verifica che dei punti noti (occhio, coda, orecchio, prato…)
 **non** finiscano nell'area di sfondo. Poi simula tratti che partono dentro una
 zona e tirano fuori dal foglio, e controlla pixel per pixel che fuori sia rimasto
 pulito. Copre anche riempimento, annulla e gomma.
 
-`tools/verify-input.mjs` disegna lo stesso tratto col mouse, col dito (touch
+`tools/verify-input.ts` disegna lo stesso tratto col mouse, col dito (touch
 emulato) e con la penna, e controlla che tutti e tre lascino il segno; poi che la
 penna accenda il palm rejection da sola, che dopo il dito venga davvero ignorato,
 che il pulsante ✋ lo riabiliti, e che una pressione leggera lasci un tratto piu'
 sottile di una forte.
 
-`tools/verify-sounds.mjs` non "ascolta" niente: rende ogni voce in un
+`tools/verify-sounds.ts` non "ascolta" niente: rende ogni voce in un
 `OfflineAudioContext` e la misura. Due numeri bastano a dire com'e' fatto un
 rumore — il volume (rms) e quante volte al secondo il segnale passa da zero, che
 e' la brillantezza. Con quelli controlla che ogni strumento si senta, che i sette
@@ -348,7 +360,7 @@ acuta del pastello, gomma la piu' cupa) e che a mano ferma il volume crolli,
 tranne per lo spruzzo. Poi disegna nell'app e verifica che la voce si accenda col
 tratto, si spenga alzando la penna, e che il pulsante 🔇 zittisca davvero.
 
-`tools/verify-offline.mjs` installa il service worker, **stacca la rete** e
+`tools/verify-offline.ts` installa il service worker, **stacca la rete** e
 verifica che l'app parta comunque con tutti i disegni; poi modifica un file,
 ricarica una prima volta (deve servire la copia in cache) e una seconda (deve
 aver preso la versione nuova). È il test che dimostra che un tuo deploy arriva
@@ -356,39 +368,78 @@ davvero sull'iPad. Con `ROOT=<cartella>` si puo' puntare alla cartella che il
 server sta servendo, per collaudare il pacchetto di deploy invece del repo:
 
 ```bash
+npm run build
 mkdir -p /tmp/site && cp -r index.html manifest.webmanifest sw.js _headers \
   .nojekyll css js art icons /tmp/site/
 npx http-server -p 8125 -c-1 /tmp/site &
-PORT=8125 node tools/verify.mjs
-PORT=8125 ROOT=/tmp/site node tools/verify-offline.mjs
+PORT=8125 node tools/verify.ts
+PORT=8125 ROOT=/tmp/site node tools/verify-offline.ts
 ```
+
+## TypeScript
+
+Tutto il codice e' TypeScript, in `strict`. Non c'e' un bundler: `tsc` traduce
+un file per file, quindi `src/app/main.ts` diventa `js/main.js` e gli `import`
+restano quelli che sono. Il browser carica moduli ES nativi, come prima.
+
+```bash
+npm run build        # src/ -> js/ + sw.js
+npm run typecheck    # solo i controlli, anche sugli strumenti in tools/
+```
+
+Tre progetti separati, perche' i tre mondi hanno global diversi:
+
+| file | cosa compila | perche' a parte |
+|---|---|---|
+| `tsconfig.json` | `src/app/*.ts` → `js/` | l'app: lib `DOM` |
+| `src/sw/tsconfig.json` | `src/sw/sw.ts` → `sw.js` | il service worker: lib `WebWorker`, niente `window` (e `sw.js` deve stare nella radice, e' la sua posizione a decidere lo scope) |
+| `tools/tsconfig.json` | `tools/*.ts` | solo controllo dei tipi: gli strumenti girano con `node tools/x.ts`, i tipi li cancella Node da se' (serve Node ≥ 22.18) |
+
+`src/app/bridge.d.ts` e' il contratto di `window.__pastellandia`, il ponte che
+l'app appende a `window` per i test: lo assegna `main.ts` e lo leggono gli script
+in `tools/`, quindi se cambia non compila piu' nessuno dei due. Prima era un
+oggetto di cui i test si fidavano.
+
+**I `js/` compilati sono committati.** Non e' bello, ma e' il prezzo per non
+perdere il pezzo migliore di questo progetto: si pubblica copiando dei file, e
+Cloudflare Pages, GitHub Pages, Netlify e un `python3 -m http.server` vanno tutti
+senza sapere niente di npm. Il workflow di deploy ricompila comunque prima di
+pubblicare, e `npm run check:build` verifica che il compilato nel repo sia in
+pari coi sorgenti (`npm start` e i `verify` compilano da soli, quindi in pratica
+resta in pari senza pensarci).
 
 ## Struttura
 
 ```
 index.html              markup, tre righe di barra + il foglio
 css/style.css           bottoni grandi, niente scroll, niente zoom
-js/main.js              livelli, input della penna, barra, salvataggio
-js/regions.js           flood fill delle aree + maschere
-js/brushes.js           i sei pennelli
-js/sounds.js            il rumore di ogni strumento (Web Audio, zero file)
-js/stickers.js          adesivi (emoji disegnate sul canvas)
-js/storage.js           IndexedDB per i disegni in corso
-js/pages.js             i disegni, raggruppati per tema
+src/app/main.ts         livelli, input della penna, barra, salvataggio
+src/app/regions.ts      flood fill delle aree + maschere
+src/app/brushes.ts      i sei pennelli (e i tipi di punto e strumento)
+src/app/sounds.ts       il rumore di ogni strumento (Web Audio, zero file)
+src/app/stickers.ts     adesivi (emoji disegnate sul canvas)
+src/app/storage.ts      IndexedDB per i disegni in corso
+src/app/pages.ts        i disegni, raggruppati per tema
+src/app/canvas.ts       creare un canvas e prendere il contesto 2d
+src/app/bridge.d.ts     il ponte window.__pastellandia, condiviso coi test
+src/sw/sw.ts            service worker (offline)
+js/*.js                 il compilato: e' questo che carica il browser
+sw.js                   il compilato del service worker
 art/*.svg               i disegni
-sw.js                   service worker (offline)
-tools/verify.mjs        test: aree dei disegni e vincolo dei bordi
-tools/verify-input.mjs  test: mouse, dito, Pencil, palm rejection
-tools/verify-offline.mjs test: offline e aggiornamento dopo un deploy
-tools/verify-sounds.mjs test: i suoni degli strumenti, misurati
-.github/workflows/     deploy automatico su Cloudflare Pages
+tsconfig*.json          i tre progetti TypeScript (vedi sopra)
+types/potrace.d.ts      i tipi che potrace non ha
+tools/verify.ts         test: aree dei disegni e vincolo dei bordi
+tools/verify-input.ts   test: mouse, dito, Pencil, palm rejection
+tools/verify-offline.ts test: offline e aggiornamento dopo un deploy
+tools/verify-sounds.ts  test: i suoni degli strumenti, misurati
+.github/workflows/      deploy automatico su Cloudflare Pages
 _headers                header di cache per Cloudflare Pages
-tools/demo.mjs          genera docs/anteprima.png
+tools/demo.ts           genera docs/anteprima.png
 tools/kit.py            stile di casa + geometria degli attacchi
 tools/draw_pages.py     i disegni generati, e tools/probes.json
-tools/check-art.mjs     verdetto su line art qualsiasi, anche di altri
-tools/map-art.mjs       mappa a colori delle aree, per guardarla
-tools/import-art.mjs    raster -> SVG vettorizzato e semplificato
+tools/check-art.ts      verdetto su line art qualsiasi, anche di altri
+tools/map-art.ts        mappa a colori delle aree, per guardarla
+tools/import-art.ts     raster -> SVG vettorizzato e semplificato
 tools/make_icons.py     genera le icone PNG (solo zlib, zero dipendenze)
 ```
 

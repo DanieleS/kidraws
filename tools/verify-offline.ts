@@ -2,33 +2,43 @@
  * Verifica il service worker: che l'app parta senza rete e che un file
  * modificato venga preso al secondo avvio (stale-while-revalidate).
  *
- * uso: PORT=8123 node tools/verify-offline.mjs
+ * uso: PORT=8123 node tools/verify-offline.ts
  * ROOT=<cartella> se il server non serve la radice del repo (es. il pacchetto
  * di deploy): il test deve modificare il file che il server sta davvero
  * servendo, altrimenti l'aggiornamento non puo' arrivare.
  * Il server va servito senza cache HTTP (http-server -c-1), come fa
  * Cloudflare Pages grazie al file _headers.
+ *
+ * Attenzione: il file che si modifica e' `js/pages.js`, cioe' il *compilato*
+ * (il sorgente e' src/app/pages.ts). E' voluto: quello che deve arrivare
+ * sull'iPad e' esattamente il file che il server pubblica.
  */
 import { chromium } from 'playwright';
 import { readFileSync, writeFileSync } from 'node:fs';
 
-const PORT = process.env.PORT || '8123';
-const ROOT = process.env.ROOT || '.';
+const PORT = process.env.PORT ?? '8123';
+const ROOT = process.env.ROOT ?? '.';
 const URL_APP = `http://127.0.0.1:${PORT}/index.html`;
 const PAGES_JS = `${ROOT}/js/pages.js`;
 const originale = readFileSync(PAGES_JS, 'utf8');
 
+// La voce del pesce, come la scrive il compilatore: l'indentazione dipende da
+// tsc, quindi la cerchiamo con un'espressione regolare invece che a memoria.
+const VOCE_PESCE = /\{\s*id:\s*'pesce',[^}]*\},/;
+
 let failures = 0;
-const ok = (m) => console.log(`  ✓ ${m}`);
-const fail = (m) => { console.log(`  ✗ ${m}`); failures++; };
+const ok = (m: string): void => console.log(`  ✓ ${m}`);
+const fail = (m: string): void => { console.log(`  ✗ ${m}`); failures++; };
 
 const browser = await chromium.launch();
 const context = await browser.newContext({ viewport: { width: 1180, height: 820 } });
 const page = await context.newPage();
 page.on('pageerror', (e) => console.log('  [pageerror]', e.message));
 
-const pronta = () => page.waitForFunction(() => window.__pastellandia && window.__pastellandia.regions());
-const nCarte = () => page.evaluate(() => document.querySelectorAll('#gallery .card').length);
+const pronta = (): Promise<unknown> =>
+  page.waitForFunction(() => window.__pastellandia && window.__pastellandia.regions());
+const nCarte = (): Promise<number> =>
+  page.evaluate(() => document.querySelectorAll('#gallery .card').length);
 
 try {
   console.log('\n=== installazione ===');
@@ -55,7 +65,7 @@ try {
   await context.setOffline(true);
   await page.reload();
   await pronta();
-  const aree = await page.evaluate(() => window.__pastellandia.regions().regions.length);
+  const aree = await page.evaluate(() => window.__pastellandia.regions()!.regions.length);
   aree > 5 ? ok(`l'app parte offline e riconosce ${aree} aree`) : fail(`offline rotta (${aree} aree)`);
   const carteOffline = await nCarte();
   carteOffline === attesi
@@ -64,11 +74,11 @@ try {
 
   console.log('\n=== un deploy nuovo arriva? ===');
   await context.setOffline(false);
-  const ancora = "      { id: 'pesce',     name: 'Pesciolino', file: 'art/pesce.svg' },";
-  if (!originale.includes(ancora)) throw new Error('pages.js: riga di riferimento non trovata');
+  const voce = originale.match(VOCE_PESCE);
+  if (!voce) throw new Error(`${PAGES_JS}: la voce del pesce non si trova (ricompilato?)`);
   writeFileSync(PAGES_JS, originale.replace(
-    ancora,
-    ancora + "\n      { id: 'prova',     name: 'Prova',      file: 'art/pesce.svg' },"
+    voce[0],
+    `${voce[0]}\n{ id: 'prova', name: 'Prova', file: 'art/pesce.svg' },`,
   ));
   await page.reload();          // serve la copia in cache, e aggiorna in sottofondo
   await pronta();

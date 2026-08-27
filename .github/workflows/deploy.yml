@@ -42,6 +42,20 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages project create ${{ env.CF_PROJECT }} --production-branch=main
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # I js pubblicati nascono dal TypeScript in src/: li ricompiliamo qui,
+      # cosi' quello che va online e' sempre in pari coi sorgenti (anche se
+      # qualcuno avesse committato un js vecchio).
+      - name: Installa, controlla i tipi e compila
+        run: |
+          npm ci
+          npm run typecheck
+          npm run build
+
       # Copiamo solo cio' che serve all'app: fuori test, README e strumenti.
       - name: Prepara i file da pubblicare
         run: |

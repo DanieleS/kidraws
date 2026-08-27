@@ -2,9 +2,12 @@
  * Verifica i tre modi di disegnare: mouse, dito (touch) e Pencil.
  * Controlla anche che il palm rejection si accenda da solo con la penna e che
  * il pulsante ✋ lo spenga.
- * uso: node tools/verify-input.mjs (con il server attivo su :8123)
+ * uso: node tools/verify-input.ts (con il server attivo su :8123)
  */
 import { chromium } from 'playwright';
+
+/** Coordinate in pixel della finestra. */
+type Client = [number, number];
 
 const browser = await chromium.launch();
 const context = await browser.newContext({
@@ -15,31 +18,31 @@ const page = await context.newPage();
 page.on('pageerror', (e) => console.log('  [pageerror]', e.message));
 const cdp = await context.newCDPSession(page);
 
-const PORT = process.env.PORT || '8123';
+const PORT = process.env.PORT ?? '8123';
 await page.goto(`http://127.0.0.1:${PORT}/index.html`);
 await page.waitForFunction(() => window.__pastellandia && window.__pastellandia.regions());
 await page.evaluate(() => window.__pastellandia.openPage({ id: 'pesce', name: 'p', file: 'art/pesce.svg' }));
 await page.waitForFunction(() => window.__pastellandia.regions() !== null);
 
 let failures = 0;
-const ok = (m) => console.log(`  ✓ ${m}`);
-const fail = (m) => { console.log(`  ✗ ${m}`); failures++; };
+const ok = (m: string): void => console.log(`  ✓ ${m}`);
+const fail = (m: string): void => { console.log(`  ✗ ${m}`); failures++; };
 
-const toClient = (x, y) => page.evaluate(([a, b]) => {
-  const c = document.getElementById('canvas');
+const toClient = (x: number, y: number): Promise<Client> => page.evaluate(([a, b]): Client => {
+  const c = document.getElementById('canvas') as HTMLCanvasElement;
   const r = c.getBoundingClientRect();
   return [r.left + (a / c.width) * r.width, r.top + (b / c.height) * r.height];
 }, [x, y]);
 
 /** quanti pixel colorati ci sono nel corpo del pesce */
-const painted = () => page.evaluate(() => {
-  const d = window.__pastellandia.layers.paint.getContext('2d').getImageData(900, 560, 260, 200).data;
+const painted = (): Promise<number> => page.evaluate(() => {
+  const d = window.__pastellandia.layers.paint.getContext('2d')!.getImageData(900, 560, 260, 200).data;
   let n = 0;
   for (let i = 3; i < d.length; i += 4) if (d[i] > 40) n++;
   return n;
 });
 
-async function reset() {
+async function reset(): Promise<void> {
   await page.evaluate(() => {
     window.__pastellandia.clearAll();
     window.__pastellandia.setTool('pennarello');
@@ -49,9 +52,9 @@ async function reset() {
   await page.waitForTimeout(30);
 }
 
-const PATH = [[960, 600], [1080, 640], [960, 700]];
+const PATH: Client[] = [[960, 600], [1080, 640], [960, 700]];
 
-async function drawMouse() {
+async function drawMouse(): Promise<void> {
   const pts = await Promise.all(PATH.map(([x, y]) => toClient(x, y)));
   await page.mouse.move(...pts[0]);
   await page.mouse.down();
@@ -66,9 +69,10 @@ async function drawMouse() {
   await page.waitForTimeout(60);
 }
 
-async function drawTouch() {
+async function drawTouch(): Promise<void> {
   const pts = await Promise.all(PATH.map(([x, y]) => toClient(x, y)));
-  const send = (type, x, y) => cdp.send('Input.dispatchTouchEvent', {
+  type TouchType = 'touchStart' | 'touchMove' | 'touchEnd' | 'touchCancel';
+  const send = (type: TouchType, x: number, y: number): Promise<unknown> => cdp.send('Input.dispatchTouchEvent', {
     type,
     touchPoints: type === 'touchEnd' ? [] : [{ x, y, force: 1, radiusX: 12, radiusY: 12 }],
   });
@@ -84,11 +88,13 @@ async function drawTouch() {
   await page.waitForTimeout(60);
 }
 
-async function drawPen(force = 0.7) {
+async function drawPen(force = 0.7): Promise<void> {
   const pts = await Promise.all(PATH.map(([x, y]) => toClient(x, y)));
-  const send = (type, x, y, buttons) => cdp.send('Input.dispatchMouseEvent', {
-    type, x, y, button: 'left', buttons, clickCount: 1, pointerType: 'pen', force,
-  });
+  type MouseType = 'mousePressed' | 'mouseMoved' | 'mouseReleased' | 'mouseWheel';
+  const send = (type: MouseType, x: number, y: number, buttons: number): Promise<unknown> =>
+    cdp.send('Input.dispatchMouseEvent', {
+      type, x, y, button: 'left', buttons, clickCount: 1, pointerType: 'pen', force,
+    });
   await send('mousePressed', ...pts[0], 1);
   for (let i = 1; i < pts.length; i++) {
     for (let s = 1; s <= 20; s++) {
@@ -131,8 +137,9 @@ n === 0 ? ok('il dito viene ignorato (palm rejection)') : fail(`il dito ha diseg
 
 console.log('\n=== ✋ riabilita il dito ===');
 await page.evaluate(() => {
-  const b = [...document.querySelectorAll('#tools .btn')].find((x) => x.title.startsWith('Solo Pencil'));
-  b.click();
+  const b = [...document.querySelectorAll<HTMLButtonElement>('#tools .btn')]
+    .find((x) => x.title.startsWith('Solo Pencil'));
+  b?.click();
 });
 solo = await page.evaluate(() => window.__pastellandia.state.penOnly);
 solo === false ? ok('pulsante ✋ spegne "solo Pencil"') : fail('il pulsante non ha spento la modalita');
