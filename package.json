@@ -9,6 +9,7 @@
     "verify": "node tools/verify.mjs",
     "verify:input": "node tools/verify-input.mjs",
     "verify:offline": "node tools/verify-offline.mjs",
+    "verify:sounds": "node tools/verify-sounds.mjs",
     "check-art": "node tools/check-art.mjs",
     "map-art": "node tools/map-art.mjs",
     "import-art": "node tools/import-art.mjs",

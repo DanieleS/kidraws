@@ -16,6 +16,7 @@ import { PAGES, THEMES } from './pages.js';
 import { BRUSHES, BRUSH_BY_ID, brushRadius, drawSegment } from './brushes.js';
 import { STICKERS, drawStickers, stickerAt } from './stickers.js';
 import { buildRegions, labelAt, regionMask } from './regions.js';
+import { sounds } from './sounds.js';
 import { saveDrawing, loadDrawing, deleteDrawing } from './storage.js';
 
 const W = 1820;
@@ -317,6 +318,8 @@ view.addEventListener('pointerdown', (e) => {
   if (e.pointerType === 'pen' && !state.penOnly) setPenOnly(true, true);
   if (ignorePointer(e) || drawing || !regions) return;
   e.preventDefault();
+  // il contesto audio puo' nascere solo dentro un gesto: e' questo
+  sounds.unlock();
   view.setPointerCapture(e.pointerId);
   const pt = pointFrom(e);
 
@@ -334,6 +337,7 @@ view.addEventListener('pointerdown', (e) => {
         rot: (Math.random() - 0.5) * 0.4,
       });
       drawing = { pointerId: e.pointerId, movingSticker: stickersOnPage.length - 1 };
+      sounds.oneShot('sticker');
     }
     invalidate();
     return;
@@ -345,6 +349,7 @@ view.addEventListener('pointerdown', (e) => {
 
   if (state.tool === 'riempi') {
     fillRegion(mask);
+    sounds.oneShot('riempi');
     return;
   }
 
@@ -359,6 +364,7 @@ view.addEventListener('pointerdown', (e) => {
   strokeCtx.clearRect(0, 0, W, H);
   maskedCtx.clearRect(0, 0, W, H);
   drawing = { pointerId: e.pointerId, mask, last: pt, total: null, eraser };
+  sounds.strokeStart(state.tool, pt.p);
   extend(pt); // un tocco secco deve lasciare un segno
 });
 
@@ -407,6 +413,7 @@ function extend(pt) {
   }
   drawing.total = union(drawing.total, rect);
   drawing.last = b;
+  sounds.strokeMove(Math.hypot(b.x - a.x, b.y - a.y), b.p);
   invalidate();
 }
 
@@ -426,6 +433,7 @@ function eraseRect(rect) {
 function finish() {
   const d = drawing;
   drawing = null;
+  sounds.strokeEnd();
   if (d.movingSticker !== undefined) {
     invalidate();
     scheduleSave();
@@ -573,12 +581,19 @@ function buildTools() {
   toolsRow.appendChild(undoBtn);
   toolsRow.appendChild(button('🗑️', 'ghost', clearAll, 'Ricomincia da capo'));
   toolsRow.appendChild(button('💾', 'ghost', exportImage, 'Salva nelle foto'));
+  audioBtn = button('🔊', 'ghost', () => {
+    sounds.setEnabled(!sounds.enabled);
+    if (sounds.enabled) sounds.oneShot('sticker'); // fa sentire che e' tornato
+    refreshTools();
+  }, 'Suoni degli strumenti');
+  toolsRow.appendChild(audioBtn);
   penBtn = button('✋', 'ghost', () => setPenOnly(!state.penOnly), 'Solo Pencil (ignora le dita)');
   toolsRow.appendChild(penBtn);
 }
 
 let undoBtn = null;
 let penBtn = null;
+let audioBtn = null;
 
 function buildColors() {
   colorsRow.innerHTML = '';
@@ -646,6 +661,10 @@ function refreshTools() {
   if (penBtn) {
     penBtn.classList.toggle('on', state.penOnly);
     penBtn.innerHTML = state.penOnly ? '✏️' : '✋';
+  }
+  if (audioBtn) {
+    audioBtn.classList.toggle('on', sounds.enabled);
+    audioBtn.innerHTML = sounds.enabled ? '🔊' : '🔇';
   }
 }
 
@@ -725,7 +744,7 @@ if ('serviceWorker' in navigator && window.isSecureContext) {
 
 // comodo per i test automatici e per smanettare dalla console
 window.__pastellandia = {
-  state, regions: () => regions, openPage, undo, clearAll, setTool,
+  state, regions: () => regions, openPage, undo, clearAll, setTool, sounds,
   layers: { view, art, paint, stroke, masked },
   labelAt: (x, y) => labelAt(regions, x, y),
   size: { W, H },

@@ -18,6 +18,7 @@ const ASSETS = [
   './js/main.js',
   './js/regions.js',
   './js/brushes.js',
+  './js/sounds.js',
   './js/stickers.js',
   './js/storage.js',
   './js/pages.js',

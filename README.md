@@ -9,6 +9,7 @@ tratto resta dentro quell'area finché non sollevi la penna.
 - 13 disegni raggruppati per tema: Mare, Dinosauri, Giardino, Per strada
 - 6 pennelli (pennarello, pastello, pennello, matita, spruzzo, brillantini)
 - secchiello per riempire un'area con un tocco
+- ogni strumento fa il suo rumore sulla carta (🔊 per zittire tutto)
 - adesivi (emoji), gomma, annulla, salva nelle Foto
 - disegno in corso salvato da solo: riapri e ritrovi tutto
 - funziona offline, si installa sulla Home dell'iPad come un'app
@@ -48,6 +49,35 @@ valore fisso a metà scala. Le tre dimensioni S/M/L nella barra valgono per tutt
 
 `npm run verify:input` verifica tutto questo in Chromium (mouse, touch emulato,
 penna con pressione via CDP), palm rejection compreso.
+
+## Il rumore degli strumenti
+
+Il pastello raspa, la matita graffia sottile, il pennello frusica, la bomboletta
+sibila, i brillantini tintinnano, la gomma brontola. Sono suoni **sintetizzati**
+in `js/sounds.js` con la Web Audio API: nessun file audio da scaricare, niente
+megabyte in piu' nella cache, e funzionano offline come tutto il resto.
+
+Come sono fatti: un anello di rumore che gira in continuo, filtrato in modo
+diverso per ogni strumento, con il volume che segue la mano. Il "graffio" viene
+dagli scatti di volume — `grainHz` scatti al secondo, profondi `grain`: il
+pastello ne ha 120 e profondi, il pennello 14 e appena accennati. La velocita'
+della mano alza il volume e apre i filtri (piu' corri, piu' e' brillante), la
+pressione della Pencil lo modula ancora un po', e a mano ferma il rumore si
+spegne. Unica eccezione voluta: lo **spruzzo** continua a sibilare finche' tieni
+premuto, come una bomboletta vera.
+
+Ogni strumento ha la sua ricetta in `SOUND_RECIPES`, indicizzata sul `kind` del
+pennello: un pennello nuovo con un `kind` nuovo vuole una riga in piu' li'.
+Fuori dai tratti ci sono tre suoni secchi: il secchiello (un "bloop" che sale),
+l'adesivo (un plop) e il tinnio dei brillantini.
+
+Il contesto audio nasce al **primo tocco**, non al caricamento: i browser non lo
+lasciano partire prima di un gesto, e su iPad va riattivato quando l'app torna
+in primo piano (lo fa da se' a ogni `pointerdown`).
+
+Il pulsante 🔊/🔇 in alto a destra spegne tutto, e la scelta viene ricordata
+(a differenza del palm rejection: se la mamma zittisce l'app, resta zitta anche
+riaprendola).
 
 ## Provarla sul computer
 
@@ -290,6 +320,7 @@ npm start &            # serve il server attivo
 npm run verify         # aree dei disegni + vincolo dei bordi
 npm run verify:input   # mouse, dito, Pencil, pressione, palm rejection
 npm run verify:offline # service worker: avvio senza rete e auto-aggiornamento
+npm run verify:sounds  # i suoni: ci sono, sono diversi, seguono la mano
 npm run check-art art/*.svg   # verdetto su un disegno qualsiasi
 npm run map-art art/*.svg     # mappa visiva delle aree colorabili
 npm run screenshots    # come verify, e salva le immagini in screenshots/
@@ -306,6 +337,16 @@ emulato) e con la penna, e controlla che tutti e tre lascino il segno; poi che l
 penna accenda il palm rejection da sola, che dopo il dito venga davvero ignorato,
 che il pulsante ✋ lo riabiliti, e che una pressione leggera lasci un tratto piu'
 sottile di una forte.
+
+`tools/verify-sounds.mjs` non "ascolta" niente: rende ogni voce in un
+`OfflineAudioContext` e la misura. Due numeri bastano a dire com'e' fatto un
+rumore — il volume (rms) e quante volte al secondo il segnale passa da zero, che
+e' la brillantezza. Con quelli controlla che ogni strumento si senta, che i sette
+rumori siano **distinguibili a due a due** (se due ricette finiscono a suonare
+uguali, il test lo dice), che l'ordine dei timbri sia quello giusto (matita piu'
+acuta del pastello, gomma la piu' cupa) e che a mano ferma il volume crolli,
+tranne per lo spruzzo. Poi disegna nell'app e verifica che la voce si accenda col
+tratto, si spenga alzando la penna, e che il pulsante 🔇 zittisca davvero.
 
 `tools/verify-offline.mjs` installa il service worker, **stacca la rete** e
 verifica che l'app parta comunque con tutti i disegni; poi modifica un file,
@@ -330,6 +371,7 @@ css/style.css           bottoni grandi, niente scroll, niente zoom
 js/main.js              livelli, input della penna, barra, salvataggio
 js/regions.js           flood fill delle aree + maschere
 js/brushes.js           i sei pennelli
+js/sounds.js            il rumore di ogni strumento (Web Audio, zero file)
 js/stickers.js          adesivi (emoji disegnate sul canvas)
 js/storage.js           IndexedDB per i disegni in corso
 js/pages.js             i disegni, raggruppati per tema
@@ -338,6 +380,7 @@ sw.js                   service worker (offline)
 tools/verify.mjs        test: aree dei disegni e vincolo dei bordi
 tools/verify-input.mjs  test: mouse, dito, Pencil, palm rejection
 tools/verify-offline.mjs test: offline e aggiornamento dopo un deploy
+tools/verify-sounds.mjs test: i suoni degli strumenti, misurati
 .github/workflows/     deploy automatico su Cloudflare Pages
 _headers                header di cache per Cloudflare Pages
 tools/demo.mjs          genera docs/anteprima.png
@@ -356,6 +399,5 @@ tools/make_icons.py     genera le icone PNG (solo zlib, zero dipendenze)
 - riempimento con sfumatura, o texture tipo glitter per il secchiello
 - adesivi ruotabili/ridimensionabili a due dita
 - galleria dei disegni finiti, con la possibilità di rifarne uno
-- un suono allegro quando riempie un'area
 - se vuoi il nativo: la logica delle maschere si ritraduce quasi uguale con
   `CGImage` + un flood fill in Swift, e PencilKit ti dà tratti più fluidi
