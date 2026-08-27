@@ -22,9 +22,29 @@ export const BRUSHES = [
 
 export const BRUSH_BY_ID = new Map(BRUSHES.map((b) => [b.id, b]));
 
-/** Spessore massimo che il pennello puo' occupare: serve per il dirty rect. */
+/**
+ * Quanto lontano dall'asse del tratto puo' finire un pixel, per ogni tipo di
+ * pennello: `f` e' in frazioni della larghezza, `add` sono pixel fissi.
+ *
+ * Non e' un dettaglio estetico, e' quello che decide il *dirty rect*: tutto
+ * cio' che cade fuori dal rettangolo non viene mai ritagliato dentro la
+ * regione, quindi sparisce dal disegno finale. La matita e' il caso peggiore,
+ * perche' sparpaglia la grana della grafite fino a `w` di distanza (vedi
+ * `pencil`), non a `w/2` come il tratto pieno.
+ */
+const REACH = {
+  marker:  { f: 0.5,  add: 6 },
+  crayon:  { f: 0.72, add: 6 },   // arc spostati di 0.26w, raggio fino a 0.45w
+  soft:    { f: 0.5,  add: 6 },
+  pencil:  { f: 1,    add: 8 },   // grana sparsa di +/- w, pallini fino a 1.1
+  spray:   { f: 0.5,  add: 9 },   // pallini fino a 3 px oltre il bordo
+  glitter: { f: 0.5,  add: 20 },  // le stelline arrivano a 18 px
+};
+
+/** Quanto il pennello puo' sbordare dall'asse del tratto: serve per il dirty rect. */
 export function brushRadius(brush, sizeMul) {
-  return (brush.max * sizeMul) / 2 + 6;
+  const reach = REACH[brush.kind] || REACH.marker;
+  return brush.max * sizeMul * reach.f + reach.add;
 }
 
 function widthAt(brush, p, sizeMul) {
