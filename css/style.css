@@ -1,10 +1,16 @@
-/* Tutto e' pensato per un dito piccolo: bottoni grandi, niente testo,
-   niente scroll, niente zoom accidentale. */
+/* Tutto e' pensato per un dito piccolo: bottoni grandi, niente testo da
+   leggere per usarli, niente zoom accidentale.
+   L'unico scorrimento permesso e' quello della barra degli strumenti, che sta
+   in verticale sulla destra. */
 
 :root {
-  --btn: 60px;
+  --btn: 58px;
+  --btn-small: 46px;
+  --swatch: 36px;
   --radius: 18px;
   --ink: #4a3a52;
+  --bar: clamp(126px, 13.5vw, 164px);
+  --bar-pad: 10px;
 }
 
 * { box-sizing: border-box; }
@@ -12,6 +18,7 @@
 html, body {
   margin: 0;
   height: 100%;
+  height: 100dvh;
   overflow: hidden;
   overscroll-behavior: none;
   background: #f4eef8;
@@ -21,57 +28,188 @@ html, body {
   -webkit-touch-callout: none;
   user-select: none;
   -webkit-user-select: none;
-  touch-action: none;
+  /* `touch-action` si puo' solo stringere scendendo nell'albero: se qui
+     mettessimo `none`, il dito non potrebbe piu' scorrere la barra degli
+     strumenti. Quindi qui togliamo solo il doppio-tap che zooma, e il divieto
+     vero lo mettiamo sul foglio (#stage) e sulla barra (pan-y). */
+  touch-action: manipulation;
 }
 
 body {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   padding-top: env(safe-area-inset-top);
   padding-bottom: env(safe-area-inset-bottom);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
 }
 
 .hidden { display: none !important; }
 
-/* ---------- barra strumenti ---------- */
+/* ---------- barra strumenti (verticale, a destra) ---------- */
 
 #toolbar {
   flex: 0 0 auto;
-  background: linear-gradient(105deg, #ffdff0 0%, #f0e0ff 34%, #dff0ff 68%, #dffaf0 100%);
+  order: 2;
+  touch-action: pan-y;
+  width: var(--bar);
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: var(--bar-pad);
+  background: linear-gradient(190deg, #ffdff0 0%, #f0e0ff 34%, #dff0ff 68%, #dffaf0 100%);
+  border-top-left-radius: 26px;
   border-bottom-left-radius: 26px;
-  border-bottom-right-radius: 26px;
-  box-shadow: 0 4px 14px rgba(120, 90, 140, 0.18);
-  padding: 10px 12px;
+  box-shadow: -4px 0 14px rgba(120, 90, 140, 0.18);
+}
+
+.bar-fixed {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--btn-small), 1fr));
+  gap: 8px;
+  justify-items: center;
+}
+.bar-fixed.bottom {
+  padding-top: 8px;
+  border-top: 2px solid rgba(120, 90, 140, 0.14);
+}
+
+/* la zona che scorre: e' l'unica, e si vede che scorre */
+.bar-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.bar-scroll {
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+  padding: 2px 6px 8px 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* la barretta si vede sempre: e' meta' del "qui si scorre" */
+.bar-scroll { scrollbar-width: thin; scrollbar-color: rgba(120, 90, 140, 0.38) transparent; }
+.bar-scroll::-webkit-scrollbar { width: 6px; }
+.bar-scroll::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.4); border-radius: 999px; }
+.bar-scroll::-webkit-scrollbar-thumb {
+  background: rgba(120, 90, 140, 0.38);
+  border-radius: 999px;
+}
+
+/* sfumature in cima e in fondo: dicono "c'e' altro di la'" */
+.bar-wrap::before,
+.bar-wrap::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 26px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+  z-index: 2;
+}
+.bar-wrap::before {
+  top: 0;
+  background: linear-gradient(to bottom, rgba(255, 240, 250, 0.95), rgba(255, 240, 250, 0));
+}
+.bar-wrap::after {
+  bottom: 0;
+  background: linear-gradient(to top, rgba(228, 245, 244, 0.95), rgba(228, 245, 244, 0));
+}
+.bar-wrap.more-up::before { opacity: 1; }
+.bar-wrap.more-down::after { opacity: 1; }
+
+/* La freccia: si tocca e la barra scorre da sola, per chi non sa ancora
+   trascinare. Sta sotto la zona che scorre, non sopra, cosi' non copre mai un
+   bottone; il posto se lo tiene sempre (visibility) per non far ballare il
+   resto della barra. */
+.scroll-hint {
+  flex: 0 0 auto;
+  width: 100%;
+  height: 24px;
+  border: none;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 2px 6px rgba(120, 90, 140, 0.22);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  animation: nudge 1.5s ease-in-out 4;
+}
+.scroll-hint.invisible { visibility: hidden; animation: none; }
+.scroll-hint.up { animation-name: nudge-up; }
+.scroll-hint:active { transform: scale(0.94); }
+
+@keyframes nudge {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(3px); }
+}
+@keyframes nudge-up {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-3px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scroll-hint { animation: none; }
+}
+
+/* ---------- gruppi ---------- */
+
+.group {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-.row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
+.group-label {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: rgba(74, 58, 82, 0.55);
+  text-align: center;
 }
 
-.spacer { flex: 1 1 auto; }
-.sep {
-  width: 2px;
-  height: 34px;
-  background: rgba(120, 90, 140, 0.18);
-  border-radius: 2px;
-  margin: 0 2px;
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--btn), 1fr));
+  gap: 8px;
+  justify-items: center;
 }
+
+.pal {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--swatch), 1fr));
+  gap: 7px;
+  justify-items: center;
+}
+
+.sizes { grid-template-columns: repeat(auto-fit, minmax(46px, 1fr)); }
+
+/* ---------- bottoni ---------- */
 
 .btn {
   width: var(--btn);
   height: var(--btn);
-  min-width: var(--btn);
+  min-width: 0;
+  max-width: 100%;
   border: none;
   border-radius: var(--radius);
   background: rgba(255, 255, 255, 0.75);
   box-shadow: 0 2px 0 rgba(120, 90, 140, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  font-size: 30px;
+  font-size: 28px;
   line-height: 1;
   display: grid;
   place-items: center;
@@ -79,7 +217,13 @@ body {
 }
 
 .btn:active { transform: translateY(2px) scale(0.96); }
-.btn.ghost { background: rgba(255, 255, 255, 0.5); font-size: 26px; }
+.btn.ghost {
+  width: var(--btn-small);
+  height: var(--btn-small);
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.5);
+  font-size: 23px;
+}
 .btn:disabled { opacity: 0.35; }
 
 .btn.on {
@@ -90,8 +234,8 @@ body {
 
 /* pastiglie colore */
 .swatch {
-  width: 46px;
-  height: 46px;
+  width: var(--swatch);
+  height: var(--swatch);
   border: 3px solid rgba(255, 255, 255, 0.85);
   border-radius: 50%;
   padding: 0;
@@ -106,8 +250,8 @@ body {
 
 /* dimensione tratto */
 .size {
-  width: 48px;
-  height: 48px;
+  width: 46px;
+  height: 46px;
   border: none;
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.55);
@@ -124,22 +268,17 @@ body {
   box-shadow: 0 0 0 3px rgba(255, 180, 215, 0.9);
 }
 
-/* adesivi */
-#stickerbar {
-  overflow-x: auto;
-  flex-wrap: nowrap;
-  touch-action: pan-x;
-  padding-bottom: 2px;
-}
+/* adesivi: stanno nel posto dei colori */
 .sticker {
-  width: 54px;
-  height: 54px;
-  min-width: 54px;
+  width: var(--swatch);
+  height: var(--swatch);
   border: none;
-  border-radius: 16px;
+  border-radius: 14px;
   background: rgba(255, 255, 255, 0.6);
-  font-size: 32px;
+  font-size: 24px;
   line-height: 1;
+  display: grid;
+  place-items: center;
 }
 .sticker.on {
   background: #fff;
@@ -150,8 +289,10 @@ body {
 /* ---------- foglio ---------- */
 
 #stage {
+  order: 1;
+  touch-action: none;
   flex: 1 1 auto;
-  min-height: 0;
+  min-width: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -159,9 +300,19 @@ body {
   position: relative;
 }
 
+/* Il foglio tiene le sue proporzioni sia quando comanda l'altezza sia quando
+   comanda la larghezza (con la barra a destra succede spesso): l'altezza e'
+   il minimo fra lo spazio verticale e quello che la larghezza concede.
+   box-sizing content-box perche' la proporzione deve valere per il canvas,
+   non per la cornice gialla. */
+#stage { container-type: size; }
+
 #page {
-  height: 100%;
-  max-width: 100%;
+  box-sizing: content-box;
+  --cornice: 28px;
+  width: auto;
+  height: calc(100% - var(--cornice)); /* ripiego: comanda l'altezza */
+  height: min(calc(100cqh - var(--cornice)), calc((100cqw - var(--cornice)) * 1300 / 1820));
   aspect-ratio: 1820 / 1300;
   background: #ffd978;
   border-radius: 30px;
@@ -189,10 +340,16 @@ body {
   font-weight: 600;
 }
 
+/* schermi bassi (iPhone di traverso): bottoni un filo piu' piccoli */
+@media (max-height: 560px) {
+  :root { --btn: 50px; --btn-small: 42px; --swatch: 36px; }
+}
+
 /* ---------- galleria ---------- */
 
 #gallery {
   position: fixed;
+  touch-action: pan-y;
   inset: 0;
   z-index: 20;
   background: rgba(74, 58, 82, 0.55);
@@ -229,7 +386,7 @@ body {
 .gallery-box h2:first-of-type { margin-top: 6px; }
 .gallery-box h2 span { font-size: 26px; }
 
-.grid {
+.cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
   gap: 14px;
