@@ -77,28 +77,82 @@ const UNDO_MAX_BYTES = 48 * 1024 * 1024;
 
 let stickersOnPage = [];
 let drawing = null;   // { pointerId, mask, last, total, eraser }
-let needsRender = false;
 
 /* ---------- render ---------- */
 
-function invalidate() {
+/**
+ * Il lavoro pesante (ritaglio nella maschera + composizione a video) succede
+ * una volta per fotogramma, non una volta per campione della penna.
+ *
+ * La Apple Pencil manda ~240 campioni al secondo: prima ognuno faceva un giro
+ * completo di clip + `destination-in` + ridisegno di tutta la pagina, cioe'
+ * quattro volte il lavoro necessario a ogni fotogramma. Ora `extend` si limita
+ * a mettere l'inchiostro sul livello `stroke` e ad allargare il rettangolo
+ * sporco; il resto lo fa `frame()`.
+ */
+let needsRender = false;
+let dirty = null;      // rettangolo da ricomporre a video (null = niente)
+let dirtyAll = false;  // qualcosa di non localizzabile: si ridisegna tutto
+let pending = null;    // tratto disegnato ma non ancora ritagliato nella regione
+
+/** @param {?{x:number,y:number,w:number,h:number}} rect null = tutta la pagina */
+function markDirty(rect) {
+  if (rect) dirty = union(dirty, rect);
+  else dirtyAll = true;
+}
+
+function invalidate(rect) {
+  markDirty(rect);
   if (needsRender) return;
   needsRender = true;
-  requestAnimationFrame(() => {
-    needsRender = false;
-    render();
-  });
+  requestAnimationFrame(frame);
+}
+
+function frame() {
+  needsRender = false;
+  flushStroke();
+  render();
+}
+
+/** Ritaglia dentro la regione tutto il tratto accumulato da un fotogramma. */
+function flushStroke() {
+  if (!drawing || !pending) return;
+  const rect = clampRect(pending);
+  pending = null;
+  if (rect.w === 0 || rect.h === 0) return;
+  updateMasked(rect, drawing.mask);
+  if (drawing.eraser) eraseRect(rect);
+  markDirty(rect); // siamo gia' dentro il fotogramma: basta allargare il rettangolo
 }
 
 function render() {
+  const full = dirtyAll || !dirty;
+  const r = full ? { x: 0, y: 0, w: W, h: H } : clampRect(dirty);
+  dirty = null;
+  dirtyAll = false;
+  if (r.w === 0 || r.h === 0) return;
+
   vctx.setTransform(1, 0, 0, 1, 0, 0);
+  vctx.save();
+  if (!full) {
+    vctx.beginPath();
+    vctx.rect(r.x, r.y, r.w, r.h);
+    vctx.clip();
+  }
   vctx.globalCompositeOperation = 'source-over';
   vctx.fillStyle = PAPER;
-  vctx.fillRect(0, 0, W, H);
-  vctx.drawImage(paint, 0, 0);
-  if (drawing && !drawing.eraser) vctx.drawImage(masked, 0, 0);
-  vctx.drawImage(art, 0, 0);
-  drawStickers(vctx, stickersOnPage);
+  vctx.fillRect(r.x, r.y, r.w, r.h);
+  vctx.drawImage(paint, r.x, r.y, r.w, r.h, r.x, r.y, r.w, r.h);
+  if (drawing && !drawing.eraser) vctx.drawImage(masked, r.x, r.y, r.w, r.h, r.x, r.y, r.w, r.h);
+  vctx.drawImage(art, r.x, r.y, r.w, r.h, r.x, r.y, r.w, r.h);
+  drawStickers(vctx, stickersOnPage, full ? null : r);
+  vctx.restore();
+}
+
+/** Ricompone tutta la pagina subito: serve prima di leggere il canvas. */
+function renderAll() {
+  dirtyAll = true;
+  render();
 }
 
 /* ---------- caricamento disegno ---------- */
@@ -278,13 +332,19 @@ function pushUndo(entry) {
 function undo() {
   const e = undoStack.pop();
   if (!e) return;
+  let rect = null;
   if (e.paint) {
     undoBytes -= e.paint.data.data.byteLength;
     paintCtx.putImageData(e.paint.data, e.paint.x, e.paint.y);
+    rect = { x: e.paint.x, y: e.paint.y, w: e.paint.data.width, h: e.paint.data.height };
   }
-  if (e.stickers) stickersOnPage = e.stickers;
+  // gli adesivi si spostano dove vogliono: li' non sappiamo cosa e' cambiato
+  if (e.stickers) {
+    stickersOnPage = e.stickers;
+    rect = null;
+  }
   refreshTools();
-  invalidate();
+  invalidate(rect);
   scheduleSave();
 }
 
@@ -363,6 +423,7 @@ view.addEventListener('pointerdown', (e) => {
 
   strokeCtx.clearRect(0, 0, W, H);
   maskedCtx.clearRect(0, 0, W, H);
+  pending = null;
   drawing = { pointerId: e.pointerId, mask, last: pt, total: null, eraser };
   sounds.strokeStart(state.tool, pt.p);
   extend(pt); // un tocco secco deve lasciare un segno
@@ -407,14 +468,13 @@ function extend(pt) {
   const b = { x: a.x + (pt.x - a.x) * 0.72, y: a.y + (pt.y - a.y) * 0.72, p: pt.p };
   drawSegment(strokeCtx, brush, a, b, state.color, state.size);
   const rect = segmentRect(a, b, pad);
-  updateMasked(rect, drawing.mask);
-  if (drawing.eraser) {
-    eraseRect(rect);
-  }
+  // il ritaglio nella regione costa caro: lo accorpiamo e lo facciamo una
+  // volta sola nel prossimo fotogramma (vedi flushStroke)
+  pending = union(pending, rect);
   drawing.total = union(drawing.total, rect);
   drawing.last = b;
   sounds.strokeMove(Math.hypot(b.x - a.x, b.y - a.y), b.p);
-  invalidate();
+  invalidate(rect);
 }
 
 function eraseRect(rect) {
@@ -431,6 +491,7 @@ function eraseRect(rect) {
 }
 
 function finish() {
+  flushStroke(); // l'ultimo pezzo di tratto non e' ancora passato dalla maschera
   const d = drawing;
   drawing = null;
   sounds.strokeEnd();
@@ -447,10 +508,10 @@ function finish() {
     if (!d.eraser) {
       paintCtx.drawImage(masked, r.x, r.y, r.w, r.h, r.x, r.y, r.w, r.h);
     }
+    invalidate(r);
   }
   strokeCtx.clearRect(0, 0, W, H);
   maskedCtx.clearRect(0, 0, W, H);
-  invalidate();
   scheduleSave();
 }
 
@@ -466,7 +527,7 @@ function fillRegion(mask) {
   t.fillStyle = state.color;
   t.fillRect(0, 0, mask.w, mask.h);
   paintCtx.drawImage(tint, mask.x, mask.y);
-  invalidate();
+  invalidate({ x: mask.x, y: mask.y, w: mask.w, h: mask.h });
   scheduleSave();
 }
 
@@ -499,7 +560,7 @@ function scheduleSave() {
 /* ---------- esportazione ---------- */
 
 async function exportImage() {
-  render();
+  renderAll();
   const blob = await new Promise((r) => view.toBlob(r, 'image/png'));
   if (!blob) return;
   const name = `${state.page ? state.page.id : 'disegno'}.png`;

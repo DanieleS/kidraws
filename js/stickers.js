@@ -23,8 +23,20 @@ export function drawSticker(ctx, s) {
   ctx.restore();
 }
 
-export function drawStickers(ctx, list) {
-  for (const s of list) drawSticker(ctx, s);
+/**
+ * @param {?{x:number,y:number,w:number,h:number}} rect se dato, salta gli
+ *        adesivi che stanno tutti fuori: durante un tratto si ridisegna solo
+ *        un fazzoletto di pagina e gli altri sono lavoro buttato.
+ */
+export function drawStickers(ctx, list, rect) {
+  for (const s of list) {
+    if (rect) {
+      const r = s.size * 0.75; // l'emoji sta abbondantemente dentro questo raggio
+      if (s.x + r < rect.x || s.x - r > rect.x + rect.w) continue;
+      if (s.y + r < rect.y || s.y - r > rect.y + rect.h) continue;
+    }
+    drawSticker(ctx, s);
+  }
 }
 
 /** L'adesivo piu' in alto che contiene il punto (per spostarlo). */
