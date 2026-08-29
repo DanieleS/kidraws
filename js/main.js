@@ -586,7 +586,15 @@ async function exportImage() {
 
 const toolsRow = document.getElementById('tools');
 const colorsRow = document.getElementById('colors');
+const sizesRow = document.getElementById('sizes');
 const stickerRow = document.getElementById('stickerbar');
+const paletteBox = document.getElementById('palette');
+const paletteLabel = document.getElementById('palette-label');
+const barTop = document.getElementById('bartop');
+const barActions = document.getElementById('baractions');
+const barScroll = document.getElementById('barscroll');
+const barWrap = document.getElementById('barwrap');
+const scrollHint = document.getElementById('scrollhint');
 const gallery = document.getElementById('gallery');
 
 function button(label, cls, onClick, title) {
@@ -602,10 +610,21 @@ function button(label, cls, onClick, title) {
   return b;
 }
 
+/**
+ * Con gli adesivi il colore non serve (l'emoji ha i suoi), quindi la fila
+ * degli adesivi prende il posto dei colori invece di aggiungere una riga.
+ */
 function setTool(tool) {
+  const prima = state.tool;
   state.tool = tool;
-  stickerRow.classList.toggle('hidden', tool !== 'sticker');
+  const adesivi = tool === 'sticker';
+  stickerRow.classList.toggle('hidden', !adesivi);
+  colorsRow.classList.toggle('hidden', adesivi);
+  paletteLabel.textContent = adesivi ? 'Adesivi' : 'Colori';
   refreshTools();
+  updateScrollHints();
+  // il cambio di tavolozza va visto: se e' fuori schermo, portalo sotto gli occhi
+  if (adesivi !== (prima === 'sticker')) scrollBarTo(paletteBox);
 }
 
 function setPenOnly(on, silent) {
@@ -614,18 +633,161 @@ function setPenOnly(on, silent) {
   if (!silent) localStorage.setItem('soloPencil', on ? '1' : '0');
 }
 
+/* ---------- schermo intero ---------- */
+
+/**
+ * "Schermo intero" ha due facce: se l'app e' stata aggiunta alla Home
+ * dell'iPad ci pensa il manifest (display: fullscreen) e non c'e' niente da
+ * fare; nel browser serve la Fullscreen API, che pero' vuole per forza un
+ * gesto dell'utente. Quindi: pulsante ⛶ sempre disponibile, piu' un tentativo
+ * automatico al primo tocco. Se qualcuno esce di proposito, non insistiamo.
+ */
+const root = document.documentElement;
+const fsSupported = !!(root.requestFullscreen || root.webkitRequestFullscreen);
+const fsStandalone = () =>
+  window.matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches ||
+  window.navigator.standalone === true;
+const fsActive = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+
+function fsEnter() {
+  try {
+    const p = root.requestFullscreen
+      ? root.requestFullscreen({ navigationUI: 'hide' })
+      : root.webkitRequestFullscreen?.();
+    if (p && p.catch) p.catch(() => {});
+  } catch { /* il browser puo' dire di no: pazienza */ }
+}
+
+function fsLeave() {
+  try {
+    const p = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen?.();
+    if (p && p.catch) p.catch(() => {});
+  } catch { /* idem */ }
+}
+
+function toggleFullscreen() {
+  const vai = !fsActive();
+  localStorage.setItem('schermoIntero', vai ? '1' : '0');
+  fsChiesto = true;
+  if (vai) fsEnter();
+  else fsLeave();
+}
+
+let fsChiesto = false;
+function fullscreenAlPrimoTocco() {
+  if (fsChiesto || !fsSupported || fsActive() || fsStandalone()) return;
+  if (localStorage.getItem('schermoIntero') === '0') return;
+  fsChiesto = true;
+  fsEnter();
+}
+// al *rilascio*, non al tocco: cosi' il primo tratto lo finisce in pace, senza
+// che la pagina gli cambi dimensione sotto la penna
+document.addEventListener('pointerup', fullscreenAlPrimoTocco);
+for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) {
+  document.addEventListener(ev, () => {
+    refreshTools();
+    updateScrollHints();
+  });
+}
+
+/* ---------- la barra scorre, e si deve vedere ---------- */
+
+function updateScrollHints() {
+  const max = barScroll.scrollHeight - barScroll.clientHeight;
+  const su = barScroll.scrollTop > 4;
+  const giu = barScroll.scrollTop < max - 4;
+  barWrap.classList.toggle('more-up', su);
+  barWrap.classList.toggle('more-down', giu);
+  scrollHint.classList.toggle('invisible', !su && !giu);
+  const versoSu = su && !giu;
+  scrollHint.classList.toggle('up', versoSu);
+  scrollHint.textContent = versoSu ? '▴' : '▾';
+  scrollHint.setAttribute('aria-label', versoSu ? 'Torna in cima' : 'Scorri per vedere il resto');
+}
+
+scrollHint.addEventListener('click', () => {
+  const passo = Math.max(120, barScroll.clientHeight * 0.7);
+  scrollBarBy(scrollHint.classList.contains('up') ? -passo : passo);
+});
+barScroll.addEventListener('scroll', updateScrollHints, { passive: true });
+// se il dito (o la rotella) prende in mano la barra, la nostra animazione si
+// fa da parte: comanda l'utente
+for (const ev of ['pointerdown', 'touchstart', 'wheel']) {
+  barScroll.addEventListener(ev, () => {
+    if (scrollAnim) cancelAnimationFrame(scrollAnim);
+    scrollAnim = null;
+  }, { passive: true });
+}
+window.addEventListener('resize', updateScrollHints);
+if (window.ResizeObserver) new ResizeObserver(updateScrollHints).observe(barScroll);
+
+/**
+ * Lo scorrimento lo animiamo a mano invece di usare `behavior: 'smooth'`.
+ * Motivo: il browser annulla le animazioni di scorrimento quando arriva un
+ * gesto dell'utente, e qui il gesto c'e' sempre (il dito che tocca la
+ * freccia), quindi lo scorrimento morbido non partirebbe mai.
+ */
+let scrollAnim = null;
+function scrollBarBy(delta) {
+  const da = barScroll.scrollTop;
+  const max = Math.max(0, barScroll.scrollHeight - barScroll.clientHeight);
+  const a = Math.min(max, Math.max(0, da + delta));
+  if (scrollAnim) cancelAnimationFrame(scrollAnim);
+  scrollAnim = null;
+  if (a === da) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    barScroll.scrollTop = a;
+    return;
+  }
+  const t0 = performance.now();
+  const durata = 260;
+  const passo = (t) => {
+    const k = Math.min(1, (t - t0) / durata);
+    const e = k < 0.5 ? 2 * k * k : 1 - ((-2 * k + 2) ** 2) / 2; // ease-in-out
+    barScroll.scrollTop = da + (a - da) * e;
+    scrollAnim = k < 1 ? requestAnimationFrame(passo) : null;
+  };
+  scrollAnim = requestAnimationFrame(passo);
+}
+
+/** Porta un pezzo della barra in cima alla parte visibile. */
+function scrollBarTo(el) {
+  const r = el.getBoundingClientRect();
+  const c = barScroll.getBoundingClientRect();
+  scrollBarBy(r.top - c.top - 6);
+}
+
+/** Una spintarella all'avvio: la barra si muove da sola, cosi' si capisce. */
+function peekScroll() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (barScroll.scrollHeight <= barScroll.clientHeight + 8) return;
+  scrollBarBy(52);
+  setTimeout(() => scrollBarBy(-52), 620);
+}
+
+/* ---------- costruzione della barra ---------- */
+
 let toolButtons = [];
+let undoBtn = null;
+let penBtn = null;
+let audioBtn = null;
+let musicBtn = null;
+let fsBtn = null;
+
+function buildBarTop() {
+  barTop.innerHTML = '';
+  barTop.appendChild(button('🖼️', 'ghost', openGallery, 'Scegli disegno'));
+  if (fsSupported && !fsStandalone()) {
+    fsBtn = button('⛶', 'ghost', toggleFullscreen, 'Schermo intero');
+    barTop.appendChild(fsBtn);
+  }
+}
+
 function buildTools() {
   toolsRow.innerHTML = '';
   toolButtons = [];
-
-  toolsRow.appendChild(button('🖼️', 'ghost', openGallery, 'Scegli disegno'));
-  const sep = document.createElement('span');
-  sep.className = 'sep';
-  toolsRow.appendChild(sep);
-
-  const add = (id, icon, name, cls) => {
-    const b = button(icon, cls, () => setTool(id), name);
+  const add = (id, icon, name) => {
+    const b = button(icon, '', () => setTool(id), name);
     b.dataset.tool = id;
     toolButtons.push(b);
     toolsRow.appendChild(b);
@@ -634,35 +796,29 @@ function buildTools() {
   add('riempi', '🪣', 'Riempi tutta l\'area');
   add('gomma', '🧽', 'Gomma');
   add('sticker', '😀', 'Adesivi');
+}
 
-  const spacer = document.createElement('span');
-  spacer.className = 'spacer';
-  toolsRow.appendChild(spacer);
-
+function buildActions() {
+  barActions.innerHTML = '';
   undoBtn = button('↩️', 'ghost', undo, 'Annulla');
-  toolsRow.appendChild(undoBtn);
-  toolsRow.appendChild(button('🗑️', 'ghost', clearAll, 'Ricomincia da capo'));
-  toolsRow.appendChild(button('💾', 'ghost', exportImage, 'Salva nelle foto'));
+  barActions.appendChild(undoBtn);
+  barActions.appendChild(button('🗑️', 'ghost', clearAll, 'Ricomincia da capo'));
+  barActions.appendChild(button('💾', 'ghost', exportImage, 'Salva nelle foto'));
   audioBtn = button('🔊', 'ghost', () => {
     sounds.setEnabled(!sounds.enabled);
     if (sounds.enabled) sounds.oneShot('sticker'); // fa sentire che e' tornato
     refreshTools();
   }, 'Suoni degli strumenti');
-  toolsRow.appendChild(audioBtn);
+  barActions.appendChild(audioBtn);
   musicBtn = button('🎵', 'ghost', () => {
     // il click e' un gesto dell'utente: e' qui che la musica puo' partire
     music.setEnabled(!music.enabled);
     refreshTools();
   }, 'Musica di sottofondo');
-  toolsRow.appendChild(musicBtn);
+  barActions.appendChild(musicBtn);
   penBtn = button('✋', 'ghost', () => setPenOnly(!state.penOnly), 'Solo Pencil (ignora le dita)');
-  toolsRow.appendChild(penBtn);
+  barActions.appendChild(penBtn);
 }
-
-let undoBtn = null;
-let penBtn = null;
-let audioBtn = null;
-let musicBtn = null;
 
 function buildColors() {
   colorsRow.innerHTML = '';
@@ -680,9 +836,10 @@ function buildColors() {
     });
     colorsRow.appendChild(b);
   }
-  const spacer = document.createElement('span');
-  spacer.className = 'spacer';
-  colorsRow.appendChild(spacer);
+}
+
+function buildSizes() {
+  sizesRow.innerHTML = '';
   for (const s of SIZES) {
     const b = document.createElement('button');
     b.type = 'button';
@@ -694,7 +851,7 @@ function buildColors() {
       state.size = s.mul;
       refreshTools();
     });
-    colorsRow.appendChild(b);
+    sizesRow.appendChild(b);
   }
 }
 
@@ -719,7 +876,7 @@ function refreshTools() {
   for (const b of colorsRow.querySelectorAll('.swatch')) {
     b.classList.toggle('on', b.dataset.color === state.color);
   }
-  for (const b of colorsRow.querySelectorAll('.size')) {
+  for (const b of sizesRow.querySelectorAll('.size')) {
     const s = SIZES.find((x) => x.id === b.dataset.size);
     b.classList.toggle('on', s && s.mul === state.size);
   }
@@ -739,6 +896,13 @@ function refreshTools() {
     musicBtn.classList.toggle('on', music.enabled);
     musicBtn.innerHTML = music.enabled ? '🎵' : '🤫';
   }
+  if (fsBtn) {
+    const pieno = fsActive();
+    fsBtn.classList.toggle('on', pieno);
+    fsBtn.innerHTML = pieno ? '⤡' : '⛶';
+    fsBtn.title = pieno ? 'Esci da schermo intero' : 'Schermo intero';
+    fsBtn.setAttribute('aria-label', fsBtn.title);
+  }
 }
 
 function buildGallery() {
@@ -753,7 +917,7 @@ function buildGallery() {
     titolo.innerHTML = `<span aria-hidden="true">${tema.icon}</span> ${tema.name}`;
     box.appendChild(titolo);
     const grid = document.createElement('div');
-    grid.className = 'grid';
+    grid.className = 'cards';
     for (const p of tema.pages) {
       const card = document.createElement('button');
       card.type = 'button';
@@ -797,13 +961,18 @@ function showError(err) {
 
 /* ---------- avvio ---------- */
 
+buildBarTop();
 buildTools();
 buildColors();
+buildSizes();
 buildStickerBar();
+buildActions();
 buildGallery();
 setPenOnly(localStorage.getItem('soloPencil') === '1', true);
 setTool('pennarello');
 refreshTools();
+updateScrollHints();
+setTimeout(peekScroll, 900);
 
 const lastId = localStorage.getItem('ultimaPagina');
 const first = PAGES.find((p) => p.id === lastId) || PAGES[0];
@@ -834,4 +1003,5 @@ window.__pastellandia = {
   layers: { view, art, paint, stroke, masked },
   labelAt: (x, y) => labelAt(regions, x, y),
   size: { W, H },
+  ui: { barScroll, updateScrollHints, toggleFullscreen, fsActive },
 };

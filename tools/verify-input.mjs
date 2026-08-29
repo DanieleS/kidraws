@@ -131,7 +131,7 @@ n === 0 ? ok('il dito viene ignorato (palm rejection)') : fail(`il dito ha diseg
 
 console.log('\n=== ✋ riabilita il dito ===');
 await page.evaluate(() => {
-  const b = [...document.querySelectorAll('#tools .btn')].find((x) => x.title.startsWith('Solo Pencil'));
+  const b = [...document.querySelectorAll('#toolbar .btn')].find((x) => x.title.startsWith('Solo Pencil'));
   b.click();
 });
 solo = await page.evaluate(() => window.__pastellandia.state.penOnly);
