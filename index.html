@@ -16,18 +16,43 @@
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <header id="toolbar">
-    <div class="row" id="tools"></div>
-    <div class="row" id="colors"></div>
-    <div class="row hidden" id="stickerbar"></div>
-  </header>
-
   <main id="stage">
     <div id="page">
       <canvas id="canvas" width="1820" height="1300"></canvas>
     </div>
     <div id="loading">Preparo i colori…</div>
   </main>
+
+  <!-- La barra sta in verticale sulla destra: sul foglio, che e' largo,
+       ruba molto meno spazio di una barra orizzontale. -->
+  <aside id="toolbar">
+    <div class="bar-fixed" id="bartop"></div>
+
+    <div class="bar-wrap" id="barwrap">
+      <div class="bar-scroll" id="barscroll">
+        <section class="group">
+          <h2 class="group-label">Strumenti</h2>
+          <div class="grid" id="tools"></div>
+        </section>
+
+        <!-- Colori e adesivi si danno il cambio: con gli adesivi il colore
+             non si puo' usare, quindi tanto vale metterli nello stesso posto. -->
+        <section class="group" id="palette">
+          <h2 class="group-label" id="palette-label">Colori</h2>
+          <div class="pal" id="colors"></div>
+          <div class="pal hidden" id="stickerbar"></div>
+        </section>
+
+        <section class="group">
+          <h2 class="group-label">Tratto</h2>
+          <div class="grid sizes" id="sizes"></div>
+        </section>
+      </div>
+    </div>
+    <button class="scroll-hint" id="scrollhint" type="button" aria-label="Scorri per vedere il resto">▾</button>
+
+    <div class="bar-fixed bottom" id="baractions"></div>
+  </aside>
 
   <div id="gallery" class="hidden"></div>
 

@@ -12,6 +12,8 @@ tratto resta dentro quell'area finché non sollevi la penna.
 - ogni strumento fa il suo rumore sulla carta (🔊 per zittire tutto)
 - adesivi (emoji), gomma, annulla, salva nelle Foto
 - disegno in corso salvato da solo: riapri e ritrovi tutto
+- barra degli strumenti in verticale sulla destra, che scorre col dito
+- va a schermo intero da sola, appena tocchi qualcosa
 - funziona offline, si installa sulla Home dell'iPad come un'app
 
 ## Perché web e non un'app nativa
@@ -39,9 +41,10 @@ metterla sull'iPad.
 
 C'e' pero' una regola voluta, il **palm rejection**: appena l'app vede un evento
 della Pencil passa in "solo Pencil" e da quel momento ignora dita e palmo, cosi'
-la mano appoggiata sullo schermo non lascia segni. Il pulsante ✋/✏️ in alto a
-destra lo spegne e riaccende; la modalita' non viene ricordata tra una sessione e
-l'altra, quindi ogni volta che riapre l'app il dito funziona di nuovo finche' non
+la mano appoggiata sullo schermo non lascia segni. Il pulsante ✋/✏️ in fondo
+alla barra lo spegne e riaccende; la modalita' non viene ricordata tra una
+sessione e l'altra, quindi ogni volta che riapre l'app il dito funziona di
+nuovo finche' non
 tocca la Pencil.
 
 Sullo spessore del tratto: la Pencil da' la pressione vera, dito e mouse usano un
@@ -75,9 +78,58 @@ Il contesto audio nasce al **primo tocco**, non al caricamento: i browser non lo
 lasciano partire prima di un gesto, e su iPad va riattivato quando l'app torna
 in primo piano (lo fa da se' a ogni `pointerdown`).
 
-Il pulsante 🔊/🔇 in alto a destra spegne tutto, e la scelta viene ricordata
+Il pulsante 🔊/🔇 in fondo alla barra spegne tutto, e la scelta viene ricordata
 (a differenza del palm rejection: se la mamma zittisce l'app, resta zitta anche
 riaprendola).
+
+## La barra a destra
+
+La barra sta **in verticale sulla destra**. Sul foglio, che e' largo 7:5, una
+barra orizzontale rubava altezza proprio dove serve: in verticale il disegno
+viene fuori piu' grande (su un iPad in orizzontale, ~970x690 invece di
+~880x620).
+
+Dentro la barra ci sono, dall'alto: la galleria 🖼️ e lo schermo intero ⛶
+(fermi in cima), poi la parte che scorre — **strumenti**, **colori** e
+**tratto** — e in fondo, sempre a portata di mano, annulla, cestino, salva,
+suoni e solo-Pencil.
+
+**Gli adesivi prendono il posto dei colori.** Quando scegli 😀 la fila dei
+colori sparisce e al suo posto arrivano le emoji: con un adesivo il colore non
+si potrebbe usare comunque, quindi tenere due file separate era solo spazio
+buttato. Il titolino sopra la tavolozza dice sempre quale delle due stai
+guardando, e la tavolozza si porta da sola sotto gli occhi quando cambia.
+
+**Si scorre, e si vede che si scorre.** La barra e' l'unica cosa scorrevole di
+tutta l'app, e lo dichiara in tre modi: le sfumature in cima e in fondo
+compaiono solo dal lato dove c'e' ancora roba, la barretta di scorrimento resta
+visibile, e sotto c'e' una linguetta ▾ che si agita un attimo e che si puo'
+toccare per scorrere (un dito piccolo tocca meglio di quanto trascini).
+All'avvio la barra fa un mezzo scatto verso il basso e torna su: e' il modo
+piu' corto per dire "qui sotto c'e' dell'altro".
+
+Due dettagli tecnici che sembrano scemi ma non lo sono:
+
+- `touch-action` si puo' solo **stringere** scendendo nell'albero. Il `none`
+  che stava su `body` (per bloccare zoom e rimbalzi) avrebbe reso la barra
+  impossibile da scorrere col dito: adesso `body` dice `manipulation`, il
+  foglio dice `none` e la barra dice `pan-y`.
+- lo scorrimento morbido e' animato a mano, non con `behavior: 'smooth'`: il
+  browser annulla le animazioni di scorrimento quando arriva un gesto
+  dell'utente, e qui il gesto c'e' sempre (il dito che tocca la linguetta),
+  quindi con `smooth` non si muoveva niente.
+
+## Schermo intero
+
+Due strade, a seconda di come e' stata aperta:
+
+- **aggiunta alla Home dell'iPad**: ci pensa il manifest
+  (`"display": "fullscreen"`), non c'e' niente da toccare;
+- **dentro il browser**: serve la Fullscreen API, che pero' vuole per forza un
+  gesto. Quindi l'app ci prova da sola al **primo dito alzato** (al rilascio,
+  non al tocco, cosi' il primo tratto lo finisce in pace) e mette un pulsante
+  ⛶ in cima alla barra per entrare e uscire a mano. Se esci col pulsante la
+  scelta viene ricordata e l'app non insiste piu'.
 
 ## Provarla sul computer
 
@@ -366,8 +418,8 @@ PORT=8125 ROOT=/tmp/site node tools/verify-offline.mjs
 ## Struttura
 
 ```
-index.html              markup, tre righe di barra + il foglio
-css/style.css           bottoni grandi, niente scroll, niente zoom
+index.html              markup: il foglio + la barra verticale a destra
+css/style.css           bottoni grandi, la barra che scorre, niente zoom
 js/main.js              livelli, input della penna, barra, salvataggio
 js/regions.js           flood fill delle aree + maschere
 js/brushes.js           i sei pennelli

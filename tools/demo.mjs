@@ -49,7 +49,11 @@ await p.evaluate(() => { window.__pastellandia.state.sticker = '🌈'; });
 [sx, sy] = await toClient(1500, 1050); await p.mouse.click(sx, sy);
 await p.evaluate(() => { window.__pastellandia.state.sticker = '🦋'; });
 [sx, sy] = await toClient(430, 1050); await p.mouse.click(sx, sy);
-await p.waitForTimeout(150);
+// per l'anteprima la barra torna com'e' all'avvio: strumenti + colori
+await p.evaluate(() => window.__pastellandia.setTool('pennarello'));
+await p.waitForTimeout(400);
+await p.evaluate(() => { window.__pastellandia.ui.barScroll.scrollTop = 0; });
+await p.waitForTimeout(200);
 const OUT = 'docs';
 await p.screenshot({ path: `${OUT}/anteprima.png` });
 // controllo che il pennello morbido non abbia sforato nel corpo vicino
