@@ -155,27 +155,35 @@ di ogni sessione viene tirato a sorte.
 
 La barra sta **in verticale sulla destra**. Sul foglio, che e' largo 7:5, una
 barra orizzontale rubava altezza proprio dove serve: in verticale il disegno
-viene fuori piu' grande (su un iPad in orizzontale, ~970x690 invece di
+viene fuori piu' grande (su un iPad in orizzontale, ~900x645 invece di
 ~880x620).
 
 Dentro la barra ci sono, dall'alto: la galleria 🖼️ e lo schermo intero ⛶
-(fermi in cima), poi la parte che scorre — **strumenti**, **colori** e
-**tratto** — e in fondo, sempre a portata di mano, annulla, cestino, salva,
-suoni, musica e solo-Pencil.
+(fermi in cima), poi **due colonne affiancate** — i colori a sinistra, gli
+strumenti a destra — con sotto il **tratto**, e in fondo, sempre a portata di
+mano, annulla, cestino, salva, suoni, musica e solo-Pencil.
 
-**Gli adesivi prendono il posto dei colori.** Quando scegli 😀 la fila dei
-colori sparisce e al suo posto arrivano le emoji: con un adesivo il colore non
-si potrebbe usare comunque, quindi tenere due file separate era solo spazio
+**I colori si vedono sempre tutti.** Stanno in una colonna stretta di fianco
+agli strumenti, due per riga: cosi' tutti e diciotto ci stanno nell'altezza
+dello schermo insieme ai nove strumenti, senza che si debba scorrere per
+cambiare colore. Su una barra stretta (iPad in verticale, finestra piccola) le
+due colonne si impilano invece di stringersi fino a diventare inservibili, e i
+colori restano comunque i primi che si vedono.
+
+**Gli adesivi prendono il posto dei colori.** Quando scegli 😀 la colonna dei
+colori diventa la colonna delle emoji: con un adesivo il colore non si
+potrebbe usare comunque, quindi tenere due file separate era solo spazio
 buttato. Il titolino sopra la tavolozza dice sempre quale delle due stai
-guardando, e la tavolozza si porta da sola sotto gli occhi quando cambia.
+guardando.
 
-**Si scorre, e si vede che si scorre.** La barra e' l'unica cosa scorrevole di
-tutta l'app, e lo dichiara in tre modi: le sfumature in cima e in fondo
-compaiono solo dal lato dove c'e' ancora roba, la barretta di scorrimento resta
-visibile, e sotto c'e' una linguetta ▾ che si agita un attimo e che si puo'
-toccare per scorrere (un dito piccolo tocca meglio di quanto trascini).
-All'avvio la barra fa un mezzo scatto verso il basso e torna su: e' il modo
-piu' corto per dire "qui sotto c'e' dell'altro".
+**Se qualcosa non ci sta, si scorre — e si vede che si scorre.** La barra e'
+l'unica cosa scorrevole di tutta l'app, e lo dichiara in tre modi: le sfumature
+in cima e in fondo compaiono solo dal lato dove c'e' ancora roba, la barretta
+di scorrimento resta visibile, e sotto c'e' una linguetta ▾ che si agita un
+attimo e che si puo' toccare per scorrere (un dito piccolo tocca meglio di
+quanto trascini). All'avvio la barra fa un mezzo scatto verso il basso e torna
+su: e' il modo piu' corto per dire "qui sotto c'e' dell'altro". Su un iPad in
+orizzontale, pero', non serve: ci sta tutto.
 
 Due dettagli tecnici che sembrano scemi ma non lo sono:
 

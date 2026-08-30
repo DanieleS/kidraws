@@ -4,12 +4,14 @@
    in verticale sulla destra. */
 
 :root {
-  --btn: 58px;
-  --btn-small: 46px;
-  --swatch: 36px;
+  --btn: 52px;
+  --btn-small: 44px;
+  --swatch: 34px;
+  --pal-gap: 7px;
   --radius: 18px;
   --ink: #4a3a52;
-  --bar: clamp(126px, 13.5vw, 164px);
+  /* due colonne affiancate: strumenti + colori */
+  --bar: clamp(180px, 20vw, 224px);
   --bar-pad: 10px;
 }
 
@@ -67,10 +69,10 @@ body {
 
 .bar-fixed {
   flex: 0 0 auto;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(var(--btn-small), 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 8px;
-  justify-items: center;
 }
 .bar-fixed.bottom {
   padding-top: 8px;
@@ -164,6 +166,45 @@ body {
   .scroll-hint { animation: none; }
 }
 
+/* ---------- le due colonne ---------- */
+
+.bar-cols {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* i colori (o gli adesivi) stanno in una colonna stretta, di fianco agli
+   strumenti: cosi' si vedono tutti senza scorrere */
+.col-palette {
+  flex: 0 0 auto;
+  width: calc(var(--swatch) * 2 + var(--pal-gap));
+  gap: 8px;
+}
+
+.col-tools {
+  flex: 1 1 96px;
+  min-width: 0;
+  gap: 8px;
+}
+
+/* Barra stretta (iPad in verticale, finestre piccole): le due colonne si
+   impilano invece di stringersi fino a diventare inservibili. I colori
+   restano comunque i primi che si vedono. */
+@media (max-width: 1040px) {
+  .bar-cols {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .col-palette { width: auto; }
+}
+
 /* ---------- gruppi ---------- */
 
 .group {
@@ -174,29 +215,49 @@ body {
 
 .group-label {
   margin: 0;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 800;
-  letter-spacing: 0.09em;
+  letter-spacing: 0.03em;
   text-transform: uppercase;
   color: rgba(74, 58, 82, 0.55);
   text-align: center;
 }
 
+/* Le griglie si adattano alla colonna: `auto-fit` decide quante colonne ci
+   stanno e i bottoni riempiono la cella, invece di restare di misura fissa e
+   lasciare buchi. */
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(var(--btn), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(44px, 1fr));
   gap: 8px;
-  justify-items: center;
+}
+.grid .btn {
+  width: 100%;
+  height: auto;
+  max-width: var(--btn);
+  aspect-ratio: 1;
 }
 
 .pal {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(var(--swatch), 1fr));
-  gap: 7px;
-  justify-items: center;
+  grid-template-columns: repeat(auto-fit, minmax(30px, 1fr));
+  gap: var(--pal-gap);
+}
+.pal .swatch,
+.pal .sticker {
+  width: 100%;
+  height: auto;
+  max-width: var(--swatch);
+  aspect-ratio: 1;
 }
 
-.sizes { grid-template-columns: repeat(auto-fit, minmax(46px, 1fr)); }
+.sizes { grid-template-columns: repeat(auto-fit, minmax(42px, 1fr)); }
+.sizes .size {
+  width: 100%;
+  height: auto;
+  max-width: 52px;
+  aspect-ratio: 1;
+}
 
 /* ---------- bottoni ---------- */
 

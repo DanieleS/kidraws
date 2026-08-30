@@ -30,19 +30,25 @@
 
     <div class="bar-wrap" id="barwrap">
       <div class="bar-scroll" id="barscroll">
-        <section class="group">
-          <h2 class="group-label">Strumenti</h2>
-          <div class="grid" id="tools"></div>
-        </section>
+        <!-- Due colonne affiancate: cosi' i colori sono sempre sotto gli occhi
+             insieme agli strumenti, senza dover scorrere.
+             Colori e adesivi invece si danno il cambio: con gli adesivi il
+             colore non si puo' usare, quindi occupano la stessa colonna. -->
+        <div class="bar-cols">
+          <section class="col col-palette" id="palette">
+            <h2 class="group-label" id="palette-label">Colori</h2>
+            <div class="pal" id="colors"></div>
+            <div class="pal hidden" id="stickerbar"></div>
+          </section>
 
-        <!-- Colori e adesivi si danno il cambio: con gli adesivi il colore
-             non si puo' usare, quindi tanto vale metterli nello stesso posto. -->
-        <section class="group" id="palette">
-          <h2 class="group-label" id="palette-label">Colori</h2>
-          <div class="pal" id="colors"></div>
-          <div class="pal hidden" id="stickerbar"></div>
-        </section>
+          <section class="col col-tools">
+            <h2 class="group-label">Strumenti</h2>
+            <div class="grid" id="tools"></div>
+          </section>
+        </div>
 
+        <!-- il tratto vale per tutte e due le colonne (pennelli e adesivi),
+             quindi sta sotto, largo quanto la barra -->
         <section class="group">
           <h2 class="group-label">Tratto</h2>
           <div class="grid sizes" id="sizes"></div>
