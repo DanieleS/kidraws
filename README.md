@@ -10,6 +10,7 @@ tratto resta dentro quell'area finché non sollevi la penna.
 - 6 pennelli (pennarello, pastello, pennello, matita, spruzzo, brillantini)
 - secchiello per riempire un'area con un tocco
 - ogni strumento fa il suo rumore sulla carta (🔊 per zittire tutto)
+- due musiche di sottofondo che si passano il turno in dissolvenza (🎵)
 - adesivi (emoji), gomma, annulla, salva nelle Foto
 - disegno in corso salvato da solo: riapri e ritrovi tutto
 - barra degli strumenti in verticale sulla destra, che scorre col dito
@@ -82,6 +83,74 @@ Il pulsante 🔊/🔇 in fondo alla barra spegne tutto, e la scelta viene ricord
 (a differenza del palm rejection: se la mamma zittisce l'app, resta zitta anche
 riaprendola).
 
+## La musica di sottofondo
+
+Due brani strumentali che si passano il turno all'infinito: **Ninnananna**
+(carillon e piano, per la sera) e **Mattino** (piu' chiaro e sveglio). Sono
+generati con Suno e stanno in `audio/`. Qui i file ci sono per forza: una
+ninnananna non si tira fuori da un anello di rumore filtrato come i rumori
+degli strumenti.
+
+Il passaggio da un brano all'altro e' un **cross fade a potenza costante**:
+quando al brano in corso mancano 6 secondi parte l'altro, uno scende seguendo
+il coseno e l'altro sale seguendo il seno. Con una dissolvenza lineare a meta'
+strada si sentirebbe un avvallamento (due mezze ampiezze fanno -6 dB, non 0);
+con cos/sin la somma delle potenze resta 1 e il passaggio non si nota.
+
+Ogni brano ha il suo `<audio>` che passa da un `GainNode`: su iPad
+`audio.volume` e' di sola lettura — il volume lo decidono i tasti fisici — e le
+dissolvenze si possono fare solo dalla Web Audio API. Il contesto e' lo stesso
+dei rumori degli strumenti (`audioContext()` in `js/sounds.js`), ma la musica
+**non** passa dal compressore, se no le botte del secchiello la farebbero
+respirare.
+
+Due dettagli che sembrano cavilli e invece sono la differenza fra "funziona" e
+"funziona sull'iPad":
+
+- iOS vuole un gesto dell'utente per **ogni** elemento `<audio>`. Il secondo
+  brano parte da solo due minuti dopo, quando di gesti non ce ne sono: il
+  permesso lo prendiamo al primo tocco facendo partire e fermare subito tutti e
+  due i lettori (a volume zero, non si sente niente).
+- Safari, per riprodurre un audio, non si accontenta di un 200 con tutto il
+  file: chiede dei pezzi (header `Range`) e vuole un 206. Offline la domanda non
+  puo' andare in rete, quindi il **service worker** taglia lui il pezzo dalla
+  copia in cache (`partial()` in `sw.js`).
+
+Il pulsante 🎵/🤫 in fondo alla barra la accende e la spegne, ed e' separato
+dal 🔊 degli strumenti: sono due voglie diverse ("basta musica" non vuol dire
+"basta pastelli"). Come per i suoni, la scelta viene ricordata. Quando l'app
+va in secondo piano la musica si mette in pausa dov'e' e riprende da li'.
+
+### Cambiare o aggiungere un brano
+
+I file sono preparati cosi', e conviene rifare gli stessi passaggi per ogni
+brano nuovo (serve `ffmpeg`):
+
+```bash
+# 1. quanto e' forte, dove sono i silenzi, dov'e' la dissolvenza finale
+ffmpeg -i nuovo.mp3 -af "silencedetect=n=-45dB:d=0.4,ebur128=peak=true" -f null -
+
+# 2. taglia testa e coda, porta il volume a -20 LUFS, mono 96 kbps
+ffmpeg -i nuovo.mp3 -map 0:a -ss <inizio> -to <fine> \
+  -af "volume=<x>dB,alimiter=limit=0.7:level=disabled,afade=t=in:st=0:d=0.2,afade=t=out:st=<fine-0.2>:d=0.2" \
+  -ac 1 -ar 44100 -c:a libmp3lame -b:a 96k -map_metadata -1 audio/nuovo.mp3
+```
+
+Le tre regole, in ordine di importanza:
+
+1. **Stesso volume di tutti gli altri** (-20 LUFS integrati). Se un brano e'
+   piu' forte, al cambio si sente uno scalino: e' la cosa che si nota di piu'.
+2. **Coda tagliata.** Suno chiude quasi sempre con una dissolvenza o un accordo
+   finale: dentro un cross fade diventa una dissolvenza doppia, cioe' un buco.
+   Meglio tagliare gli ultimi secondi e lasciare il lavoro al cross fade.
+3. **Mono, 96 kbps.** Un minuto e mezzo di stereo a 128 kbps pesa il doppio e
+   su un altoparlante di iPad non si distingue. Cosi' i due brani stanno in
+   3,2 MB in tutto: nella cache offline ci vanno, e si sente.
+
+Poi la riga in `TRACKS` (`js/music.js`) e il file in `ASSETS` (`sw.js`), come
+per i disegni. La rotazione e' automatica: i brani girano in ordine, e il primo
+di ogni sessione viene tirato a sorte.
+
 ## La barra a destra
 
 La barra sta **in verticale sulla destra**. Sul foglio, che e' largo 7:5, una
@@ -92,7 +161,7 @@ viene fuori piu' grande (su un iPad in orizzontale, ~970x690 invece di
 Dentro la barra ci sono, dall'alto: la galleria 🖼️ e lo schermo intero ⛶
 (fermi in cima), poi la parte che scorre — **strumenti**, **colori** e
 **tratto** — e in fondo, sempre a portata di mano, annulla, cestino, salva,
-suoni e solo-Pencil.
+suoni, musica e solo-Pencil.
 
 **Gli adesivi prendono il posto dei colori.** Quando scegli 😀 la fila dei
 colori sparisce e al suo posto arrivano le emoji: con un adesivo il colore non
@@ -373,6 +442,7 @@ npm run verify         # aree dei disegni + vincolo dei bordi
 npm run verify:input   # mouse, dito, Pencil, pressione, palm rejection
 npm run verify:offline # service worker: avvio senza rete e auto-aggiornamento
 npm run verify:sounds  # i suoni: ci sono, sono diversi, seguono la mano
+npm run verify:music   # la musica: parte, i brani si sovrappongono, si zittisce
 npm run check-art art/*.svg   # verdetto su un disegno qualsiasi
 npm run map-art art/*.svg     # mappa visiva delle aree colorabili
 npm run screenshots    # come verify, e salva le immagini in screenshots/
@@ -400,6 +470,14 @@ acuta del pastello, gomma la piu' cupa) e che a mano ferma il volume crolli,
 tranne per lo spruzzo. Poi disegna nell'app e verifica che la voce si accenda col
 tratto, si spenga alzando la penna, e che il pulsante 🔇 zittisca davvero.
 
+`tools/verify-music.mjs` guarda il cross fade da vicino senza aspettare due
+minuti: accorcia la sovrapposizione e sposta la testina a ridosso della fine,
+poi controlla che i due brani suonino **insieme** e che la somma delle loro
+potenze resti 1 (cioe' che non ci sia il buco di volume a meta' passaggio).
+Misura anche i file — stesso volume medio a meno di 3 dB, nessun picco a
+fondoscala — e finisce staccando la rete: la musica deve partire lo stesso, coi
+pezzi serviti dal service worker.
+
 `tools/verify-offline.mjs` installa il service worker, **stacca la rete** e
 verifica che l'app parta comunque con tutti i disegni; poi modifica un file,
 ricarica una prima volta (deve servire la copia in cache) e una seconda (deve
@@ -409,7 +487,7 @@ server sta servendo, per collaudare il pacchetto di deploy invece del repo:
 
 ```bash
 mkdir -p /tmp/site && cp -r index.html manifest.webmanifest sw.js _headers \
-  .nojekyll css js art icons /tmp/site/
+  .nojekyll css js art icons audio /tmp/site/
 npx http-server -p 8125 -c-1 /tmp/site &
 PORT=8125 node tools/verify.mjs
 PORT=8125 ROOT=/tmp/site node tools/verify-offline.mjs
@@ -424,15 +502,18 @@ js/main.js              livelli, input della penna, barra, salvataggio
 js/regions.js           flood fill delle aree + maschere
 js/brushes.js           i sei pennelli
 js/sounds.js            il rumore di ogni strumento (Web Audio, zero file)
+js/music.js             la musica di sottofondo e il cross fade fra i brani
 js/stickers.js          adesivi (emoji disegnate sul canvas)
 js/storage.js           IndexedDB per i disegni in corso
 js/pages.js             i disegni, raggruppati per tema
 art/*.svg               i disegni
+audio/*.mp3             i due brani di sottofondo
 sw.js                   service worker (offline)
 tools/verify.mjs        test: aree dei disegni e vincolo dei bordi
 tools/verify-input.mjs  test: mouse, dito, Pencil, palm rejection
 tools/verify-offline.mjs test: offline e aggiornamento dopo un deploy
 tools/verify-sounds.mjs test: i suoni degli strumenti, misurati
+tools/verify-music.mjs  test: la musica, il cross fade e i file
 .github/workflows/     deploy automatico su Cloudflare Pages
 _headers                header di cache per Cloudflare Pages
 tools/demo.mjs          genera docs/anteprima.png

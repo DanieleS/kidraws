@@ -47,7 +47,7 @@ jobs:
         run: |
           mkdir -p _site
           cp -r index.html manifest.webmanifest sw.js _headers .nojekyll \
-                css js art icons _site/
+                css js art icons audio _site/
           echo "File pubblicati:"
           find _site -type f | sort
 

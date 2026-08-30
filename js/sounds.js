@@ -297,6 +297,22 @@ function stored() {
   try { return localStorage.getItem(KEY) !== '0'; } catch { return true; }
 }
 
+let shared = null;
+
+/**
+ * Il contesto audio, uno solo per tutta l'app (i rumori degli strumenti e la
+ * musica di sottofondo passano di qui). Nasce al primo tocco: i browser non lo
+ * lasciano partire prima di un gesto, e su iPad va riattivato ogni volta che
+ * l'app torna in primo piano.
+ */
+export function audioContext() {
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return null;
+  if (!shared) shared = new Ctx();
+  if (shared.state === 'suspended') shared.resume().catch(() => {});
+  return shared;
+}
+
 class Sounds {
   constructor() {
     this.enabled = stored();
@@ -322,21 +338,20 @@ class Sounds {
   /** Da chiamare dentro un gesto dell'utente: prima i browser non ci lasciano. */
   unlock() {
     if (!this.enabled) return null;
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    if (!Ctx) return null;
-    if (!this.ctx) {
-      this.ctx = new Ctx();
+    const ctx = audioContext();
+    if (!ctx) return null;
+    if (!this.bus) {
+      this.ctx = ctx;
       // un filo di compressione: i tinnii non devono bucare le orecchie
-      const comp = this.ctx.createDynamicsCompressor();
+      const comp = ctx.createDynamicsCompressor();
       comp.threshold.value = -20;
       comp.ratio.value = 4;
-      const out = this.ctx.createGain();
+      const out = ctx.createGain();
       out.gain.value = 0.9;
       comp.connect(out);
-      out.connect(this.ctx.destination);
+      out.connect(ctx.destination);
       this.bus = comp;
     }
-    if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
     return this.ctx;
   }
 

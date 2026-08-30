@@ -17,6 +17,7 @@ import { BRUSHES, BRUSH_BY_ID, brushRadius, drawSegment } from './brushes.js';
 import { STICKERS, drawStickers, stickerAt } from './stickers.js';
 import { buildRegions, labelAt, regionMask } from './regions.js';
 import { sounds } from './sounds.js';
+import { music } from './music.js';
 import { saveDrawing, loadDrawing, deleteDrawing } from './storage.js';
 
 const W = 1820;
@@ -770,6 +771,7 @@ let toolButtons = [];
 let undoBtn = null;
 let penBtn = null;
 let audioBtn = null;
+let musicBtn = null;
 let fsBtn = null;
 
 function buildBarTop() {
@@ -808,6 +810,12 @@ function buildActions() {
     refreshTools();
   }, 'Suoni degli strumenti');
   barActions.appendChild(audioBtn);
+  musicBtn = button('🎵', 'ghost', () => {
+    // il click e' un gesto dell'utente: e' qui che la musica puo' partire
+    music.setEnabled(!music.enabled);
+    refreshTools();
+  }, 'Musica di sottofondo');
+  barActions.appendChild(musicBtn);
   penBtn = button('✋', 'ghost', () => setPenOnly(!state.penOnly), 'Solo Pencil (ignora le dita)');
   barActions.appendChild(penBtn);
 }
@@ -883,6 +891,10 @@ function refreshTools() {
   if (audioBtn) {
     audioBtn.classList.toggle('on', sounds.enabled);
     audioBtn.innerHTML = sounds.enabled ? '🔊' : '🔇';
+  }
+  if (musicBtn) {
+    musicBtn.classList.toggle('on', music.enabled);
+    musicBtn.innerHTML = music.enabled ? '🎵' : '🤫';
   }
   if (fsBtn) {
     const pieno = fsActive();
@@ -972,9 +984,22 @@ if ('serviceWorker' in navigator && window.isSecureContext) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 
+// La musica parte al primo tocco, ovunque cada: sul foglio, su un pulsante,
+// sulla galleria. Prima di un gesto i browser non fanno suonare niente.
+for (const evento of ['pointerdown', 'keydown']) {
+  document.addEventListener(evento, () => music.unlock(), { capture: true });
+}
+
+// L'app va in secondo piano (o l'iPad si blocca): la musica si ferma dov'e' e
+// riprende da li' al ritorno, senza ricominciare il brano da capo.
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) music.pauseAll();
+  else music.resumeAll();
+});
+
 // comodo per i test automatici e per smanettare dalla console
 window.__pastellandia = {
-  state, regions: () => regions, openPage, undo, clearAll, setTool, sounds,
+  state, regions: () => regions, openPage, undo, clearAll, setTool, sounds, music,
   layers: { view, art, paint, stroke, masked },
   labelAt: (x, y) => labelAt(regions, x, y),
   size: { W, H },
