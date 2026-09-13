@@ -64,6 +64,18 @@ tocca la Pencil.
 Sullo spessore del tratto: la Pencil da' la pressione vera, dito e mouse usano un
 valore fisso a metà scala. Le tre dimensioni S/M/L nella barra valgono per tutti.
 
+**Un tratto non si butta mai via.** Su Safari, con tratti rapidi, capita che il
+`pointerup` di un tratto non arrivi: il tratto restava "in corso" e il
+successivo veniva scartato dal guardiano, cosi' con la Pencil ne atterrava
+uno su due. Adesso al `pointerdown`, se c'e' un tratto appeso, lo si chiude e
+si parte col nuovo; si scarta solo un secondo dito appoggiato mentre il primo
+disegna davvero (`isPrimary` falso). In piu' `lostpointercapture` chiude il
+tratto se il browser ci toglie il puntatore senza un `pointerup` pulito, e la
+cattura del puntatore e' dentro un `try`: un tocco velocissimo puo' essere
+gia' finito quando arriviamo a chiederla, e il puntino va messo lo stesso.
+`npm run verify:input` simula il `pointerup` perso e controlla che il tratto
+dopo atterri.
+
 `npm run verify:input` verifica tutto questo in Chromium (mouse, touch emulato,
 penna con pressione via CDP), palm rejection compreso.
 

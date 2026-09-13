@@ -337,11 +337,23 @@ function ignorePointer(e) {
 
 view.addEventListener('pointerdown', (e) => {
   if (e.pointerType === 'pen' && !state.penOnly) setPenOnly(true, true);
-  if (ignorePointer(e) || drawing || !regions) return;
+  if (ignorePointer(e) || !regions) return;
+  if (drawing) {
+    // C'e' ancora un tratto "in corso". Se questo e' un secondo dito appoggiato
+    // mentre il primo disegna davvero, si ignora (palmo, altro dito). In ogni
+    // altro caso il pointerup del tratto precedente si e' perso (succede su
+    // Safari con tratti rapidi): si chiude quello e si parte col nuovo, invece
+    // di buttare via il tocco. Prima si scartava, e con la Pencil ne
+    // atterrava uno su due.
+    if (e.isPrimary === false && e.pointerId !== drawing.pointerId) return;
+    finish();
+  }
   e.preventDefault();
   // il contesto audio puo' nascere solo dentro un gesto: e' questo
   sounds.unlock();
-  view.setPointerCapture(e.pointerId);
+  // un tocco velocissimo puo' essere gia' finito quando arriviamo qui: la
+  // cattura fallisce, ma il tratto (almeno il puntino) va messo lo stesso
+  try { view.setPointerCapture(e.pointerId); } catch { /* puntatore gia' via */ }
   const pt = pointFrom(e);
 
   if (state.tool === 'sticker') {
@@ -420,10 +432,12 @@ view.addEventListener('pointermove', (e) => {
   else extend(pointFrom(e));
 });
 
-for (const type of ['pointerup', 'pointercancel']) {
+// `lostpointercapture` e' la rete di sicurezza: se il browser ci toglie il
+// puntatore senza un pointerup pulito, il tratto si chiude comunque
+for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
   view.addEventListener(type, (e) => {
     if (!drawing || e.pointerId !== drawing.pointerId) return;
-    e.preventDefault();
+    if (e.cancelable) e.preventDefault();
     finish();
   });
 }
@@ -1221,6 +1235,7 @@ document.addEventListener('visibilitychange', () => {
 window.__pastellandia = {
   state, regions: () => regions, openPage, undo, clearAll, setTool, sounds, music,
   showHome, showTema, festa, pages: PAGES,
+  get drawing() { return drawing; },
   layers: { view, art, paint, stroke, masked },
   labelAt: (x, y) => labelAt(regions, x, y),
   size: { W, H },
