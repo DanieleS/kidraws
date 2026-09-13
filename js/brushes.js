@@ -18,6 +18,7 @@ export const BRUSHES = [
   { id: 'matita',      icon: '✏️', name: 'Matita',      min: 9,  max: 24,  kind: 'pencil' },
   { id: 'spruzzo',     icon: '💨', name: 'Spruzzo',     min: 60, max: 150, kind: 'spray' },
   { id: 'brillantini', icon: '✨', name: 'Brillantini', min: 50, max: 130, kind: 'glitter' },
+  { id: 'arcobaleno',  icon: '🌈', name: 'Arcobaleno',  min: 22, max: 64,  kind: 'rainbow' },
 ];
 
 export const BRUSH_BY_ID = new Map(BRUSHES.map((b) => [b.id, b]));
@@ -39,6 +40,7 @@ const REACH = {
   pencil:  { f: 1,    add: 8 },   // grana sparsa di +/- w, pallini fino a 1.1
   spray:   { f: 0.5,  add: 9 },   // pallini fino a 3 px oltre il bordo
   glitter: { f: 0.5,  add: 20 },  // le stelline arrivano a 18 px
+  rainbow: { f: 0.5,  add: 6 },
 };
 
 /** Quanto il pennello puo' sbordare dall'asse del tratto: serve per il dirty rect. */
@@ -69,6 +71,7 @@ export function drawSegment(ctx, brush, a, b, color, sizeMul) {
     case 'pencil':  pencil(ctx, a, b, color, w, dist); break;
     case 'spray':   spray(ctx, a, b, color, w, dist); break;
     case 'glitter': glitter(ctx, a, b, color, w, dist); break;
+    case 'rainbow': rainbow(ctx, a, b, w); break;
   }
   ctx.restore();
 }
@@ -190,6 +193,35 @@ function glitter(ctx, a, b, color, w, dist) {
       ctx.arc(x, y, size * 0.22, 0, TAU);
       ctx.fill();
     }
+  }
+}
+
+/**
+ * Arcobaleno: il colore non si sceglie, lo decide il punto del foglio. La
+ * tonalita' cresce lungo la diagonale, quindi un'area riempita a tratti
+ * viene a strisce colorate come un arcobaleno vero, e due tratti vicini hanno
+ * colori vicini (se dipendesse dal tempo, ripassando verrebbe un pasticcio).
+ */
+export function rainbowHue(x, y) {
+  return (((x + y) * 0.3) % 360 + 360) % 360;
+}
+
+function rainbow(ctx, a, b, w) {
+  const hue = rainbowHue((a.x + b.x) / 2, (a.y + b.y) / 2);
+  const color = `hsl(${hue.toFixed(0)} 92% 58%)`;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = w;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(a.x, a.y);
+  ctx.lineTo(b.x, b.y);
+  ctx.stroke();
+  if (a.x === b.x && a.y === b.y) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(a.x, a.y, w / 2, 0, TAU);
+    ctx.fill();
   }
 }
 

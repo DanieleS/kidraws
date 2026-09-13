@@ -70,6 +70,7 @@ const STRUMENTI = [
   ['pencil', 'matita'],
   ['spray', 'spruzzo'],
   ['glitter', 'brillantini'],
+  ['rainbow', 'arcobaleno'],
   ['gomma', 'gomma'],
 ];
 
@@ -96,7 +97,7 @@ for (let i = 0; i < STRUMENTI.length; i++) {
     fail(`${na} e ${nb} suonano uguali (Δbrillantezza ${(dz * 100).toFixed(0)}%, Δvolume ${(dr * 100).toFixed(0)}%)`);
   }
 }
-if (!failures) ok('i sette rumori sono distinguibili a due a due');
+if (!failures) ok(`gli ${STRUMENTI.length} rumori sono distinguibili a due a due`);
 
 console.log('\n=== il timbro e\' quello giusto ===');
 const brill = (k) => forte[k].zcr;

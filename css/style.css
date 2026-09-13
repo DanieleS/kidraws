@@ -1,16 +1,18 @@
 /* Tutto e' pensato per un dito piccolo: bottoni grandi, niente testo da
    leggere per usarli, niente zoom accidentale.
    L'unico scorrimento permesso e' quello della barra degli strumenti, che sta
-   in verticale sulla destra. */
+   in verticale sulla destra: e su un iPad in orizzontale non serve nemmeno
+   quello, la barra e' larga abbastanza perche' ci stia tutto. */
 
 :root {
-  --btn: 58px;
+  --btn: 56px;
   --btn-small: 46px;
-  --swatch: 36px;
+  --swatch: 42px;
   --radius: 18px;
   --ink: #4a3a52;
-  --bar: clamp(126px, 13.5vw, 164px);
-  --bar-pad: 10px;
+  --accent: #ff9ecb;              /* il colore scelto: lo mette main.js */
+  --bar: clamp(150px, 19vw, 216px);
+  --bar-pad: 8px;
 }
 
 * { box-sizing: border-box; }
@@ -72,12 +74,18 @@ body {
   gap: 8px;
   justify-items: center;
 }
+.bar-fixed.top {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
 .bar-fixed.bottom {
+  grid-template-columns: repeat(3, 1fr);
   padding-top: 8px;
   border-top: 2px solid rgba(120, 90, 140, 0.14);
 }
 
-/* la zona che scorre: e' l'unica, e si vede che scorre */
+/* la zona che scorre (se deve): e' l'unica, e si vede che scorre */
 .bar-wrap {
   position: relative;
   flex: 1 1 auto;
@@ -90,15 +98,15 @@ body {
   overscroll-behavior: contain;
   touch-action: pan-y;
   -webkit-overflow-scrolling: touch;
-  padding: 2px 6px 8px 2px;
+  padding: 2px 4px 6px 2px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
 
 /* la barretta si vede sempre: e' meta' del "qui si scorre" */
 .bar-scroll { scrollbar-width: thin; scrollbar-color: rgba(120, 90, 140, 0.38) transparent; }
-.bar-scroll::-webkit-scrollbar { width: 6px; }
+.bar-scroll::-webkit-scrollbar { width: 5px; }
 .bar-scroll::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.4); border-radius: 999px; }
 .bar-scroll::-webkit-scrollbar-thumb {
   background: rgba(120, 90, 140, 0.38);
@@ -131,8 +139,9 @@ body {
 
 /* La freccia: si tocca e la barra scorre da sola, per chi non sa ancora
    trascinare. Sta sotto la zona che scorre, non sopra, cosi' non copre mai un
-   bottone; il posto se lo tiene sempre (visibility) per non far ballare il
-   resto della barra. */
+   bottone. Finche' c'e' qualcosa da scorrere tiene il posto (visibility) per
+   non far ballare la barra; se la barra ci sta tutta sparisce del tutto, e
+   il suo posto lo prendono i bottoni. */
 .scroll-hint {
   flex: 0 0 auto;
   width: 100%;
@@ -149,6 +158,7 @@ body {
   animation: nudge 1.5s ease-in-out 4;
 }
 .scroll-hint.invisible { visibility: hidden; animation: none; }
+.scroll-hint.gone { display: none; }
 .scroll-hint.up { animation-name: nudge-up; }
 .scroll-hint:active { transform: scale(0.94); }
 
@@ -192,7 +202,7 @@ body {
 .pal {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(var(--swatch), 1fr));
-  gap: 7px;
+  gap: 6px;
   justify-items: center;
 }
 
@@ -211,6 +221,7 @@ body {
   box-shadow: 0 2px 0 rgba(120, 90, 140, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9);
   font-size: 28px;
   line-height: 1;
+  color: var(--ink);
   display: grid;
   place-items: center;
   transition: transform 0.09s ease, box-shadow 0.09s ease, background 0.09s ease;
@@ -226,9 +237,14 @@ body {
 }
 .btn:disabled { opacity: 0.35; }
 
+/* lo strumento scelto si alza e prende un anello del colore scelto: cosi'
+   si vede a colpo d'occhio "con cosa" e "di che colore" si sta colorando */
 .btn.on {
   background: #fff;
   transform: translateY(-3px) scale(1.06);
+  box-shadow: 0 6px 0 rgba(120, 90, 140, 0.2), 0 0 0 3px #fff, 0 0 0 7px var(--accent);
+}
+.bar-fixed .btn.on {
   box-shadow: 0 6px 0 rgba(120, 90, 140, 0.2), 0 0 0 3px #fff, 0 0 0 6px rgba(255, 180, 215, 0.85);
 }
 
@@ -245,7 +261,7 @@ body {
 .swatch:active { transform: scale(0.92); }
 .swatch.on {
   transform: scale(1.16);
-  box-shadow: 0 0 0 3px #fff, 0 0 0 6px rgba(255, 180, 215, 0.9), 0 3px 8px rgba(120, 90, 140, 0.3);
+  box-shadow: 0 0 0 3px #fff, 0 0 0 6px rgba(120, 90, 140, 0.55), 0 3px 8px rgba(120, 90, 140, 0.3);
 }
 
 /* dimensione tratto */
@@ -265,7 +281,7 @@ body {
 }
 .size.on {
   background: #fff;
-  box-shadow: 0 0 0 3px rgba(255, 180, 215, 0.9);
+  box-shadow: 0 0 0 3px var(--accent);
 }
 
 /* adesivi: stanno nel posto dei colori */
@@ -275,7 +291,7 @@ body {
   border: none;
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.6);
-  font-size: 24px;
+  font-size: 26px;
   line-height: 1;
   display: grid;
   place-items: center;
@@ -318,6 +334,7 @@ body {
   border-radius: 30px;
   padding: 14px;
   box-shadow: 0 10px 26px rgba(120, 90, 140, 0.22);
+  position: relative;
 }
 
 #canvas {
@@ -332,92 +349,246 @@ body {
 #loading {
   position: absolute;
   inset: auto;
-  padding: 14px 22px;
+  padding: 14px 24px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.94);
   box-shadow: 0 6px 18px rgba(120, 90, 140, 0.25);
   font-size: 20px;
   font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#loading .crayon {
+  display: inline-block;
+  font-size: 26px;
+  animation: bounce 0.7s ease-in-out infinite alternate;
+}
+@keyframes bounce {
+  from { transform: translateY(0) rotate(-12deg); }
+  to   { transform: translateY(-7px) rotate(12deg); }
 }
 
-/* schermi bassi (iPhone di traverso): bottoni un filo piu' piccoli */
+/* l'onda del secchiello: un cerchio del colore scelto che si allarga da dove
+   ha toccato il dito e sparisce. Dice "e' successo qui". */
+.ripple {
+  position: fixed;
+  width: 24px;
+  height: 24px;
+  margin: -12px 0 0 -12px;
+  border-radius: 50%;
+  border: 6px solid var(--c, #fff);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.9);
+  pointer-events: none;
+  z-index: 15;
+  animation: ripple 0.55s ease-out forwards;
+}
+@keyframes ripple {
+  from { transform: scale(0.4); opacity: 0.95; }
+  to   { transform: scale(6); opacity: 0; }
+}
+
+/* la festa: coriandoli che scendono quando il disegno viene salvato */
+#festa {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 30;
+}
+#festa span {
+  position: absolute;
+  top: -12vh;
+  left: var(--x);
+  font-size: var(--s, 34px);
+  animation: cadi var(--d, 2.2s) ease-in var(--ritardo, 0s) forwards;
+}
+@keyframes cadi {
+  to { transform: translateY(125vh) rotate(var(--r, 360deg)); }
+}
+
+/* schermi bassi (iPad mini di traverso): bottoni un filo piu' piccoli */
+@media (max-height: 790px) {
+  :root { --btn: 52px; --swatch: 38px; }
+}
+/* schermi bassissimi (iPhone di traverso) */
 @media (max-height: 560px) {
   :root { --btn: 50px; --btn-small: 42px; --swatch: 36px; }
 }
 
-/* ---------- galleria ---------- */
+/* ---------- finestrelle (conferma) ---------- */
 
-#gallery {
+.overlay {
   position: fixed;
-  touch-action: pan-y;
   inset: 0;
   z-index: 20;
   background: rgba(74, 58, 82, 0.55);
   backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   display: grid;
   place-items: center;
   padding: 20px;
 }
 
+.dialog {
+  background: #fff;
+  border-radius: 30px;
+  padding: 28px 30px 26px;
+  max-width: 560px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+}
+.dialog p {
+  margin: 0 0 22px;
+  font-size: 30px;
+  font-weight: 800;
+}
+.choices {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.btn.big {
+  width: auto;
+  min-width: 190px;
+  height: 84px;
+  padding: 0 24px;
+  border-radius: 24px;
+  font-size: 22px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: #eef2ff;
+}
+.btn.big span { font-size: 36px; }
+.btn.big.yes { background: #ffe1ef; }
+.btn.big.no { background: #e3f7ea; }
+
+/* ---------- galleria ---------- */
+
+#gallery {
+  touch-action: pan-y;
+  align-items: stretch;
+  padding: 14px;
+}
+
 .gallery-box {
   background: #fff;
   border-radius: 28px;
-  padding: 22px;
-  max-width: 900px;
+  padding: 16px 20px 20px;
   width: 100%;
-  max-height: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+}
+
+.gallery-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.gallery-head h1 {
+  margin: 0;
+  font-size: 28px;
+  flex: 1 1 auto;
+}
+.gallery-head h1 small {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  opacity: 0.6;
+}
+
+.btn.close {
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  font-size: 22px;
+  background: #ffe1ef;
+  flex: 0 0 auto;
+}
+
+/* i temi: una fila di bottoni grandi con l'emoji, come le linguette di un
+   album. Un tocco e sotto cambiano i disegni: niente da scorrere per trovarli. */
+.themes {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+.theme {
+  border: none;
+  border-radius: 20px;
+  background: #f4eef8;
+  padding: 8px 16px 7px;
+  min-width: 100px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 14px;
+  box-shadow: 0 3px 0 rgba(120, 90, 140, 0.12);
+  transition: transform 0.09s ease, background 0.09s ease;
+}
+.theme span { font-size: 36px; line-height: 1.1; }
+.theme:active { transform: scale(0.96); }
+.theme.on {
+  background: var(--tinta, #ffe1ef);
+  transform: translateY(-2px);
+  box-shadow: 0 5px 0 rgba(120, 90, 140, 0.16), 0 0 0 3px #fff, 0 0 0 6px var(--tinta, #ffe1ef);
+}
+
+.cards {
+  flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   touch-action: pan-y;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
-}
-.gallery-box h1 {
-  margin: 0 0 16px;
-  font-size: 28px;
-  text-align: center;
-}
-.gallery-box h2 {
-  margin: 22px 0 10px;
-  font-size: 21px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.gallery-box h2:first-of-type { margin-top: 6px; }
-.gallery-box h2 span { font-size: 26px; }
-
-.cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  grid-auto-rows: max-content;
+  gap: 16px;
+  padding: 6px 4px 10px;
 }
 .card {
   border: none;
-  background: #fff8e6;
-  border-radius: 20px;
-  padding: 10px;
+  background: var(--tinta, #fff8e6);
+  border-radius: 22px;
+  padding: 10px 10px 8px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 6px;
+  color: var(--ink);
   box-shadow: 0 3px 0 rgba(120, 90, 140, 0.15);
+  transition: transform 0.09s ease;
 }
 .card:active { transform: scale(0.97); }
+.card canvas,
 .card img {
   width: 100%;
   aspect-ratio: 1820 / 1300;
   object-fit: contain;
-  background: #fff;
+  background: #fffdf7;
   border-radius: 14px;
+  display: block;
 }
-.card span { font-size: 17px; font-weight: 600; }
-
-.btn.close {
-  width: auto;
-  height: 52px;
-  padding: 0 26px;
-  margin: 18px auto 0;
-  font-size: 19px;
+.card.current canvas { box-shadow: 0 0 0 4px var(--accent); }
+.card span { font-size: 18px; font-weight: 700; }
+.card span small {
+  font-size: 13px;
   font-weight: 700;
-  background: #ffe1ef;
+  opacity: 0.55;
+  margin-left: 6px;
 }

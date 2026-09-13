@@ -24,10 +24,14 @@ const W = 1820;
 const H = 1300;
 const PAPER = '#fffdf7';
 
+// venti colori, quattro per fila: cinque file che stanno tutte sotto gli
+// occhi senza scorrere (su un iPad in orizzontale)
 const COLORS = [
-  '#ff4d6d', '#ff7b54', '#ffa62b', '#ffd93d', '#c5e75f', '#4cc86a',
-  '#1fc4b8', '#3aa0ff', '#3b5bdb', '#8b5cf6', '#e879f9', '#ff9ecb',
-  '#b06a3b', '#f7c9a3', '#a3adb8', '#5b6472', '#111827', '#ffffff',
+  '#ff4d6d', '#ff7b54', '#ffa62b', '#ffd93d',
+  '#c5e75f', '#4cc86a', '#1fc4b8', '#9edcff',
+  '#3aa0ff', '#3b5bdb', '#8b5cf6', '#c4b5fd',
+  '#e879f9', '#ff9ecb', '#f7c9a3', '#b06a3b',
+  '#a3adb8', '#5b6472', '#111827', '#ffffff',
 ];
 const SIZES = [
   { id: 'S', mul: 0.55, dot: 14 },
@@ -404,6 +408,19 @@ view.addEventListener('pointerdown', (e) => {
     return;
   }
 
+  // la gomma toglie anche gli adesivi: un tocco sopra e via (con annulla)
+  if (state.tool === 'gomma') {
+    const idx = stickerAt(stickersOnPage, pt.x, pt.y);
+    if (idx >= 0) {
+      pushUndo({ stickers: stickersOnPage.map((s) => ({ ...s })) });
+      stickersOnPage.splice(idx, 1);
+      sounds.oneShot('sticker');
+      invalidate();
+      scheduleSave();
+      return;
+    }
+  }
+
   const id = labelAt(regions, pt.x, pt.y);
   if (id === null) return;
   const mask = getMask(id);
@@ -411,6 +428,7 @@ view.addEventListener('pointerdown', (e) => {
   if (state.tool === 'riempi') {
     fillRegion(mask);
     sounds.oneShot('riempi');
+    ripple(e.clientX, e.clientY, state.color);
     return;
   }
 
@@ -543,6 +561,65 @@ function clearAll() {
   scheduleSave();
 }
 
+/**
+ * Il cestino chiede prima. Un dito di tre anni ci finisce sopra per sbaglio,
+ * e vedersi sparire il disegno e' un dramma (annulla c'e', ma lei non lo sa).
+ * Le due risposte hanno un'emoji grande: si capiscono anche senza leggere.
+ */
+const confirmBox = document.getElementById('confirm');
+function askClear() {
+  if (undoStack.length === 0 && stickersOnPage.length === 0 && paintIsEmpty()) return;
+  confirmBox.classList.remove('hidden');
+}
+document.getElementById('confirm-no').addEventListener('click', () => confirmBox.classList.add('hidden'));
+document.getElementById('confirm-yes').addEventListener('click', () => {
+  confirmBox.classList.add('hidden');
+  clearAll();
+});
+confirmBox.addEventListener('click', (e) => {
+  if (e.target === confirmBox) confirmBox.classList.add('hidden');
+});
+
+/** Il foglio e' bianco? Cosi' il cestino su un foglio vuoto non chiede niente. */
+function paintIsEmpty() {
+  const d = paintCtx.getImageData(0, 0, W, H).data;
+  for (let i = 3; i < d.length; i += 64) if (d[i]) return false;
+  return true;
+}
+
+/* ---------- feedback: onda e festa ---------- */
+
+/** Un cerchio del colore scelto che si allarga da dove ha toccato il dito. */
+function ripple(cx, cy, color) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const el = document.createElement('div');
+  el.className = 'ripple';
+  el.style.left = `${cx}px`;
+  el.style.top = `${cy}px`;
+  el.style.setProperty('--c', color === '#ffffff' ? '#ffd978' : color);
+  document.body.appendChild(el);
+  el.addEventListener('animationend', () => el.remove());
+}
+
+const FESTA = ['🎉', '⭐', '✨', '🌈', '💖', '🎈', '🌟', '🎊'];
+/** Coriandoli dal cielo: il disegno e' salvato, e' una festa. */
+function festa() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const box = document.getElementById('festa');
+  box.innerHTML = '';
+  for (let i = 0; i < 34; i++) {
+    const s = document.createElement('span');
+    s.textContent = FESTA[Math.floor(Math.random() * FESTA.length)];
+    s.style.setProperty('--x', `${Math.random() * 100}%`);
+    s.style.setProperty('--d', `${1.6 + Math.random() * 1.2}s`);
+    s.style.setProperty('--ritardo', `${Math.random() * 0.6}s`);
+    s.style.setProperty('--r', `${(Math.random() - 0.5) * 900}deg`);
+    s.style.setProperty('--s', `${26 + Math.random() * 22}px`);
+    box.appendChild(s);
+  }
+  setTimeout(() => { box.innerHTML = ''; }, 3600);
+}
+
 /* ---------- salvataggio automatico ---------- */
 
 let saveTimer = null;
@@ -569,6 +646,7 @@ async function exportImage() {
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
     try {
       await navigator.share({ files: [file], title: 'Il mio disegno' });
+      festa();
       return;
     } catch (err) {
       if (err && err.name === 'AbortError') return;
@@ -580,6 +658,7 @@ async function exportImage() {
   a.download = name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 5000);
+  festa();
 }
 
 /* ---------- interfaccia ---------- */
@@ -596,6 +675,8 @@ const barScroll = document.getElementById('barscroll');
 const barWrap = document.getElementById('barwrap');
 const scrollHint = document.getElementById('scrollhint');
 const gallery = document.getElementById('gallery');
+const themesRow = document.getElementById('themes');
+const cardsBox = document.getElementById('cards');
 
 function button(label, cls, onClick, title) {
   const b = document.createElement('button');
@@ -698,6 +779,10 @@ function updateScrollHints() {
   const giu = barScroll.scrollTop < max - 4;
   barWrap.classList.toggle('more-up', su);
   barWrap.classList.toggle('more-down', giu);
+  // se non c'e' proprio niente da scorrere la freccia sparisce e lascia il
+  // posto ai bottoni; se c'e' ma siamo gia' in fondo resta invisibile al suo
+  // posto, cosi' la barra non balla
+  scrollHint.classList.toggle('gone', max <= 4);
   scrollHint.classList.toggle('invisible', !su && !giu);
   const versoSu = su && !giu;
   scrollHint.classList.toggle('up', versoSu);
@@ -802,7 +887,7 @@ function buildActions() {
   barActions.innerHTML = '';
   undoBtn = button('↩️', 'ghost', undo, 'Annulla');
   barActions.appendChild(undoBtn);
-  barActions.appendChild(button('🗑️', 'ghost', clearAll, 'Ricomincia da capo'));
+  barActions.appendChild(button('🗑️', 'ghost', askClear, 'Ricomincia da capo'));
   barActions.appendChild(button('💾', 'ghost', exportImage, 'Salva nelle foto'));
   audioBtn = button('🔊', 'ghost', () => {
     sounds.setEnabled(!sounds.enabled);
@@ -831,7 +916,9 @@ function buildColors() {
     b.setAttribute('aria-label', `colore ${c}`);
     b.addEventListener('click', () => {
       state.color = c;
-      if (state.tool === 'gomma' || state.tool === 'sticker') setTool('pennarello');
+      // con gomma, adesivi e arcobaleno il colore non conta: se lei ne sceglie
+      // uno vuole colorare, quindi si passa al pennarello
+      if (['gomma', 'sticker', 'arcobaleno'].includes(state.tool)) setTool('pennarello');
       refreshTools();
     });
     colorsRow.appendChild(b);
@@ -872,6 +959,10 @@ function buildStickerBar() {
 }
 
 function refreshTools() {
+  // l'anello attorno allo strumento scelto prende il colore scelto (il bianco
+  // non si vedrebbe: per lui un giallo caldo)
+  const accent = state.color === '#ffffff' ? '#ffd978' : state.color;
+  document.documentElement.style.setProperty('--accent', accent);
   for (const b of toolButtons) b.classList.toggle('on', b.dataset.tool === state.tool);
   for (const b of colorsRow.querySelectorAll('.swatch')) {
     b.classList.toggle('on', b.dataset.color === state.color);
@@ -905,46 +996,139 @@ function refreshTools() {
   }
 }
 
-function buildGallery() {
-  gallery.innerHTML = '';
-  const box = document.createElement('div');
-  box.className = 'gallery-box';
-  const h = document.createElement('h1');
-  h.textContent = 'Cosa coloriamo?';
-  box.appendChild(h);
-  for (const tema of THEMES) {
-    const titolo = document.createElement('h2');
-    titolo.innerHTML = `<span aria-hidden="true">${tema.icon}</span> ${tema.name}`;
-    box.appendChild(titolo);
-    const grid = document.createElement('div');
-    grid.className = 'cards';
-    for (const p of tema.pages) {
-      const card = document.createElement('button');
-      card.type = 'button';
-      card.className = 'card';
-      const img = document.createElement('img');
-      img.src = p.file;
-      img.alt = p.name;
-      img.loading = 'lazy';
-      card.appendChild(img);
-      const label = document.createElement('span');
-      label.textContent = p.name;
-      card.appendChild(label);
-      card.addEventListener('click', () => {
-        gallery.classList.add('hidden');
-        openPage(p).catch(showError);
-      });
-      grid.appendChild(card);
-    }
-    box.appendChild(grid);
+/* ---------- galleria ---------- */
+
+/**
+ * Una linguetta per tema in alto, sotto le carte del tema scelto. Ogni carta
+ * e' il disegno com'e' ADESSO: le linee piu' il colore che lei ci ha messo,
+ * preso dal salvataggio automatico. Cosi' riconosce "il suo" pesciolino, e
+ * si vede subito cosa e' ancora bianco.
+ */
+const TINTE = ['#ffe1ef', '#e3f7ea', '#fff3cf', '#e2eeff', '#f1e4ff', '#ffe9d6', '#dff7f4'];
+let temaAperto = null;
+const artCache = new Map();  // file -> Promise<Image>, per le anteprime
+
+function artImage(file) {
+  let p = artCache.get(file);
+  if (!p) {
+    p = new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error(`anteprima non caricata: ${file}`));
+      img.src = file;
+    });
+    artCache.set(file, p);
   }
-  const close = button('Chiudi', 'close', () => gallery.classList.add('hidden'));
-  box.appendChild(close);
-  gallery.appendChild(box);
+  return p;
+}
+
+/** Disegna in `canvas` la pagina con il colore salvato (o quello in corso). */
+async function thumbnail(pg, canvas) {
+  const tw = 546;
+  const th = 390;
+  canvas.width = tw;
+  canvas.height = th;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = PAPER;
+  ctx.fillRect(0, 0, tw, th);
+  let stickers = [];
+  let colorata = false;
+  if (state.page && pg.id === state.page.id) {
+    // la pagina aperta: quello che c'e' sul foglio, anche se non ancora salvato
+    ctx.drawImage(paint, 0, 0, tw, th);
+    stickers = stickersOnPage;
+    colorata = stickers.length > 0 || !paintIsEmpty();
+  } else {
+    const saved = await loadDrawing(pg.id);
+    if (saved && saved.blob) {
+      try {
+        const bmp = await createImageBitmap(saved.blob);
+        ctx.drawImage(bmp, 0, 0, tw, th);
+        bmp.close?.();
+        stickers = Array.isArray(saved.stickers) ? saved.stickers : [];
+        colorata = true;
+      } catch { /* salvataggio illeggibile: si mostra il disegno bianco */ }
+    }
+  }
+  try {
+    const img = await artImage(pg.file);
+    const iw = img.naturalWidth || W;
+    const ih = img.naturalHeight || H;
+    const k = Math.min(tw / iw, th / ih);
+    ctx.drawImage(img, (tw - iw * k) / 2, (th - ih * k) / 2, iw * k, ih * k);
+  } catch (err) {
+    console.warn(err);
+  }
+  ctx.save();
+  ctx.scale(tw / W, th / H);
+  drawStickers(ctx, stickers, null);
+  ctx.restore();
+  return colorata;
+}
+
+function buildGallery() {
+  themesRow.innerHTML = '';
+  THEMES.forEach((tema, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'theme';
+    b.dataset.theme = tema.id;
+    b.style.setProperty('--tinta', TINTE[i % TINTE.length]);
+    b.innerHTML = `<span aria-hidden="true">${tema.icon}</span>${tema.name}`;
+    b.addEventListener('click', () => showTheme(tema.id));
+    themesRow.appendChild(b);
+  });
+  document.getElementById('gallery-close').addEventListener('click', closeGallery);
+  gallery.addEventListener('click', (e) => {
+    if (e.target === gallery) closeGallery();
+  });
+}
+
+function showTheme(id) {
+  const i = Math.max(0, THEMES.findIndex((t) => t.id === id));
+  const tema = THEMES[i];
+  temaAperto = tema.id;
+  for (const b of themesRow.querySelectorAll('.theme')) {
+    b.classList.toggle('on', b.dataset.theme === tema.id);
+  }
+  cardsBox.innerHTML = '';
+  cardsBox.scrollTop = 0;
+  for (const p of tema.pages) {
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'card';
+    card.style.setProperty('--tinta', TINTE[i % TINTE.length]);
+    if (state.page && p.id === state.page.id) card.classList.add('current');
+    const cv = document.createElement('canvas');
+    cv.setAttribute('role', 'img');
+    cv.setAttribute('aria-label', p.name);
+    card.appendChild(cv);
+    const label = document.createElement('span');
+    label.textContent = p.name;
+    card.appendChild(label);
+    card.addEventListener('click', () => {
+      closeGallery();
+      if (!state.page || p.id !== state.page.id) openPage(p).catch(showError);
+    });
+    cardsBox.appendChild(card);
+    thumbnail(p, cv).then((colorata) => {
+      if (!colorata) return;
+      const tag = document.createElement('small');
+      tag.textContent = '🖍️';
+      tag.setAttribute('aria-label', 'gia\' colorato');
+      label.appendChild(tag);
+    }).catch(console.warn);
+  }
 }
 
 function openGallery() {
   gallery.classList.remove('hidden');
+  // si apre sul tema del disegno che ha in mano: e' li' vicino che cerca
+  showTheme(state.page ? state.page.theme : (temaAperto || THEMES[0].id));
+}
+
+function closeGallery() {
+  gallery.classList.add('hidden');
 }
 
 function setLoading(on) {
@@ -1000,6 +1184,7 @@ document.addEventListener('visibilitychange', () => {
 // comodo per i test automatici e per smanettare dalla console
 window.__pastellandia = {
   state, regions: () => regions, openPage, undo, clearAll, setTool, sounds, music,
+  openGallery, showTheme, festa, pages: PAGES,
   layers: { view, art, paint, stroke, masked },
   labelAt: (x, y) => labelAt(regions, x, y),
   size: { W, H },

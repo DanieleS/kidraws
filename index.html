@@ -20,18 +20,19 @@
     <div id="page">
       <canvas id="canvas" width="1820" height="1300"></canvas>
     </div>
-    <div id="loading">Preparo i colori…</div>
+    <div id="loading"><span class="crayon" aria-hidden="true">🖍️</span> Preparo i colori…</div>
   </main>
 
   <!-- La barra sta in verticale sulla destra: sul foglio, che e' largo,
        ruba molto meno spazio di una barra orizzontale. -->
   <aside id="toolbar">
-    <div class="bar-fixed" id="bartop"></div>
+    <div class="bar-fixed top" id="bartop"></div>
 
     <div class="bar-wrap" id="barwrap">
       <div class="bar-scroll" id="barscroll">
-        <section class="group">
-          <h2 class="group-label">Strumenti</h2>
+        <!-- niente titolo: i bottoni si spiegano da soli, e lo spazio serve
+             perche' la barra stia tutta senza scorrere -->
+        <section class="group" aria-label="Strumenti">
           <div class="grid" id="tools"></div>
         </section>
 
@@ -43,8 +44,7 @@
           <div class="pal hidden" id="stickerbar"></div>
         </section>
 
-        <section class="group">
-          <h2 class="group-label">Tratto</h2>
+        <section class="group" aria-label="Tratto">
           <div class="grid sizes" id="sizes"></div>
         </section>
       </div>
@@ -54,7 +54,31 @@
     <div class="bar-fixed bottom" id="baractions"></div>
   </aside>
 
-  <div id="gallery" class="hidden"></div>
+  <!-- La galleria: una linguetta per tema, sotto le carte con i disegni.
+       Ogni carta mostra il disegno com'e' adesso, colore compreso. -->
+  <div id="gallery" class="overlay hidden">
+    <div class="gallery-box">
+      <header class="gallery-head">
+        <h1>Cosa coloriamo?</h1>
+        <button class="btn close" id="gallery-close" type="button" aria-label="Chiudi">✖</button>
+      </header>
+      <nav class="themes" id="themes" aria-label="Temi"></nav>
+      <div class="cards" id="cards"></div>
+    </div>
+  </div>
+
+  <!-- Il cestino chiede prima: un dito piccolo ci finisce sopra per sbaglio. -->
+  <div id="confirm" class="overlay hidden">
+    <div class="dialog" role="dialog" aria-labelledby="confirm-title">
+      <p id="confirm-title">Ricominciamo da capo?</p>
+      <div class="choices">
+        <button class="btn big no" id="confirm-no" type="button"><span aria-hidden="true">😊</span> No, continuo</button>
+        <button class="btn big yes" id="confirm-yes" type="button"><span aria-hidden="true">🗑️</span> Sì, cancella</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="festa" aria-hidden="true"></div>
 
   <script type="module" src="js/main.js"></script>
   <noscript>Questa app ha bisogno di JavaScript.</noscript>

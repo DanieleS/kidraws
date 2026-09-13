@@ -13,7 +13,8 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import (Ell, Circ, P, curve, cubic, taper, fin, leg, spike, neck, ground,
-                 waves, write, mid, lerp, r, W, H)
+                 waves, write, mid, lerp, r, W, H,
+                 poly, rrect, star, heart, sun, union_arc)
 
 
 def occhio(cx, cy, rad, pupil=None):
@@ -354,10 +355,381 @@ def ape():
     return shapes, black, probes
 
 
+# ------------------------------------------------------------- FATTORIA ------
+
+def maialino():
+    """
+    Maialino di profilo. La testa e' un cerchio intero, il corpo e' l'arco
+    dell'ellisse che sta fuori dalla testa (`union_arc`): niente riga in mezzo,
+    ma testa e corpo restano due aree.
+    """
+    body = Ell(820, 720, 400, 250)
+    head = Circ(1330, 560, 205)
+    shapes = [head.svg()] + union_arc(body, [head])
+    probes = [('corpo', (700, 720)), ('testa', (1280, 620))]
+
+    muso = Ell(1405, 625, 80, 60)
+    shapes.append(muso.svg())
+    black = [f'<circle cx="1380" cy="625" r="11"/>', f'<circle cx="1430" cy="625" r="11"/>']
+    probes.append(('muso', (1405, 590)))
+
+    # orecchie: due punte piegate in avanti
+    for name, a1, a2, lean in (('orecchio-sx', 222, 248, -30), ('orecchio-dx', 268, 294, 35)):
+        svg, pr = spike(head, a1, a2, 125, lean)
+        shapes.append(svg)
+        probes.append((name, pr))
+
+    e, pupil = occhio(1300, 495, 40)
+    shapes.append(e)
+    black.append(pupil)
+    probes.append(('occhio', (1300, 462)))
+    shapes.append(curve((1340, 710), (1390, 745), (1445, 705)))
+
+    for i, (a1, a2) in enumerate(((16, 42), (52, 78), (102, 128), (138, 164))):
+        svg, pr = leg(body, a1, a2, to_y=1200)
+        shapes.append(svg)
+        probes.append((f'zampa{i + 1}', pr))
+
+    # codino a ricciolo: una riga aperta, non fa area
+    t = body.at(182)
+    shapes.append(cubic(t, (330, 560), (300, 700), (380, 640)))
+    shapes.append(ground(1208))
+    probes.append(('prato', (900, 1262)))
+    return shapes, black, probes
+
+
+def mucca():
+    body = Ell(790, 700, 410, 255)
+    head = Ell(1350, 560, 200, 175)
+    shapes = [head.svg()] + union_arc(body, [head])
+    probes = [('corpo', (620, 620)), ('testa', (1300, 500))]
+
+    muso = Ell(1420, 650, 108, 66)
+    shapes.append(muso.svg())
+    black = ['<circle cx="1385" cy="650" r="10"/>', '<circle cx="1455" cy="650" r="10"/>']
+    probes.append(('muso', (1420, 615)))
+
+    for name, a1, a2, lean in (('corno-sx', 238, 254, -55), ('corno-dx', 286, 302, 55)):
+        svg, pr = spike(head, a1, a2, 105, lean)
+        shapes.append(svg)
+        probes.append((name, pr))
+    svg, pr = fin(head, 196, 216, 95, lean=-10, bulge=20)
+    shapes.append(svg)
+    probes.append(('orecchio', pr))
+
+    # macchie: tutte dentro il corpo, lontane dal bordo e dalle zampe
+    for name, m in (('macchia1', Ell(650, 620, 95, 70)), ('macchia2', Ell(900, 790, 85, 60)),
+                    ('macchia3', Circ(540, 800, 52))):
+        shapes.append(m.svg())
+        probes.append((name, (m.cx, m.cy)))
+
+    e, pupil = occhio(1320, 500, 38)
+    shapes.append(e)
+    black.append(pupil)
+    probes.append(('occhio', (1320, 470)))
+
+    for i, (a1, a2) in enumerate(((16, 42), (52, 78), (102, 128), (138, 164))):
+        svg, pr = leg(body, a1, a2, to_y=1200)
+        shapes.append(svg)
+        probes.append((f'zampa{i + 1}', pr))
+
+    # coda con il fiocco in fondo
+    t = body.at(176)
+    shapes.append(cubic(t, (300, 760), (320, 900), (350, 960)))
+    fiocco = Ell(350, 1000, 34, 48)
+    shapes.append(fiocco.svg())
+    probes.append(('fiocco', (350, 1000)))
+    shapes.append(ground(1208))
+    probes.append(('prato', (900, 1262)))
+    return shapes, black, probes
+
+
+def pulcino():
+    body = Ell(910, 830, 300, 265)
+    head = Circ(910, 450, 215)
+    shapes = [head.svg()] + union_arc(body, [head])
+    probes = [('testa', (910, 380)), ('corpo', (910, 900))]
+
+    black = []
+    for cx in (840, 980):
+        e, pupil = occhio(cx, 410, 36)
+        shapes.append(e)
+        black.append(pupil)
+    probes += [('occhio-sx', (840, 380)), ('occhio-dx', (980, 380))]
+    shapes.append(poly((866, 490), (910, 465), (954, 490), (910, 528)))
+    probes.append(('becco', (910, 493)))
+
+    for i, (a1, a2, hgt) in enumerate(((252, 262, 60), (265, 275, 82), (278, 288, 60))):
+        svg, pr = spike(head, a1, a2, hgt)
+        shapes.append(svg)
+        probes.append((f'ciuffo{i + 1}', pr))
+
+    svg, pr = taper(body, 150, 195, (470, 900), 40, -40, 0.4)
+    shapes.append(svg)
+    probes.append(('ala-sx', pr))
+    svg, pr = taper(body, 345, 30, (1350, 900), 40, -40, 0.4)
+    shapes.append(svg)
+    probes.append(('ala-dx', pr))
+
+    for i, (a1, a2) in enumerate(((104, 124), (56, 76))):
+        svg, pr = leg(body, a1, a2, foot=22, to_y=1200)
+        shapes.append(svg)
+        probes.append((f'zampa{i + 1}', pr))
+
+    shapes += sun(1560, 210, 100)
+    probes.append(('sole', (1560, 210)))
+    shapes.append(ground(1208))
+    probes.append(('prato', (400, 1262)))
+    return shapes, black, probes
+
+
+def coniglio():
+    head = Circ(910, 540, 225)
+    body = Ell(910, 960, 300, 255)
+    shapes = [head.svg()] + union_arc(body, [head])
+    probes = [('testa', (910, 560)), ('corpo', (910, 860))]
+
+    for name, a1, a2, tip, b in (('orecchio-sx', 232, 256, (770, 70), 30),
+                                 ('orecchio-dx', 284, 308, (1050, 70), -30)):
+        svg, pr = taper(head, a1, a2, tip, b, -b, 0.4)
+        shapes.append(svg)
+        probes.append((name, pr))
+
+    black = []
+    for cx in (830, 990):
+        e, pupil = occhio(cx, 500, 40)
+        shapes.append(e)
+        black.append(pupil)
+    probes += [('occhio-sx', (830, 468)), ('occhio-dx', (990, 468))]
+    shapes.append(poly((878, 585), (942, 585), (910, 625)))
+    probes.append(('naso', (910, 598)))
+    shapes.append(curve((910, 625), (870, 690), (830, 660)))
+    shapes.append(curve((910, 625), (950, 690), (990, 660)))
+    for a, b in (((690, 590), (520, 560)), ((700, 640), (520, 680)),
+                 ((1130, 590), (1300, 560)), ((1120, 640), (1300, 680))):
+        shapes.append(P(a, b))
+
+    # pancia: un arco con i capi sul contorno del corpo
+    shapes.append(curve(body.at(150), (910, 790), body.at(30)))
+    probes.append(('pancia', (910, 1080)))
+    for cx in (830, 990):
+        shapes.append(Ell(cx, 1140, 66, 42).svg())
+    probes += [('zampa-sx', (830, 1140)), ('zampa-dx', (990, 1140))]
+
+    # una carota di fianco
+    shapes.append(poly((1450, 900), (1510, 1200), (1570, 900)))
+    for cx, rot in ((1480, -25), (1540, 25)):
+        shapes.append(f'<ellipse cx="{cx}" cy="845" rx="26" ry="58" transform="rotate({rot} {cx} 845)"/>')
+    probes += [('carota', (1510, 1000)), ('foglia', (1480, 845))]
+    shapes.append(ground(1210))
+    probes.append(('prato', (300, 1262)))
+    return shapes, black, probes
+
+
+# --------------------------------------------------------------- SPAZIO ------
+
+def razzo():
+    # corpo aperto in cima: fianchi e fondo tondo. La cupola parte dai fianchi
+    # e una riga li unisce, cosi' punta e corpo sono due aree senza schegge.
+    shapes = ['<path d="M 760 480 V 890 A 60 60 0 0 0 820 950 H 1000 A 60 60 0 0 0 1060 890 V 480"/>']
+    probes = [('corpo', (910, 800))]
+    shapes.append(cubic((760, 480), (760, 230), (1060, 230), (1060, 480)))
+    shapes.append(P((760, 480), (1060, 480)))
+    probes.append(('punta', (910, 330)))
+    shapes.append(Circ(910, 610, 85).svg())
+    probes.append(('oblo', (910, 610)))
+    # alette: chiuse contro i fianchi
+    shapes.append(P((760, 720), (610, 980), (760, 880)))
+    shapes.append(P((1060, 720), (1210, 980), (1060, 880)))
+    probes += [('aletta-sx', (720, 860)), ('aletta-dx', (1100, 860))]
+    # fiamma, doppia
+    shapes.append(curve((830, 950), (910, 1230), (990, 950)))
+    shapes.append(curve((875, 950), (910, 1090), (945, 950)))
+    probes += [('fiamma', (850, 1000)), ('fiamma-interna', (910, 1000))]
+
+    # pianeta con l'anello: l'anello taglia il pianeta in fasce
+    pianeta = Circ(1500, 320, 135)
+    anello = Ell(1500, 320, 235, 62)
+    shapes += [pianeta.svg(), anello.svg()]
+    probes += [('pianeta-alto', (1500, 220)), ('fascia', (1500, 320)),
+               ('anello-sx', (1300, 320)), ('anello-dx', (1700, 320))]
+
+    for cx, cy, R in ((260, 260, 70), (420, 620, 50), (1350, 800, 58), (1650, 640, 45)):
+        shapes.append(star(cx, cy, R))
+        probes.append((f'stella-{cx}', (cx, cy - 4)))
+    # la collina lunare in basso: un cerchio enorme, si vede solo la cima
+    shapes.append(Circ(910, 2100, 900).svg())
+    probes.append(('luna', (910, 1260)))
+    return shapes, [], probes
+
+
+def astronave():
+    disco = Ell(910, 660, 470, 100)
+    cupola = Ell(910, 580, 200, 200)
+    shapes = [disco.svg()] + union_arc(cupola, [disco])
+    probes = [('disco', (910, 640)), ('cupola', (910, 470))]
+    for x, y in ((650, 665), (910, 690), (1170, 665)):
+        shapes.append(Circ(x, y, 27).svg())
+    probes.append(('luce', (910, 690)))
+
+    # l'alieno dentro la cupola
+    testa = Circ(910, 490, 56)
+    shapes.append(testa.svg())
+    shapes.append(P((910, 434), (910, 412)))
+    black = ['<circle cx="890" cy="484" r="8"/>', '<circle cx="930" cy="484" r="8"/>',
+             '<circle cx="910" cy="404" r="13"/>']
+    probes += [('alieno', (910, 515)), ('cupola-alto', (910, 420))]
+
+    # il raggio che scende fino a terra
+    shapes.append(P(disco.at(107), (590, 1200), (1230, 1200), disco.at(73)))
+    probes.append(('raggio', (910, 1000)))
+    shapes.append(ground(1200))
+    probes.append(('terra', (300, 1260)))
+
+    pianeta = Circ(290, 260, 120)
+    shapes += [pianeta.svg(), Circ(255, 235, 32).svg(), Circ(330, 300, 22).svg()]
+    probes += [('pianeta', (310, 220)), ('cratere', (255, 235))]
+    for cx, cy, R in ((1450, 200, 62), (1650, 420, 46), (600, 420, 42), (1550, 900, 50)):
+        shapes.append(star(cx, cy, R))
+        probes.append((f'stella-{cx}', (cx, cy - 4)))
+    return shapes, black, probes
+
+
+# ---------------------------------------------------------------- FESTA ------
+
+def gelato():
+    pallina1 = Circ(910, 620, 210)
+    pallina2 = Circ(910, 350, 170)
+    ciliegia = Circ(910, 160, 50)
+    shapes = [pallina1.svg()]
+    shapes += union_arc(pallina2, [pallina1])
+    shapes += union_arc(ciliegia, [pallina2])
+    shapes.append(curve((910, 110), (930, 60), (980, 40)))
+    probes = [('pallina-sotto', (910, 660)), ('pallina-sopra', (910, 300)), ('ciliegia', (910, 140))]
+
+    # il cono parte dal contorno della pallina e ci ritorna
+    shapes.append(P(pallina1.at(148), (910, 1230), pallina1.at(32)))
+    probes.append(('cono', (910, 950)))
+    # una crema che scende dalla pallina, con i capi sul contorno
+    shapes.append(curve(pallina1.at(122), (910, 910), pallina1.at(58)))
+    probes.append(('goccia', (910, 840)))
+
+    black = []
+    for cx, cy, rot in ((840, 300, 30), (960, 270, -40), (900, 380, 70), (1000, 360, 15), (830, 400, -60)):
+        black.append(f'<ellipse cx="{cx}" cy="{cy}" rx="16" ry="6" transform="rotate({rot} {cx} {cy})"/>')
+
+    for cx, cy, s in ((330, 420, 110), (1500, 780, 95), (1520, 300, 70), (350, 900, 75)):
+        shapes.append(heart(cx, cy, s))
+        probes.append((f'cuore-{cx}', (cx, cy + 10)))
+    return shapes, black, probes
+
+
+def torta():
+    shapes = [rrect(500, 760, 820, 260, 40), rrect(600, 520, 620, 240, 40)]
+    probes = [('piano-sotto', (910, 940)), ('piano-sopra', (910, 700))]
+    # la glassa: onde con i capi sui fianchi di ogni piano
+    shapes.append(waves(600, 600, 1220, 40, 5))
+    shapes.append(waves(840, 500, 1320, 42, 6))
+    probes += [('glassa-sopra', (660, 560)), ('glassa-sotto', (560, 800))]
+
+    # il piatto: un arco sotto la torta, con il bordo che spunta ai lati
+    shapes.append(curve((330, 1020), (910, 1170), (1490, 1020)))
+    # i due bordi passano SOTTO gli angoli tondi della torta, se no fra il
+    # segmento e l'angolo resta un buchino e il piatto si svuota nello sfondo
+    shapes.append(P((330, 1020), (580, 1020)))
+    shapes.append(P((1240, 1020), (1490, 1020)))
+    probes.append(('piatto', (910, 1070)))
+
+    for x in (780, 910, 1040):
+        shapes.append(P((x - 20, 520), (x - 20, 400), (x + 20, 400), (x + 20, 520)))
+        shapes.append(Ell(x, 352, 22, 44).svg())
+        probes += [(f'candela-{x}', (x, 460)), (f'fiamma-{x}', (x, 352))]
+
+    for cx, cy in ((640, 930), (780, 950), (1040, 950), (1180, 930)):
+        shapes.append(Circ(cx, cy, 26).svg())
+    probes.append(('confetto', (640, 930)))
+
+    for cx, cy in ((250, 300), (1580, 260)):
+        shapes.append(Ell(cx, cy, 105, 125).svg())
+        shapes.append(curve((cx, cy + 125), (cx - 40, cy + 260), (cx + 30, cy + 400)))
+        probes.append((f'palloncino-{cx}', (cx, cy)))
+    return shapes, [], probes
+
+
+# ------------------------------------------------------------ PER STRADA -----
+
+def treno():
+    shapes = []
+    probes = []
+    # due vagoni e la motrice, con le ruote che spuntano di 2 px dentro le casse
+    for i, x in enumerate((170, 610)):
+        shapes.append(rrect(x, 760, 380, 240, 40))
+        probes.append((f'vagone{i + 1}', (x + 190, 950)))
+        for k, wx in enumerate((x + 50, x + 220)):
+            shapes.append(rrect(wx, 810, 110, 100, 20))
+            probes.append((f'finestrino{i + 1}-{k + 1}', (wx + 55, 860)))
+    shapes.append(P((550, 900), (610, 900)))
+    shapes.append(P((990, 900), (1050, 900)))
+
+    shapes.append(rrect(1050, 700, 420, 300, 40))
+    shapes.append(rrect(1300, 480, 180, 220, 30))
+    shapes.append(rrect(1330, 520, 120, 100, 20))
+    probes += [('motrice', (1150, 900)), ('cabina', (1390, 660)), ('finestrino-cabina', (1390, 570))]
+    shapes.append(P((1110, 700), (1110, 560), (1190, 560), (1190, 700)))
+    probes.append(('ciminiera', (1150, 630)))
+    for i, (cx, cy, rad) in enumerate(((1120, 470, 55), (1220, 370, 75), (1380, 260, 95))):
+        shapes.append(Circ(cx, cy, rad).svg())
+        probes.append((f'fumo{i + 1}', (cx, cy)))
+
+    for i, cx in enumerate((270, 450, 710, 890, 1150, 1330)):
+        shapes.append(Circ(cx, 1062, 60).svg())
+        shapes.append(Circ(cx, 1062, 20).svg())
+        probes.append((f'ruota{i + 1}', (cx, 1022)))
+
+    shapes += sun(300, 230, 100)
+    probes.append(('sole', (300, 230)))
+    shapes.append(ground(1120))
+    probes.append(('prato', (900, 1240)))
+    return shapes, [], probes
+
+
+# ----------------------------------------------------------------- MARE ------
+
+def barca():
+    shapes = [poly((260, 820), (1560, 820), (1400, 1020), (420, 1020))]
+    shapes.append(P((300, 870), (1520, 870)))
+    probes = [('scafo', (910, 960)), ('striscia', (600, 845))]
+    for cx in (600, 910, 1220):
+        shapes.append(Circ(cx, 945, 34).svg())
+    probes.append(('oblo', (600, 945)))
+
+    # albero, vele e bandierina: chiusi contro i fianchi dell'albero
+    shapes.append(P((880, 820), (880, 200), (940, 200), (940, 820)))
+    shapes.append(P((880, 270), (430, 780), (880, 780)))
+    shapes.append(P((940, 268), (1410, 760), (940, 760)))
+    shapes.append(P((940, 200), (1080, 222), (940, 244)))
+    probes += [('albero', (910, 500)), ('vela-sx', (760, 690)), ('vela-dx', (1060, 640)),
+               ('bandiera', (980, 222))]
+
+    shapes += sun(1580, 200, 100)
+    probes.append(('sole', (1580, 200)))
+    shapes.append(Ell(340, 250, 150, 75).svg())
+    probes.append(('nuvola', (340, 250)))
+    for x in (160, 300):
+        shapes.append(curve((x, 440), (x + 40, 405), (x + 80, 440)))
+    shapes.append(waves(1130))
+    shapes.append(waves(1230, 250, 1570, 40, 3))
+    return shapes, [], probes
+
+
 DISEGNI = {
     'ape': ape,
     'polpo': polpo, 'tartaruga': tartaruga, 'granchio': granchio, 'balena': balena,
     'brontosauro': brontosauro, 'triceratopo': triceratopo, 'trex': trex,
+    'maialino': maialino, 'mucca': mucca, 'pulcino': pulcino, 'coniglio': coniglio,
+    'razzo': razzo, 'astronave': astronave,
+    'gelato': gelato, 'torta': torta,
+    'treno': treno, 'barca': barca,
 }
 
 # i sei disegni scritti a mano prima del kit: qui solo i punti di prova

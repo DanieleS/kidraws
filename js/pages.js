@@ -20,6 +20,18 @@ export const THEMES = [
       { id: 'tartaruga', name: 'Tartaruga',  file: 'art/tartaruga.svg' },
       { id: 'granchio',  name: 'Granchio',   file: 'art/granchio.svg' },
       { id: 'balena',    name: 'Balena',     file: 'art/balena.svg' },
+      { id: 'barca',     name: 'Barca',      file: 'art/barca.svg' },
+    ],
+  },
+  {
+    id: 'fattoria',
+    name: 'Fattoria',
+    icon: '🐷',
+    pages: [
+      { id: 'maialino', name: 'Maialino', file: 'art/maialino.svg' },
+      { id: 'mucca',    name: 'Mucca',    file: 'art/mucca.svg' },
+      { id: 'pulcino',  name: 'Pulcino',  file: 'art/pulcino.svg' },
+      { id: 'coniglio', name: 'Coniglio', file: 'art/coniglio.svg' },
     ],
   },
   {
@@ -45,11 +57,30 @@ export const THEMES = [
     ],
   },
   {
+    id: 'spazio',
+    name: 'Spazio',
+    icon: '🚀',
+    pages: [
+      { id: 'razzo',     name: 'Razzo',     file: 'art/razzo.svg' },
+      { id: 'astronave', name: 'Astronave', file: 'art/astronave.svg' },
+    ],
+  },
+  {
+    id: 'festa',
+    name: 'Festa',
+    icon: '🎂',
+    pages: [
+      { id: 'torta',  name: 'Torta',  file: 'art/torta.svg' },
+      { id: 'gelato', name: 'Gelato', file: 'art/gelato.svg' },
+    ],
+  },
+  {
     id: 'strada',
     name: 'Per strada',
     icon: '🚗',
     pages: [
       { id: 'macchina', name: 'Macchina', file: 'art/macchina.svg' },
+      { id: 'treno',    name: 'Treno',    file: 'art/treno.svg' },
     ],
   },
 ];

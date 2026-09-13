@@ -6,14 +6,22 @@ tratto resta dentro quell'area finché non sollevi la penna.
 
 ![anteprima](docs/anteprima.png)
 
-- 13 disegni raggruppati per tema: Mare, Dinosauri, Giardino, Per strada
-- 6 pennelli (pennarello, pastello, pennello, matita, spruzzo, brillantini)
-- secchiello per riempire un'area con un tocco
+- 24 disegni in 7 temi: Mare, Fattoria, Dinosauri, Giardino, Spazio, Festa,
+  Per strada
+- 7 pennelli (pennarello, pastello, pennello, matita, spruzzo, brillantini,
+  arcobaleno)
+- secchiello per riempire un'area con un tocco, con un'onda del colore scelto
+  che parte da dove ha toccato il dito
 - ogni strumento fa il suo rumore sulla carta (🔊 per zittire tutto)
 - due musiche di sottofondo che si passano il turno in dissolvenza (🎵)
-- adesivi (emoji), gomma, annulla, salva nelle Foto
+- adesivi (emoji), gomma (toglie anche gli adesivi), annulla, salva nelle
+  Foto con una pioggia di coriandoli
+- il cestino chiede prima, con due bottoni grandi con l'emoji
 - disegno in corso salvato da solo: riapri e ritrovi tutto
-- barra degli strumenti in verticale sulla destra, che scorre col dito
+- galleria a schede, una per tema: ogni carta mostra il disegno com'e' adesso,
+  colore compreso
+- barra degli strumenti in verticale sulla destra: su un iPad in orizzontale
+  ci sta tutta, niente da scorrere (sugli schermi bassi scorre col dito)
 - va a schermo intero da sola, appena tocchi qualcosa
 - funziona offline, si installa sulla Home dell'iPad come un'app
 
@@ -57,7 +65,7 @@ penna con pressione via CDP), palm rejection compreso.
 ## Il rumore degli strumenti
 
 Il pastello raspa, la matita graffia sottile, il pennello frusica, la bomboletta
-sibila, i brillantini tintinnano, la gomma brontola. Sono suoni **sintetizzati**
+sibila, i brillantini tintinnano, l'arcobaleno canta chiaro, la gomma brontola. Sono suoni **sintetizzati**
 in `js/sounds.js` con la Web Audio API: nessun file audio da scaricare, niente
 megabyte in piu' nella cache, e funzionano offline come tutto il resto.
 
@@ -151,17 +159,41 @@ Poi la riga in `TRACKS` (`js/music.js`) e il file in `ASSETS` (`sw.js`), come
 per i disegni. La rotazione e' automatica: i brani girano in ordine, e il primo
 di ogni sessione viene tirato a sorte.
 
+## Il pennello arcobaleno
+
+Il 🌈 non ha un colore suo: lo decide il **punto del foglio**. La tonalita'
+cresce lungo la diagonale (`rainbowHue` in `js/brushes.js`), quindi un'area
+riempita a tratti viene a strisce, come un arcobaleno vero, e ripassando nello
+stesso punto il colore e' lo stesso. Se dipendesse dal tempo o dalla lunghezza
+del tratto, due passate vicine farebbero un pasticcio. Scegliere un colore
+mentre e' in mano l'arcobaleno riporta al pennarello: se lei tocca un colore
+vuole colorare con quello.
+
 ## La barra a destra
 
 La barra sta **in verticale sulla destra**. Sul foglio, che e' largo 7:5, una
 barra orizzontale rubava altezza proprio dove serve: in verticale il disegno
-viene fuori piu' grande (su un iPad in orizzontale, ~970x690 invece di
-~880x620).
+viene fuori piu' grande.
+
+Su un iPad in orizzontale **non c'e' niente da scorrere**: la barra e' larga
+abbastanza (tre colonne di strumenti, quattro di colori, venti colori in
+cinque file) perche' ci stia tutto sotto gli occhi. Un dito di tre anni
+scorre male, e prima meta' dei colori e le tre misure del tratto stavano
+nascoste sotto. Il prezzo e' un foglio un filo piu' stretto (~910 px invece
+di ~970 su un iPad da 11"): ne vale la pena. Per lo stesso motivo sono
+spariti i titolini "Strumenti" e "Tratto": i bottoni si spiegano da soli, e
+quei 44 px erano proprio quelli che mancavano. Resta il titolino della
+tavolozza, che dice se stai guardando i colori o gli adesivi.
 
 Dentro la barra ci sono, dall'alto: la galleria 🖼️ e lo schermo intero ⛶
-(fermi in cima), poi la parte che scorre — **strumenti**, **colori** e
-**tratto** — e in fondo, sempre a portata di mano, annulla, cestino, salva,
-suoni, musica e solo-Pencil.
+(fermi in cima), poi **strumenti**, **colori** e **tratto**, e in fondo,
+sempre a portata di mano, annulla, cestino, salva, suoni, musica e
+solo-Pencil.
+
+**Lo strumento scelto porta un anello del colore scelto.** Cosi' a colpo
+d'occhio si vede "con cosa" e "di che colore" si sta colorando, senza cercare
+il pallino nella tavolozza. Per il bianco, che sul fondo chiaro non si
+vedrebbe, l'anello e' giallo caldo.
 
 **Gli adesivi prendono il posto dei colori.** Quando scegli 😀 la fila dei
 colori sparisce e al suo posto arrivano le emoji: con un adesivo il colore non
@@ -169,13 +201,15 @@ si potrebbe usare comunque, quindi tenere due file separate era solo spazio
 buttato. Il titolino sopra la tavolozza dice sempre quale delle due stai
 guardando, e la tavolozza si porta da sola sotto gli occhi quando cambia.
 
-**Si scorre, e si vede che si scorre.** La barra e' l'unica cosa scorrevole di
-tutta l'app, e lo dichiara in tre modi: le sfumature in cima e in fondo
+**Se deve scorrere, si vede che scorre.** Sugli schermi bassi (iPad mini di
+traverso, iPhone) la barra non ci sta tutta e diventa l'unica cosa scorrevole
+di tutta l'app; lo dichiara in tre modi: le sfumature in cima e in fondo
 compaiono solo dal lato dove c'e' ancora roba, la barretta di scorrimento resta
 visibile, e sotto c'e' una linguetta ▾ che si agita un attimo e che si puo'
-toccare per scorrere (un dito piccolo tocca meglio di quanto trascini).
+toccare per scorrere (un dito piccolo tocca meglio di quanto trascina).
 All'avvio la barra fa un mezzo scatto verso il basso e torna su: e' il modo
-piu' corto per dire "qui sotto c'e' dell'altro".
+piu' corto per dire "qui sotto c'e' dell'altro". Quando invece ci sta tutta,
+la linguetta sparisce del tutto e lascia il posto ai bottoni.
 
 Due dettagli tecnici che sembrano scemi ma non lo sono:
 
@@ -187,6 +221,30 @@ Due dettagli tecnici che sembrano scemi ma non lo sono:
   browser annulla le animazioni di scorrimento quando arriva un gesto
   dell'utente, e qui il gesto c'e' sempre (il dito che tocca la linguetta),
   quindi con `smooth` non si muoveva niente.
+
+## La galleria
+
+Si apre a tutto schermo, con una **linguetta per tema** in alto (emoji grande
+e nome) e sotto le carte del tema scelto: un tocco sulla linguetta e cambiano
+i disegni, niente elenchi lunghi da scorrere. Si apre sul tema del disegno che
+ha in mano, che e' li' vicino che di solito cerca.
+
+Ogni carta e' il disegno **com'e' adesso**: le linee piu' il colore che ci ha
+messo lei, preso dal salvataggio automatico (`thumbnail` in `js/main.js`
+ricompone foglio, colore, linee e adesivi in un canvas piccolo). Cosi'
+riconosce "il suo" pesciolino, vede subito cosa e' ancora bianco, e le carte
+gia' toccate hanno un 🖍️ accanto al nome. La carta del disegno aperto ha
+l'anello del colore scelto.
+
+## Il cestino chiede prima
+
+Un dito di tre anni finisce sul 🗑️ per sbaglio, e vedersi sparire il disegno
+e' un dramma (annulla c'e', ma lei non lo sa). Quindi il cestino apre una
+finestra con la domanda e **due bottoni grandi con l'emoji** — 😊 "No,
+continuo" e 🗑️ "Si', cancella" — che si capiscono anche senza saper leggere.
+Su un foglio ancora bianco non chiede niente. La **gomma**, invece, toglie
+anche gli adesivi: un tocco sopra e via (con annulla), che e' quello che una
+gomma dovrebbe fare.
 
 ## Schermo intero
 
@@ -319,7 +377,27 @@ restano indietro quando un disegno cambia.
 Aiuti disponibili in `kit.py`: `taper` (appendice affusolata), `fin` (come taper
 ma con la punta radiale, non si incrocia mai con le vicine), `leg` (zampa con
 piede), `spike` (punta triangolare), `neck` (collo fra due sagome), `ground`
-(linea di terra che esce dal foglio), `waves`.
+(linea di terra che esce dal foglio), `waves`, `poly` (poligono chiuso),
+`rrect` (rettangolo arrotondato: vagoni, torte), `star`, `heart`, `sun`.
+
+Il piu' utile dei nuovi e' **`union_arc(shape, others)`**: il contorno di una
+sagoma solo dove sta *fuori* dalle altre, con i capi calcolati esattamente sul
+contorno dell'altra. E' il modo per appoggiare il corpo alla testa (maialino,
+mucca, pulcino, coniglio, le palline del gelato, la cupola dell'astronave)
+senza la riga in mezzo, tenendo pero' testa e corpo come due aree distinte:
+la testa si disegna intera, del corpo esce solo l'arco esterno.
+
+Due regole imparate facendo i disegni della fattoria e della festa:
+
+- **niente sagome tangenti o sovrapposte di poco**: dove due contorni si
+  sfiorano nasce una scheggia, che o diventa linea nera (sotto i 60 px) o
+  resta un'areola da niente. O si sovrappongono bene, o stanno staccate, o si
+  usa `union_arc`;
+- **i capi delle righe vanno *sotto* le altre linee**, non a filo: il bordo
+  del piatto della torta finiva a 500 px, a filo con l'angolo arrotondato
+  della torta, e fra i due restava un buchino da cui il piatto si svuotava
+  nello sfondo. `npm run verify` lo ha detto subito ("piatto: fa parte dello
+  sfondo").
 
 Poi: aggiungi una riga in `js/pages.js` nel tema giusto, e il file alla lista in
 `sw.js` perche' sia disponibile offline.
@@ -432,7 +510,7 @@ preparare: il progetto Pages lo crea il workflow al primo giro.
 4. **Actions -> Deploy -> Run workflow**.
 
 Da lì in poi ogni push va online da solo. Il workflow pubblica solo i file che
-servono all'app (19 in tutto): test, README e strumenti restano fuori.
+servono all'app: test, README e strumenti restano fuori.
 
 ## Test
 
@@ -463,7 +541,7 @@ sottile di una forte.
 `tools/verify-sounds.mjs` non "ascolta" niente: rende ogni voce in un
 `OfflineAudioContext` e la misura. Due numeri bastano a dire com'e' fatto un
 rumore — il volume (rms) e quante volte al secondo il segnale passa da zero, che
-e' la brillantezza. Con quelli controlla che ogni strumento si senta, che i sette
+e' la brillantezza. Con quelli controlla che ogni strumento si senta, che gli otto
 rumori siano **distinguibili a due a due** (se due ricette finiscono a suonare
 uguali, il test lo dice), che l'ordine dei timbri sia quello giusto (matita piu'
 acuta del pastello, gomma la piu' cupa) e che a mano ferma il volume crolli,
@@ -500,12 +578,12 @@ index.html              markup: il foglio + la barra verticale a destra
 css/style.css           bottoni grandi, la barra che scorre, niente zoom
 js/main.js              livelli, input della penna, barra, salvataggio
 js/regions.js           flood fill delle aree + maschere
-js/brushes.js           i sei pennelli
+js/brushes.js           i sette pennelli (l'arcobaleno prende il colore dal punto)
 js/sounds.js            il rumore di ogni strumento (Web Audio, zero file)
 js/music.js             la musica di sottofondo e il cross fade fra i brani
 js/stickers.js          adesivi (emoji disegnate sul canvas)
 js/storage.js           IndexedDB per i disegni in corso
-js/pages.js             i disegni, raggruppati per tema
+js/pages.js             i 24 disegni, raggruppati in 7 temi
 art/*.svg               i disegni
 audio/*.mp3             i due brani di sottofondo
 sw.js                   service worker (offline)
@@ -527,10 +605,10 @@ tools/make_icons.py     genera le icone PNG (solo zlib, zero dipendenze)
 
 ## Idee per dopo
 
-- più disegni: nuovi temi (fattoria, spazio, veicoli), o più pezzi nei temi che
-  ci sono
+- più disegni: Spazio e Festa hanno due pezzi a testa, ne vogliono altri
 - riempimento con sfumatura, o texture tipo glitter per il secchiello
 - adesivi ruotabili/ridimensionabili a due dita
-- galleria dei disegni finiti, con la possibilità di rifarne uno
+- in verticale (iPad in piedi) la barra a destra stringe molto il foglio: una
+  barra orizzontale in basso, solo in quel caso, lo farebbe respirare
 - se vuoi il nativo: la logica delle maschere si ritraduce quasi uguale con
   `CGImage` + un flood fill in Swift, e PencilKit ti dà tratti più fluidi
