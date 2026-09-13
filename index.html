@@ -23,34 +23,37 @@
     <div id="loading"><span class="crayon" aria-hidden="true">🖍️</span> Preparo i colori…</div>
   </main>
 
-  <!-- La barra: due colonne. A destra, fissi, gli strumenti (galleria e
-       schermo intero in cima, poi i pennelli, secchiello, gomma, adesivi).
-       Subito a sinistra i colori (o gli adesivi) su due file, le misure del
-       tratto e in fondo i bottoni di servizio. Niente da scorrere su un iPad. -->
+  <!-- La barra: due colonne larghe un bottone. A destra, fissi, gli
+       strumenti (pennelli, secchiello, gomma, adesivi). A sinistra i colori
+       (o gli adesivi) in fila, che scorrono, con le misure del tratto fisse
+       sotto. In fondo, di traverso su entrambe, galleria, schermo intero e i
+       bottoni di servizio. -->
   <aside id="toolbar">
-    <div class="col col-palette">
-      <div class="bar-wrap" id="barwrap">
-        <div class="bar-scroll" id="barscroll">
-          <!-- Colori e adesivi si danno il cambio: con gli adesivi il colore
-               non si puo' usare, quindi tanto vale metterli nello stesso posto. -->
-          <section class="group" id="palette">
-            <h2 class="group-label" id="palette-label">Colori</h2>
-            <div class="pal" id="colors"></div>
-            <div class="pal hidden" id="stickerbar"></div>
-          </section>
-
-          <section class="group" aria-label="Tratto">
-            <div class="grid sizes" id="sizes"></div>
-          </section>
+    <div class="cols">
+      <div class="col col-palette">
+        <div class="bar-wrap" id="barwrap">
+          <div class="bar-scroll" id="barscroll">
+            <!-- Colori e adesivi si danno il cambio: con gli adesivi il colore
+                 non si puo' usare, quindi tanto vale metterli nello stesso posto. -->
+            <section class="group" id="palette">
+              <h2 class="group-label" id="palette-label">Colori</h2>
+              <div class="pal" id="colors"></div>
+              <div class="pal hidden" id="stickerbar"></div>
+            </section>
+          </div>
         </div>
+        <button class="scroll-hint" id="scrollhint" type="button" aria-label="Scorri per vedere il resto">▾</button>
+        <div class="grid sizes" id="sizes" aria-label="Tratto"></div>
       </div>
-      <button class="scroll-hint" id="scrollhint" type="button" aria-label="Scorri per vedere il resto">▾</button>
-      <div class="bar-fixed bottom" id="baractions"></div>
+
+      <div class="col col-tools">
+        <div class="grid" id="tools" aria-label="Strumenti"></div>
+      </div>
     </div>
 
-    <div class="col col-tools">
+    <div class="bar-fixed bottom">
       <div class="bar-fixed top" id="bartop"></div>
-      <div class="grid" id="tools" aria-label="Strumenti"></div>
+      <div class="bar-fixed actions" id="baractions"></div>
     </div>
   </aside>
 

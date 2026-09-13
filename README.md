@@ -20,9 +20,9 @@ tratto resta dentro quell'area finché non sollevi la penna.
 - disegno in corso salvato da solo: riapri e ritrovi tutto
 - galleria a schede, una per tema: ogni carta mostra il disegno com'e' adesso,
   colore compreso
-- barra a destra in due colonne: gli strumenti, fissi, all'estrema destra;
-  colori (o adesivi), tratto e bottoni di servizio subito a sinistra. Su un
-  iPad non scorre niente
+- barra a destra in due colonne larghe un bottone: gli strumenti, fissi,
+  all'estrema destra; i colori (o gli adesivi) in fila subito a sinistra,
+  che scorrono col dito; in fondo i bottoni di servizio
 - va a schermo intero da sola, appena tocchi qualcosa
 - funziona offline, si installa sulla Home dell'iPad come un'app
 
@@ -176,24 +176,23 @@ La barra sta **in verticale sulla destra**. Sul foglio, che e' largo 7:5, una
 barra orizzontale rubava altezza proprio dove serve: in verticale il disegno
 viene fuori piu' grande.
 
-E' fatta di **due colonne** affiancate:
+E' fatta di **due colonne larghe un bottone**, piu' una striscia in fondo:
 
-- all'**estrema destra la colonna degli strumenti**, fissa, larga un bottone:
-  in cima la galleria 🖼️ e lo schermo intero ⛶, poi in fila i sette pennelli,
-  il secchiello, la gomma e gli adesivi. E' quella che la mano raggiunge
-  senza guardare;
+- all'**estrema destra la colonna degli strumenti**, fissa: in fila i sette
+  pennelli, il secchiello, la gomma e gli adesivi. E' quella che la mano
+  raggiunge senza guardare, e non si muove mai;
 - **subito a sinistra la colonna dei colori** (o degli adesivi, quando si
-  sceglie 😀): venti pastiglie su due file, sotto le tre misure del tratto
-  come tre pillole una sopra l'altra, e in fondo i sei bottoni di servizio:
-  annulla, cestino, salva, suoni, musica e solo-Pencil.
+  sceglie 😀): venti pastiglie grandi in fila singola, che **scorrono col
+  dito**; sotto, fisse, le tre misure del tratto come pillole una sopra
+  l'altra;
+- **in fondo, di traverso su tutte e due**, tre per fila: galleria 🖼️,
+  schermo intero ⛶, annulla, cestino, salva, suoni, musica e solo-Pencil.
 
-Su un iPad **non c'e' niente da scorrere**, ne' in orizzontale ne' su un iPad
-mini: tutto sta sotto gli occhi. Un dito di tre anni scorre male, e prima
-meta' dei colori e le tre misure del tratto stavano nascoste sotto. Per lo
-stesso motivo sono spariti i titolini "Strumenti" e "Tratto": i bottoni si
-spiegano da soli. Resta il titolino della tavolozza, che dice se stai
-guardando i colori o gli adesivi. La barra in tutto e' larga ~175 px, e il
-foglio su un iPad da 11" viene ~955x680.
+Solo i colori scorrono, e le pastiglie sono grandi (48 px) perche' un dito
+piccolo le prenda al volo. I titolini "Strumenti" e "Tratto" non ci sono
+piu': i bottoni si spiegano da soli. Resta quello della tavolozza, che dice
+se stai guardando i colori o gli adesivi. La barra in tutto e' larga ~150 px,
+e il foglio su un iPad da 11" viene ~980x700, quasi come senza barra.
 
 **Lo strumento scelto porta un anello del colore scelto.** Cosi' a colpo
 d'occhio si vede "con cosa" e "di che colore" si sta colorando, senza cercare
@@ -206,9 +205,8 @@ si potrebbe usare comunque, quindi tenere due file separate era solo spazio
 buttato. Il titolino sopra la tavolozza dice sempre quale delle due stai
 guardando, e la tavolozza si porta da sola sotto gli occhi quando cambia.
 
-**Se deve scorrere, si vede che scorre.** Sugli schermi bassissimi (un iPhone
-di traverso) la colonna dei colori non ci sta tutta e diventa l'unica cosa
-scorrevole di tutta l'app; lo dichiara in tre modi: le sfumature in cima e in fondo
+**Si scorre, e si vede che si scorre.** La colonna dei colori e' l'unica
+cosa scorrevole di tutta l'app, e lo dichiara in tre modi: le sfumature in cima e in fondo
 compaiono solo dal lato dove c'e' ancora roba, la barretta di scorrimento resta
 visibile, e sotto c'e' una linguetta ▾ che si agita un attimo e che si puo'
 toccare per scorrere (un dito piccolo tocca meglio di quanto trascina).

@@ -1,16 +1,16 @@
 /* Tutto e' pensato per un dito piccolo: bottoni grandi, niente testo da
    leggere per usarli, niente zoom accidentale.
-   La barra sta a destra ed e' fatta di due colonne: gli strumenti, fissi,
-   all'estrema destra; i colori (o gli adesivi), il tratto e i bottoni di
-   servizio nella colonna subito a sinistra. Su un iPad non scorre niente;
-   se lo schermo e' basso, scorre solo la colonna dei colori. */
+   La barra sta a destra ed e' fatta di due colonne larghe un bottone: gli
+   strumenti, fissi, all'estrema destra; i colori (o gli adesivi) in fila,
+   che scorrono, subito a sinistra, con le misure del tratto fisse sotto. In
+   fondo, di traverso su entrambe, i bottoni di servizio. */
 
 :root {
   --btn: 56px;
   --btn-small: 40px;
-  --swatch: 40px;
-  --swatch-gap: 5px;
-  --size-h: 36px;
+  --swatch: 48px;                 /* ingrandita del 16% quando e' scelta, resta nei 56 della colonna */
+  --swatch-gap: 6px;
+  --size-h: 32px;
   --radius: 18px;
   --ink: #4a3a52;
   --accent: #ff9ecb;              /* il colore scelto: lo mette main.js */
@@ -60,9 +60,8 @@ body {
   height: 100%;
   min-height: 0;
   display: flex;
-  flex-direction: row;
-  align-items: stretch;
-  gap: var(--col-gap);
+  flex-direction: column;
+  gap: 8px;
   padding: var(--bar-pad);
   background: linear-gradient(190deg, #ffdff0 0%, #f0e0ff 34%, #dff0ff 68%, #dffaf0 100%);
   border-top-left-radius: 26px;
@@ -70,43 +69,47 @@ body {
   box-shadow: -4px 0 14px rgba(120, 90, 140, 0.18);
 }
 
+.cols {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  gap: var(--col-gap);
+}
 .col {
+  flex: 0 0 auto;
+  width: var(--btn);
   display: flex;
   flex-direction: column;
   gap: 8px;
   min-height: 0;
 }
-/* la colonna degli strumenti: larga un bottone, tutto in fila, su un fondo
-   suo perche' si legga come una cosa a parte dai colori */
+/* la colonna degli strumenti: tutto in fila, su un fondo suo perche' si
+   legga come una cosa a parte dai colori */
 .col-tools {
-  flex: 0 0 auto;
-  width: var(--btn);
   align-items: center;
   margin: -4px -4px -4px 0;
   padding: 4px 0;
   border-radius: 20px;
   background: rgba(255, 255, 255, 0.28);
 }
-/* la colonna dei colori: larga due pastiglie */
-.col-palette {
-  flex: 0 0 auto;
-  width: calc(var(--swatch) * 2 + var(--swatch-gap) + 6px);
-}
 
+/* in fondo, di traverso su tutte e due le colonne: galleria, schermo intero
+   e i bottoni di servizio, tre per fila */
 .bar-fixed {
   flex: 0 0 auto;
   display: grid;
-  gap: 8px;
+  gap: 8px 7px;
   justify-items: center;
 }
-.bar-fixed.top {
-  grid-template-columns: 1fr;
-}
 .bar-fixed.bottom {
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   padding-top: 8px;
   border-top: 2px solid rgba(120, 90, 140, 0.14);
 }
+.bar-fixed.top,
+.bar-fixed.actions { display: contents; }
 
 /* la zona che scorre (se deve): e' l'unica, e si vede che scorre */
 .bar-wrap {
@@ -118,10 +121,11 @@ body {
 .bar-scroll {
   height: 100%;
   overflow-y: auto;
+  overflow-x: hidden;
   overscroll-behavior: contain;
   touch-action: pan-y;
   -webkit-overflow-scrolling: touch;
-  padding: 2px 2px 4px 2px;
+  padding: 4px 2px 4px 2px;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -215,9 +219,9 @@ body {
 
 .group-label {
   margin: 0;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 800;
-  letter-spacing: 0.09em;
+  letter-spacing: 0.03em;
   text-transform: uppercase;
   color: rgba(74, 58, 82, 0.55);
   text-align: center;
@@ -232,7 +236,7 @@ body {
 
 .pal {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: 1fr;
   gap: var(--swatch-gap);
   justify-items: center;
 }
@@ -327,7 +331,7 @@ body {
   border: none;
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.6);
-  font-size: 26px;
+  font-size: 32px;
   line-height: 1;
   display: grid;
   place-items: center;
@@ -446,11 +450,12 @@ body {
 /* schermi bassi (iPad mini di traverso): tutto un filo piu' piccolo, cosi'
    le due colonne ci stanno ancora senza scorrere */
 @media (max-height: 790px) {
-  :root { --btn: 50px; --btn-small: 38px; --swatch: 36px; --swatch-gap: 4px; --size-h: 32px; }
+  :root { --btn: 50px; --btn-small: 38px; --swatch: 42px; --swatch-gap: 5px; --size-h: 30px; }
 }
-/* schermi bassissimi (iPhone di traverso): qui la colonna dei colori scorre */
+/* schermi bassissimi (iPhone di traverso): qui scorre anche la colonna
+   degli strumenti */
 @media (max-height: 560px) {
-  :root { --btn: 44px; --btn-small: 38px; --swatch: 36px; }
+  :root { --btn: 44px; --btn-small: 36px; --swatch: 36px; }
 }
 
 /* ---------- finestrelle (conferma) ---------- */
