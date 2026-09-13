@@ -80,7 +80,7 @@ export const SOUND_RECIPES = {
     rate: 1,
     filters: [
       { type: 'highpass', freq: 1100, q: 0.7 },
-      { type: 'peaking', freq: 5200, q: 0.9, gain: 7 },
+      { type: 'peaking', freq: 4200, q: 0.9, gain: 7 },
     ],
     gain: 0.075, idle: 0.72, grainHz: 8, grain: 0.12,
   },
@@ -89,10 +89,20 @@ export const SOUND_RECIPES = {
   glitter: {
     rate: 1.2,
     filters: [
-      { type: 'highpass', freq: 3200, q: 0.7 },
-      { type: 'peaking', freq: 7000, q: 1, gain: 5 },
+      { type: 'highpass', freq: 4500, q: 0.7 },
+      { type: 'peaking', freq: 9000, q: 1, gain: 5 },
     ],
-    gain: 0.085, idle: 0.1, grainHz: 20, grain: 0.5, sparkleEvery: 46,
+    gain: 0.07, idle: 0.1, grainHz: 20, grain: 0.5, sparkleEvery: 46,
+  },
+
+  // arcobaleno: un pennarello che canta, chiaro e con qualche tinnio
+  rainbow: {
+    rate: 1,
+    filters: [
+      { type: 'highpass', freq: 700, q: 0.7 },
+      { type: 'bandpass', freq: 1500, q: 1.6, bright: 0.7 },
+    ],
+    gain: 0.3, idle: 0.05, grainHz: 40, grain: 0.3, sparkleEvery: 110,
   },
 
   // gomma: gommosa e bassa, quasi un brontolio

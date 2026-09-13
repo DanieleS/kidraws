@@ -37,6 +37,7 @@ const demo = [
   ['matita', '#5b6472', [[700, 780], [810, 840], [700, 880]]],
   ['spruzzo', '#4cc86a', [[560, 620], [600, 700]]],
   ['brillantini', '#8b5cf6', [[1000, 300], [900, 250], [820, 300]]],
+  ['arcobaleno', '#ff4d6d', [[1220, 620], [1250, 700], [1220, 780]]],
 ];
 for (const [tool, color, pts] of demo) {
   await p.evaluate(([t, c]) => { window.__pastellandia.setTool(t); window.__pastellandia.state.color = c; }, [tool, color]);

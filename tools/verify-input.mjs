@@ -141,6 +141,33 @@ await drawTouch();
 n = await painted();
 n > 2000 ? ok(`il dito disegna di nuovo (${n} px)`) : fail(`il dito resta muto (${n} px)`);
 
+console.log('\n=== pointerup perso: il tratto dopo deve atterrare ===');
+// Safari con tratti rapidi a volte non consegna il pointerup: prima il tratto
+// successivo veniva scartato dal guardiano `drawing`, uno si' e uno no.
+// Qui si simula con eventi sintetici: un tratto senza pointerup, poi uno
+// intero con lo stesso puntatore.
+await reset();
+await page.evaluate(([path]) => {
+  const c = document.getElementById('canvas');
+  const r = c.getBoundingClientRect();
+  const at = ([x, y]) => [r.left + (x / c.width) * r.width, r.top + (y / c.height) * r.height];
+  const ev = (type, [cx, cy], extra = {}) => c.dispatchEvent(new PointerEvent(type, {
+    pointerId: 9, pointerType: 'pen', isPrimary: true, pressure: 0.6, buttons: 1,
+    clientX: cx, clientY: cy, bubbles: true, cancelable: true, ...extra,
+  }));
+  const seg = (a, b) => { for (let s = 1; s <= 12; s++) ev('pointermove', [a[0] + (b[0] - a[0]) * s / 12, a[1] + (b[1] - a[1]) * s / 12]); };
+  const p = path.map(at);
+  // primo tratto: giu', un pezzo, e nessun pointerup
+  ev('pointerdown', p[0]); seg(p[0], p[1]);
+  // secondo tratto, completo, con lo stesso puntatore
+  ev('pointerdown', p[1]); seg(p[1], p[2]); ev('pointerup', p[2], { buttons: 0 });
+}, [PATH]);
+await page.waitForTimeout(80);
+n = await painted();
+n > 2000 ? ok(`dopo un pointerup perso il tratto seguente atterra (${n} px)`) : fail(`tratto scartato dopo un pointerup perso (${n} px)`);
+const ancora = await page.evaluate(() => !!window.__pastellandia.drawing);
+ancora === false ? ok('nessun tratto rimasto appeso') : fail('un tratto e\' rimasto appeso');
+
 console.log('\n=== pressione della penna ===');
 await reset();
 await drawPen(0.15);

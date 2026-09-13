@@ -196,6 +196,87 @@ def waves(y, x0=150, x1=1670, amp=45, n=4):
     return f'<path d="{d}"/>'
 
 
+def poly(*pts):
+    """Poligono chiuso (con la Z finale, cosi' l'area si chiude anche sul lato di ritorno)."""
+    return P(*pts).replace('"/>', ' Z"/>')
+
+
+def rrect(x, y, w, h, rad):
+    """Rettangolo con gli angoli arrotondati: vagoni, torte, razzi."""
+    x, y, w, h, rad = r(x), r(y), r(w), r(h), r(rad)
+    return (f'<path d="M {x + rad} {y} H {x + w - rad} A {rad} {rad} 0 0 1 {x + w} {y + rad} '
+            f'V {y + h - rad} A {rad} {rad} 0 0 1 {x + w - rad} {y + h} H {x + rad} '
+            f'A {rad} {rad} 0 0 1 {x} {y + h - rad} V {y + rad} A {rad} {rad} 0 0 1 {x + rad} {y} Z"/>')
+
+
+def star(cx, cy, R, inner=0.45, n=5):
+    """Stella a n punte, chiusa: un'area sola."""
+    pts = []
+    for i in range(2 * n):
+        a = math.radians(-90 + i * 180 / n)
+        rad = R if i % 2 == 0 else R * inner
+        pts.append((cx + rad * math.cos(a), cy + rad * math.sin(a)))
+    return poly(*pts)
+
+
+def heart(cx, cy, s):
+    """Cuore: `s` e' circa la mezza larghezza."""
+    return (f'<path d="M {r(cx)} {r(cy + s * 0.95)} '
+            f'C {r(cx - s * 1.6)} {r(cy - s * 0.05)} {r(cx - s * 1.0)} {r(cy - s * 1.15)} {r(cx)} {r(cy - s * 0.45)} '
+            f'C {r(cx + s * 1.0)} {r(cy - s * 1.15)} {r(cx + s * 1.6)} {r(cy - s * 0.05)} {r(cx)} {r(cy + s * 0.95)} Z"/>')
+
+
+def sun(cx, cy, rad, rays=8):
+    """Sole: cerchio piu' raggi staccati (linee aperte, non fanno aree)."""
+    out = [Circ(cx, cy, rad).svg()]
+    for i in range(rays):
+        a = math.radians(i * 360 / rays - 90)
+        p1 = (cx + (rad + 38) * math.cos(a), cy + (rad + 38) * math.sin(a))
+        p2 = (cx + (rad + 92) * math.cos(a), cy + (rad + 92) * math.sin(a))
+        out.append(P(p1, p2))
+    return out
+
+
+def union_arc(shape, others, steps=720):
+    """
+    Il contorno di `shape` solo dove sta FUORI dalle sagome `others`: e' il
+    modo per appoggiare un corpo a una testa senza la riga in mezzo. Le
+    `others` vanno disegnate intere; di `shape` esce solo l'arco esterno, con i
+    capi esattamente sul contorno dell'altra sagoma, quindi l'area si chiude.
+    Ritorna una lista di path (di solito uno).
+    """
+    def fuori(a):
+        p = shape.at(a)
+        return not any(o.inside(p) for o in others)
+
+    outside = [fuori(360 * i / steps) for i in range(steps)]
+    if all(outside):
+        return [shape.svg()]
+    if not any(outside):
+        return []
+
+    def bordo(a_in, a_out):
+        for _ in range(30):
+            m = (a_in + a_out) / 2
+            if fuori(m):
+                a_out = m
+            else:
+                a_in = m
+        return a_in  # dentro di un niente: il capo posa sulla linea dell'altra
+
+    paths = []
+    starts = [i for i in range(steps) if outside[i] and not outside[i - 1]]
+    for s in starts:
+        j = s
+        while outside[(j + 1) % steps]:
+            j += 1
+        a0 = bordo(360 * (s - 1) / steps, 360 * s / steps)
+        a1 = bordo(360 * (j + 1) / steps, 360 * j / steps)
+        pts = [shape.at(a0)] + [shape.at(360 * k / steps) for k in range(s, j + 1)] + [shape.at(a1)]
+        paths.append(P(*pts))
+    return paths
+
+
 def write(name, shapes, black=(), probes=()):
     body = '\n    '.join(shapes)
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">']

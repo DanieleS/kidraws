@@ -1,16 +1,31 @@
-/* Tutto e' pensato per un dito piccolo: bottoni grandi, niente testo da
+/* Pastellandia, stile "blob pop": colori pieni, contorni spessi blu notte,
+   ombre dure che non sfumano, sfondo sabbia con quattro macchie pastello.
+   Tutto e' pensato per un dito piccolo: bottoni grandi, niente testo da
    leggere per usarli, niente zoom accidentale.
-   L'unico scorrimento permesso e' quello della barra degli strumenti, che sta
-   in verticale sulla destra. */
+
+   Tre schermate, una alla volta: i temi (#home), i disegni di un tema
+   (#tema) e il foglio (#foglio) con la barra a destra in due colonne. */
+
+@font-face {
+  font-family: "Fredoka";
+  src: url("../fonts/fredoka.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
 
 :root {
-  --btn: 58px;
-  --btn-small: 46px;
-  --swatch: 36px;
-  --radius: 18px;
-  --ink: #4a3a52;
-  --bar: clamp(126px, 13.5vw, 164px);
-  --bar-pad: 10px;
+  --navy: #1b2440;
+  --sand: #f4efe6;
+  --paper: #fffdf7;
+  --accent: #ffa62b;              /* il colore scelto: lo mette main.js */
+  --line: 5px;                    /* il contorno dei pannelli e delle carte */
+  --btn: 54px;
+  --btn-small: 40px;
+  --swatch: 46px;
+  --swatch-gap: 8px;
+  --size-h: 32px;
+  --colw: 62px;                   /* larghezza di ciascuna colonna della barra */
+  --radius: 16px;
 }
 
 * { box-sizing: border-box; }
@@ -21,272 +36,207 @@ html, body {
   height: 100dvh;
   overflow: hidden;
   overscroll-behavior: none;
-  background: #f4eef8;
-  font-family: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-  color: var(--ink);
+  background: var(--sand);
+  font-family: "Fredoka", ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", -apple-system, "Segoe UI", system-ui, sans-serif;
+  color: var(--navy);
   -webkit-tap-highlight-color: transparent;
   -webkit-touch-callout: none;
   user-select: none;
   -webkit-user-select: none;
   /* `touch-action` si puo' solo stringere scendendo nell'albero: se qui
-     mettessimo `none`, il dito non potrebbe piu' scorrere la barra degli
-     strumenti. Quindi qui togliamo solo il doppio-tap che zooma, e il divieto
+     mettessimo `none`, il dito non potrebbe piu' scorrere la colonna dei
+     colori. Quindi qui togliamo solo il doppio-tap che zooma, e il divieto
      vero lo mettiamo sul foglio (#stage) e sulla barra (pan-y). */
   touch-action: manipulation;
 }
 
-body {
-  display: flex;
-  flex-direction: row;
+.hidden { display: none !important; }
+
+button { font: inherit; color: inherit; }
+
+/* ---------- sfondo ---------- */
+
+#sfondo {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+.blob { position: absolute; border-radius: 50%; }
+.b1 { left: -12vw; top: -22vh; width: 44vw; height: 44vw; background: #ffd9c8; }
+.b2 { left: 54vw; top: 72vh; width: 40vw; height: 40vw; background: #fff0b8; }
+.b3 { left: 18vw; top: 78vh; width: 26vw; height: 26vw; background: #e8dcff; }
+.b4 { left: 68vw; top: -20vh; width: 30vw; height: 30vw; background: #dcecff; }
+
+/* ---------- schermate ---------- */
+
+.screen {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
   padding-top: env(safe-area-inset-top);
   padding-bottom: env(safe-area-inset-bottom);
   padding-left: env(safe-area-inset-left);
   padding-right: env(safe-area-inset-right);
 }
 
-.hidden { display: none !important; }
-
-/* ---------- barra strumenti (verticale, a destra) ---------- */
-
-#toolbar {
-  flex: 0 0 auto;
-  order: 2;
-  touch-action: pan-y;
-  width: var(--bar);
-  height: 100%;
-  min-height: 0;
+.pagina {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: var(--bar-pad);
-  background: linear-gradient(190deg, #ffdff0 0%, #f0e0ff 34%, #dff0ff 68%, #dffaf0 100%);
-  border-top-left-radius: 26px;
-  border-bottom-left-radius: 26px;
-  box-shadow: -4px 0 14px rgba(120, 90, 140, 0.18);
+  gap: 22px;
+  padding: calc(26px + env(safe-area-inset-top)) calc(34px + env(safe-area-inset-right))
+           calc(30px + env(safe-area-inset-bottom)) calc(34px + env(safe-area-inset-left));
 }
 
-.bar-fixed {
+.head {
   flex: 0 0 auto;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(var(--btn-small), 1fr));
-  gap: 8px;
-  justify-items: center;
-}
-.bar-fixed.bottom {
-  padding-top: 8px;
-  border-top: 2px solid rgba(120, 90, 140, 0.14);
-}
-
-/* la zona che scorre: e' l'unica, e si vede che scorre */
-.bar-wrap {
-  position: relative;
-  flex: 1 1 auto;
-  min-height: 0;
-}
-
-.bar-scroll {
-  height: 100%;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  touch-action: pan-y;
-  -webkit-overflow-scrolling: touch;
-  padding: 2px 6px 8px 2px;
   display: flex;
-  flex-direction: column;
-  gap: 14px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  min-height: 64px;
 }
-
-/* la barretta si vede sempre: e' meta' del "qui si scorre" */
-.bar-scroll { scrollbar-width: thin; scrollbar-color: rgba(120, 90, 140, 0.38) transparent; }
-.bar-scroll::-webkit-scrollbar { width: 6px; }
-.bar-scroll::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.4); border-radius: 999px; }
-.bar-scroll::-webkit-scrollbar-thumb {
-  background: rgba(120, 90, 140, 0.38);
-  border-radius: 999px;
-}
-
-/* sfumature in cima e in fondo: dicono "c'e' altro di la'" */
-.bar-wrap::before,
-.bar-wrap::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 26px;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.18s ease;
-  z-index: 2;
-}
-.bar-wrap::before {
-  top: 0;
-  background: linear-gradient(to bottom, rgba(255, 240, 250, 0.95), rgba(255, 240, 250, 0));
-}
-.bar-wrap::after {
-  bottom: 0;
-  background: linear-gradient(to top, rgba(228, 245, 244, 0.95), rgba(228, 245, 244, 0));
-}
-.bar-wrap.more-up::before { opacity: 1; }
-.bar-wrap.more-down::after { opacity: 1; }
-
-/* La freccia: si tocca e la barra scorre da sola, per chi non sa ancora
-   trascinare. Sta sotto la zona che scorre, non sopra, cosi' non copre mai un
-   bottone; il posto se lo tiene sempre (visibility) per non far ballare il
-   resto della barra. */
-.scroll-hint {
-  flex: 0 0 auto;
-  width: 100%;
-  height: 24px;
-  border: none;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.9);
-  box-shadow: 0 2px 6px rgba(120, 90, 140, 0.22);
-  color: var(--ink);
-  font-size: 15px;
-  line-height: 1;
-  display: grid;
-  place-items: center;
-  animation: nudge 1.5s ease-in-out 4;
-}
-.scroll-hint.invisible { visibility: hidden; animation: none; }
-.scroll-hint.up { animation-name: nudge-up; }
-.scroll-hint:active { transform: scale(0.94); }
-
-@keyframes nudge {
-  0%, 100% { transform: translateY(0); }
-  50%      { transform: translateY(3px); }
-}
-@keyframes nudge-up {
-  0%, 100% { transform: translateY(0); }
-  50%      { transform: translateY(-3px); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .scroll-hint { animation: none; }
-}
-
-/* ---------- gruppi ---------- */
-
-.group {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.group-label {
+.head h1 {
   margin: 0;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: rgba(74, 58, 82, 0.55);
-  text-align: center;
+  font-size: 42px;
+  font-weight: 700;
+  line-height: 1;
 }
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(var(--btn), 1fr));
-  gap: 8px;
-  justify-items: center;
-}
-
-.pal {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(var(--swatch), 1fr));
-  gap: 7px;
-  justify-items: center;
-}
-
-.sizes { grid-template-columns: repeat(auto-fit, minmax(46px, 1fr)); }
+.head-left { display: flex; align-items: center; gap: 18px; }
 
 /* ---------- bottoni ---------- */
 
 .btn {
-  width: var(--btn);
-  height: var(--btn);
-  min-width: 0;
-  max-width: 100%;
-  border: none;
+  border: 4px solid var(--navy);
   border-radius: var(--radius);
-  background: rgba(255, 255, 255, 0.75);
-  box-shadow: 0 2px 0 rgba(120, 90, 140, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  font-size: 28px;
-  line-height: 1;
+  background: #fff;
+  color: var(--navy);
   display: grid;
   place-items: center;
-  transition: transform 0.09s ease, box-shadow 0.09s ease, background 0.09s ease;
-}
-
-.btn:active { transform: translateY(2px) scale(0.96); }
-.btn.ghost {
-  width: var(--btn-small);
-  height: var(--btn-small);
-  border-radius: 15px;
-  background: rgba(255, 255, 255, 0.5);
-  font-size: 23px;
-}
-.btn:disabled { opacity: 0.35; }
-
-.btn.on {
-  background: #fff;
-  transform: translateY(-3px) scale(1.06);
-  box-shadow: 0 6px 0 rgba(120, 90, 140, 0.2), 0 0 0 3px #fff, 0 0 0 6px rgba(255, 180, 215, 0.85);
-}
-
-/* pastiglie colore */
-.swatch {
-  width: var(--swatch);
-  height: var(--swatch);
-  border: 3px solid rgba(255, 255, 255, 0.85);
-  border-radius: 50%;
   padding: 0;
-  box-shadow: 0 2px 5px rgba(120, 90, 140, 0.25);
-  transition: transform 0.09s ease, box-shadow 0.09s ease;
+  cursor: pointer;
+  box-shadow: 0 4px 0 var(--navy);
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.08s ease, color 0.08s ease;
 }
-.swatch:active { transform: scale(0.92); }
-.swatch.on {
-  transform: scale(1.16);
-  box-shadow: 0 0 0 3px #fff, 0 0 0 6px rgba(255, 180, 215, 0.9), 0 3px 8px rgba(120, 90, 140, 0.3);
+.btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--navy); }
+.btn:disabled { opacity: 0.35; }
+.btn.round { width: 64px; height: 64px; border-radius: 50%; }
+.btn.pill, .pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 18px;
+  border: 4px solid var(--navy);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 20px;
+  font-weight: 700;
+  box-shadow: 0 4px 0 var(--navy);
+}
+.btn.pill.off { color: rgba(27, 36, 64, 0.45); }
+.ico { display: block; }
+
+/* ---------- le carte (temi e disegni) ---------- */
+
+.cards {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  gap: 24px 22px;
+  padding: 0 10px 12px 0;   /* posto per l'ombra dura delle ultime carte */
+}
+.cards.temi {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+.cards.disegni {
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
 }
 
-/* dimensione tratto */
-.size {
-  width: 46px;
-  height: 46px;
-  border: none;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.55);
-  display: grid;
-  place-items: center;
+.card {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0;
+  border: var(--line) solid var(--navy);
+  border-radius: 26px;
+  background: #fff;
+  color: var(--navy);
+  box-shadow: 9px 9px 0 var(--navy);
+  overflow: hidden;
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
 }
-.size i {
+.card:active { transform: translate(4px, 4px); box-shadow: 5px 5px 0 var(--navy); }
+.card .thumb {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  background: var(--tinta, #dff3ff);
+  border-bottom: var(--line) solid var(--navy);
+}
+.card .thumb img,
+.card .thumb canvas {
   display: block;
-  border-radius: 50%;
-  background: var(--ink);
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
-.size.on {
-  background: #fff;
-  box-shadow: 0 0 0 3px rgba(255, 180, 215, 0.9);
-}
-
-/* adesivi: stanno nel posto dei colori */
-.sticker {
-  width: var(--swatch);
-  height: var(--swatch);
-  border: none;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.6);
+.card .name {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 56px;
+  padding: 0 12px;
+  background: var(--tinta, #dff3ff);
   font-size: 24px;
-  line-height: 1;
-  display: grid;
-  place-items: center;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.sticker.on {
-  background: #fff;
-  box-shadow: 0 0 0 3px rgba(255, 180, 215, 0.9);
-  transform: scale(1.06);
+.card.continua { box-shadow: 9px 9px 0 var(--accent); }
+.card.continua:active { box-shadow: 5px 5px 0 var(--accent); }
+.card.continua .name { background: var(--navy); color: #fff; }
+.card.current .thumb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 5px var(--accent);
+  pointer-events: none;
+}
+.badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px 4px 8px;
+  border-radius: 999px;
+  border: 3px solid var(--navy);
+  background: #4cc86a;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
 }
 
-/* ---------- foglio ---------- */
+/* ---------- il foglio ---------- */
+
+#foglio {
+  display: flex;
+  flex-direction: row;
+}
 
 #stage {
   order: 1;
@@ -296,128 +246,390 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 12px;
+  padding: 22px 28px 26px 22px;
   position: relative;
+  container-type: size;
 }
 
 /* Il foglio tiene le sue proporzioni sia quando comanda l'altezza sia quando
-   comanda la larghezza (con la barra a destra succede spesso): l'altezza e'
-   il minimo fra lo spazio verticale e quello che la larghezza concede.
-   box-sizing content-box perche' la proporzione deve valere per il canvas,
-   non per la cornice gialla. */
-#stage { container-type: size; }
-
+   comanda la larghezza: l'altezza e' il minimo fra lo spazio verticale e
+   quello che la larghezza concede. box-sizing content-box perche' la
+   proporzione deve valere per il canvas, non per la cornice. */
 #page {
   box-sizing: content-box;
-  --cornice: 28px;
-  width: auto;
-  height: calc(100% - var(--cornice)); /* ripiego: comanda l'altezza */
+  --cornice: 22px;                /* bordo x2 + ombra dura */
   height: min(calc(100cqh - var(--cornice)), calc((100cqw - var(--cornice)) * 1300 / 1820));
   aspect-ratio: 1820 / 1300;
-  background: #ffd978;
+  background: #fff;
+  border: var(--line) solid var(--navy);
   border-radius: 30px;
-  padding: 14px;
-  box-shadow: 0 10px 26px rgba(120, 90, 140, 0.22);
+  box-shadow: 12px 12px 0 var(--navy);
+  position: relative;
 }
 
 #canvas {
   display: block;
   width: 100%;
   height: 100%;
-  border-radius: 18px;
-  background: #fffdf7;
+  border-radius: 24px;
+  background: var(--paper);
   touch-action: none;
 }
 
-#loading {
-  position: absolute;
-  inset: auto;
-  padding: 14px 22px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.94);
-  box-shadow: 0 6px 18px rgba(120, 90, 140, 0.25);
-  font-size: 20px;
-  font-weight: 600;
-}
+/* ---------- la barra (due colonne) ---------- */
 
-/* schermi bassi (iPhone di traverso): bottoni un filo piu' piccoli */
-@media (max-height: 560px) {
-  :root { --btn: 50px; --btn-small: 42px; --swatch: 36px; }
-}
-
-/* ---------- galleria ---------- */
-
-#gallery {
-  position: fixed;
+#toolbar {
+  order: 2;
+  flex: 0 0 auto;
   touch-action: pan-y;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 10px 12px 12px;
+  background: #fff;
+  border: var(--line) solid var(--navy);
+  border-right: 0;
+  border-radius: 30px 0 0 30px;
+  box-shadow: -10px 10px 0 rgba(27, 36, 64, 0.28);
+}
+
+.cols {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  gap: 10px;
+}
+.col {
+  flex: 0 0 auto;
+  width: var(--colw);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  padding: 4px 0;
+}
+.col-tools { align-items: center; }
+
+/* la colonna degli strumenti, tutta in fila */
+#tools {
+  grid-template-columns: 1fr;
+  gap: 8px;
+  overflow-y: auto;
+  min-height: 0;
+  padding: 2px 0;
+  scrollbar-width: none;
+}
+#tools::-webkit-scrollbar { display: none; }
+
+.grid {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+}
+
+.group { display: flex; flex-direction: column; gap: 8px; }
+.group-label {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* la zona che scorre (i colori): e' l'unica, e si vede che scorre */
+.bar-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.bar-scroll {
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+  padding: 4px 0 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  scrollbar-width: none;
+}
+.bar-scroll::-webkit-scrollbar { display: none; }
+
+/* sfumature in cima e in fondo: dicono "c'e' altro di la'" */
+.bar-wrap::before,
+.bar-wrap::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 30px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+  z-index: 2;
+}
+.bar-wrap::before { top: 0; background: linear-gradient(to bottom, #fff, rgba(255, 255, 255, 0)); }
+.bar-wrap::after { bottom: 0; background: linear-gradient(to top, #fff, rgba(255, 255, 255, 0)); }
+.bar-wrap.more-up::before { opacity: 1; }
+.bar-wrap.more-down::after { opacity: 1; }
+
+/* La freccia: si tocca e la colonna scorre da sola, per chi non sa ancora
+   trascinare. Finche' c'e' qualcosa da scorrere tiene il posto (visibility)
+   per non far ballare la barra; se ci sta tutto sparisce. */
+.scroll-hint {
+  flex: 0 0 auto;
+  width: 100%;
+  height: 26px;
+  border: 3px solid var(--navy);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--navy);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  animation: nudge 1.5s ease-in-out 4;
+}
+.scroll-hint.invisible { visibility: hidden; animation: none; }
+.scroll-hint.gone { display: none; }
+.scroll-hint.up { animation-name: nudge-up; }
+.scroll-hint:active { transform: scale(0.94); }
+@keyframes nudge { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
+@keyframes nudge-up { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .scroll-hint { animation: none; } }
+
+/* gli strumenti: bianchi col contorno; quello scelto si riempie del colore
+   scelto, con un filo bianco dentro il contorno. Niente ingrandimenti che
+   sbordano dalla colonna. */
+.tool {
+  width: var(--btn);
+  height: var(--btn);
+  border: 4px solid var(--navy);
+  border-radius: var(--radius);
+  background: #fff;
+  color: var(--navy);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  box-shadow: 0 4px 0 var(--navy);
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.08s ease;
+}
+.tool:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--navy); }
+.tool.on {
+  background: var(--accent);
+  box-shadow: 0 4px 0 var(--navy), inset 0 0 0 3px #fff;
+}
+
+/* i bottoni di servizio in fondo, tre per fila su tutta la larghezza */
+.bar-fixed {
+  flex: 0 0 auto;
+  display: grid;
+  gap: 8px 6px;
+  justify-items: center;
+}
+.bar-fixed.bottom {
+  grid-template-columns: repeat(3, 1fr);
+  padding-top: 10px;
+  border-top: 4px solid var(--navy);
+}
+.bar-fixed.top,
+.bar-fixed.actions { display: contents; }
+
+.act {
+  width: var(--btn-small);
+  height: var(--btn-small);
+  border: 3px solid var(--navy);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--navy);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  box-shadow: 0 3px 0 var(--navy);
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.08s ease;
+}
+.act:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--navy); }
+.act:disabled { opacity: 0.35; }
+.act.on { background: #9edcff; }
+
+/* pastiglie colore: l'anello della scelta sta dentro il margine della colonna */
+.pal {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--swatch-gap);
+  justify-items: center;
+}
+.swatch {
+  width: var(--swatch);
+  height: var(--swatch);
+  border: 4px solid var(--navy);
+  border-radius: 50%;
+  padding: 0;
+  box-shadow: 0 3px 0 var(--navy);
+  transition: box-shadow 0.08s ease, transform 0.08s ease;
+}
+.swatch:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--navy); }
+.swatch.on { box-shadow: 0 0 0 3px #fff, 0 0 0 7px var(--navy); }
+
+/* adesivi: stanno nel posto dei colori */
+.sticker {
+  width: var(--swatch);
+  height: var(--swatch);
+  border: 4px solid var(--navy);
+  border-radius: 14px;
+  background: #fff;
+  font-size: 26px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  box-shadow: 0 3px 0 var(--navy);
+}
+.sticker.on { background: #ffd93d; box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--navy); }
+
+/* le tre misure del tratto: pillole una sopra l'altra */
+.sizes {
+  grid-template-columns: 1fr;
+  gap: 6px;
+  justify-items: stretch;
+  width: var(--btn);
+  align-self: center;
+}
+.size {
+  height: var(--size-h);
+  border: 4px solid var(--navy);
+  border-radius: 12px;
+  background: #fff;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  box-shadow: 0 3px 0 var(--navy);
+}
+.size i { display: block; border-radius: 50%; background: var(--navy); }
+.size.on { background: #ffd93d; }
+
+/* ---------- caricamento, onda, festa ---------- */
+
+#loading {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 26px;
+  border: 4px solid var(--navy);
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 6px 0 var(--navy);
+  font-size: 22px;
+  font-weight: 700;
+}
+#loading .crayon { display: grid; place-items: center; animation: bounce 0.7s ease-in-out infinite alternate; }
+@keyframes bounce {
+  from { transform: translateY(0) rotate(-12deg); }
+  to   { transform: translateY(-7px) rotate(12deg); }
+}
+
+/* l'onda del secchiello: un cerchio del colore scelto che si allarga da dove
+   ha toccato il dito e sparisce. Dice "e' successo qui". */
+.ripple {
+  position: fixed;
+  width: 24px;
+  height: 24px;
+  margin: -12px 0 0 -12px;
+  border-radius: 50%;
+  border: 6px solid var(--c, #fff);
+  box-shadow: 0 0 0 4px var(--navy);
+  pointer-events: none;
+  z-index: 15;
+  animation: ripple 0.55s ease-out forwards;
+}
+@keyframes ripple {
+  from { transform: scale(0.4); opacity: 0.95; }
+  to   { transform: scale(6); opacity: 0; }
+}
+
+/* la festa: coriandoli che scendono quando il disegno viene salvato */
+#festa {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 30;
+}
+#festa span {
+  position: absolute;
+  top: -12vh;
+  left: var(--x);
+  font-size: var(--s, 34px);
+  animation: cadi var(--d, 2.2s) ease-in var(--ritardo, 0s) forwards;
+}
+@keyframes cadi { to { transform: translateY(125vh) rotate(var(--r, 360deg)); } }
+
+/* ---------- finestrella di conferma ---------- */
+
+.overlay {
+  position: fixed;
   inset: 0;
   z-index: 20;
-  background: rgba(74, 58, 82, 0.55);
-  backdrop-filter: blur(6px);
+  background: rgba(27, 36, 64, 0.45);
   display: grid;
   place-items: center;
   padding: 20px;
 }
-
-.gallery-box {
+.dialog {
   background: #fff;
-  border-radius: 28px;
-  padding: 22px;
-  max-width: 900px;
+  border: var(--line) solid var(--navy);
+  border-radius: 30px;
+  box-shadow: 12px 12px 0 var(--navy);
+  padding: 30px 32px 28px;
+  max-width: 600px;
   width: 100%;
-  max-height: 100%;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  touch-action: pan-y;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
-}
-.gallery-box h1 {
-  margin: 0 0 16px;
-  font-size: 28px;
   text-align: center;
 }
-.gallery-box h2 {
-  margin: 22px 0 10px;
-  font-size: 21px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.gallery-box h2:first-of-type { margin-top: 6px; }
-.gallery-box h2 span { font-size: 26px; }
-
-.cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 14px;
-}
-.card {
-  border: none;
-  background: #fff8e6;
-  border-radius: 20px;
-  padding: 10px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  box-shadow: 0 3px 0 rgba(120, 90, 140, 0.15);
-}
-.card:active { transform: scale(0.97); }
-.card img {
-  width: 100%;
-  aspect-ratio: 1820 / 1300;
-  object-fit: contain;
-  background: #fff;
-  border-radius: 14px;
-}
-.card span { font-size: 17px; font-weight: 600; }
-
-.btn.close {
-  width: auto;
-  height: 52px;
-  padding: 0 26px;
-  margin: 18px auto 0;
-  font-size: 19px;
+.dialog p { margin: 0 0 24px; font-size: 32px; font-weight: 700; }
+.choices { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; }
+.btn.big {
+  min-width: 200px;
+  height: 84px;
+  padding: 0 24px;
+  border-radius: 24px;
+  font-size: 22px;
   font-weight: 700;
-  background: #ffe1ef;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  box-shadow: 0 6px 0 var(--navy);
+}
+.btn.big:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--navy); }
+.btn.big.no { background: #eaf7d9; }
+.btn.big.yes { background: #ffd9c8; }
+.ico-wrap { display: grid; place-items: center; }
+
+/* ---------- schermi piu' bassi ---------- */
+
+/* iPad mini di traverso: tutto un filo piu' piccolo, cosi' la barra ci sta
+   ancora senza che scorrano gli strumenti */
+@media (max-height: 790px) {
+  :root { --btn: 48px; --btn-small: 36px; --swatch: 42px; --swatch-gap: 6px; --size-h: 30px; --colw: 58px; }
+  .head h1 { font-size: 36px; }
+  .card .name { height: 48px; font-size: 20px; }
+}
+/* schermi bassissimi (iPhone di traverso) */
+@media (max-height: 560px) {
+  :root { --btn: 42px; --btn-small: 32px; --swatch: 36px; --colw: 50px; }
+  .pagina { gap: 12px; padding: 14px 20px; }
+  .head { min-height: 48px; }
+  .head h1 { font-size: 28px; }
+  .btn.round { width: 48px; height: 48px; }
+  .cards { gap: 14px; }
+  .card .name { height: 38px; font-size: 16px; }
 }

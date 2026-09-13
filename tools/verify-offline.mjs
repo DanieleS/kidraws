@@ -28,7 +28,10 @@ const page = await context.newPage();
 page.on('pageerror', (e) => console.log('  [pageerror]', e.message));
 
 const pronta = () => page.waitForFunction(() => window.__pastellandia && window.__pastellandia.regions());
-const nCarte = () => page.evaluate(() => document.querySelectorAll('#gallery .card').length);
+// le carte della galleria si costruiscono all'apertura, un tema alla volta:
+// si conta l'elenco dei disegni caricato dal modulo, che e' quello che cambia
+// quando arriva un pages.js nuovo
+const nCarte = () => page.evaluate(() => window.__pastellandia.pages.length);
 
 try {
   console.log('\n=== installazione ===');
