@@ -1,18 +1,21 @@
 /* Tutto e' pensato per un dito piccolo: bottoni grandi, niente testo da
    leggere per usarli, niente zoom accidentale.
-   L'unico scorrimento permesso e' quello della barra degli strumenti, che sta
-   in verticale sulla destra: e su un iPad in orizzontale non serve nemmeno
-   quello, la barra e' larga abbastanza perche' ci stia tutto. */
+   La barra sta a destra ed e' fatta di due colonne: gli strumenti, fissi,
+   all'estrema destra; i colori (o gli adesivi), il tratto e i bottoni di
+   servizio nella colonna subito a sinistra. Su un iPad non scorre niente;
+   se lo schermo e' basso, scorre solo la colonna dei colori. */
 
 :root {
   --btn: 56px;
-  --btn-small: 46px;
-  --swatch: 42px;
+  --btn-small: 40px;
+  --swatch: 40px;
+  --swatch-gap: 5px;
+  --size-h: 36px;
   --radius: 18px;
   --ink: #4a3a52;
   --accent: #ff9ecb;              /* il colore scelto: lo mette main.js */
-  --bar: clamp(150px, 19vw, 216px);
   --bar-pad: 8px;
+  --col-gap: 10px;
 }
 
 * { box-sizing: border-box; }
@@ -54,12 +57,12 @@ body {
   flex: 0 0 auto;
   order: 2;
   touch-action: pan-y;
-  width: var(--bar);
   height: 100%;
   min-height: 0;
   display: flex;
-  flex-direction: column;
-  gap: 8px;
+  flex-direction: row;
+  align-items: stretch;
+  gap: var(--col-gap);
   padding: var(--bar-pad);
   background: linear-gradient(190deg, #ffdff0 0%, #f0e0ff 34%, #dff0ff 68%, #dffaf0 100%);
   border-top-left-radius: 26px;
@@ -67,20 +70,40 @@ body {
   box-shadow: -4px 0 14px rgba(120, 90, 140, 0.18);
 }
 
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+/* la colonna degli strumenti: larga un bottone, tutto in fila, su un fondo
+   suo perche' si legga come una cosa a parte dai colori */
+.col-tools {
+  flex: 0 0 auto;
+  width: var(--btn);
+  align-items: center;
+  margin: -4px -4px -4px 0;
+  padding: 4px 0;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.28);
+}
+/* la colonna dei colori: larga due pastiglie */
+.col-palette {
+  flex: 0 0 auto;
+  width: calc(var(--swatch) * 2 + var(--swatch-gap) + 6px);
+}
+
 .bar-fixed {
   flex: 0 0 auto;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(var(--btn-small), 1fr));
   gap: 8px;
   justify-items: center;
 }
 .bar-fixed.top {
-  display: flex;
-  justify-content: center;
-  gap: 12px;
+  grid-template-columns: 1fr;
 }
 .bar-fixed.bottom {
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   padding-top: 8px;
   border-top: 2px solid rgba(120, 90, 140, 0.14);
 }
@@ -98,11 +121,19 @@ body {
   overscroll-behavior: contain;
   touch-action: pan-y;
   -webkit-overflow-scrolling: touch;
-  padding: 2px 4px 6px 2px;
+  padding: 2px 2px 4px 2px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
+#tools {
+  grid-template-columns: 1fr;
+  overflow-y: auto;
+  min-height: 0;
+  padding: 4px 0;
+  scrollbar-width: none;
+}
+#tools::-webkit-scrollbar { display: none; }
 
 /* la barretta si vede sempre: e' meta' del "qui si scorre" */
 .bar-scroll { scrollbar-width: thin; scrollbar-color: rgba(120, 90, 140, 0.38) transparent; }
@@ -201,12 +232,17 @@ body {
 
 .pal {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(var(--swatch), 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--swatch-gap);
   justify-items: center;
 }
 
-.sizes { grid-template-columns: repeat(auto-fit, minmax(46px, 1fr)); }
+/* le tre misure: tre pillole larghe una sopra l'altra, dalla piu' sottile */
+.sizes {
+  grid-template-columns: 1fr;
+  gap: 6px;
+  justify-items: stretch;
+}
 
 /* ---------- bottoni ---------- */
 
@@ -231,9 +267,9 @@ body {
 .btn.ghost {
   width: var(--btn-small);
   height: var(--btn-small);
-  border-radius: 15px;
+  border-radius: 13px;
   background: rgba(255, 255, 255, 0.5);
-  font-size: 23px;
+  font-size: 21px;
 }
 .btn:disabled { opacity: 0.35; }
 
@@ -266,8 +302,8 @@ body {
 
 /* dimensione tratto */
 .size {
-  width: 46px;
-  height: 46px;
+  width: 100%;
+  height: var(--size-h);
   border: none;
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.55);
@@ -407,13 +443,14 @@ body {
   to { transform: translateY(125vh) rotate(var(--r, 360deg)); }
 }
 
-/* schermi bassi (iPad mini di traverso): bottoni un filo piu' piccoli */
+/* schermi bassi (iPad mini di traverso): tutto un filo piu' piccolo, cosi'
+   le due colonne ci stanno ancora senza scorrere */
 @media (max-height: 790px) {
-  :root { --btn: 52px; --swatch: 38px; }
+  :root { --btn: 50px; --btn-small: 38px; --swatch: 36px; --swatch-gap: 4px; --size-h: 32px; }
 }
-/* schermi bassissimi (iPhone di traverso) */
+/* schermi bassissimi (iPhone di traverso): qui la colonna dei colori scorre */
 @media (max-height: 560px) {
-  :root { --btn: 50px; --btn-small: 42px; --swatch: 36px; }
+  :root { --btn: 44px; --btn-small: 38px; --swatch: 36px; }
 }
 
 /* ---------- finestrelle (conferma) ---------- */

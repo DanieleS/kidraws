@@ -20,8 +20,9 @@ tratto resta dentro quell'area finché non sollevi la penna.
 - disegno in corso salvato da solo: riapri e ritrovi tutto
 - galleria a schede, una per tema: ogni carta mostra il disegno com'e' adesso,
   colore compreso
-- barra degli strumenti in verticale sulla destra: su un iPad in orizzontale
-  ci sta tutta, niente da scorrere (sugli schermi bassi scorre col dito)
+- barra a destra in due colonne: gli strumenti, fissi, all'estrema destra;
+  colori (o adesivi), tratto e bottoni di servizio subito a sinistra. Su un
+  iPad non scorre niente
 - va a schermo intero da sola, appena tocchi qualcosa
 - funziona offline, si installa sulla Home dell'iPad come un'app
 
@@ -169,26 +170,30 @@ del tratto, due passate vicine farebbero un pasticcio. Scegliere un colore
 mentre e' in mano l'arcobaleno riporta al pennarello: se lei tocca un colore
 vuole colorare con quello.
 
-## La barra a destra
+## La barra a destra: due colonne
 
 La barra sta **in verticale sulla destra**. Sul foglio, che e' largo 7:5, una
 barra orizzontale rubava altezza proprio dove serve: in verticale il disegno
 viene fuori piu' grande.
 
-Su un iPad in orizzontale **non c'e' niente da scorrere**: la barra e' larga
-abbastanza (tre colonne di strumenti, quattro di colori, venti colori in
-cinque file) perche' ci stia tutto sotto gli occhi. Un dito di tre anni
-scorre male, e prima meta' dei colori e le tre misure del tratto stavano
-nascoste sotto. Il prezzo e' un foglio un filo piu' stretto (~910 px invece
-di ~970 su un iPad da 11"): ne vale la pena. Per lo stesso motivo sono
-spariti i titolini "Strumenti" e "Tratto": i bottoni si spiegano da soli, e
-quei 44 px erano proprio quelli che mancavano. Resta il titolino della
-tavolozza, che dice se stai guardando i colori o gli adesivi.
+E' fatta di **due colonne** affiancate:
 
-Dentro la barra ci sono, dall'alto: la galleria 🖼️ e lo schermo intero ⛶
-(fermi in cima), poi **strumenti**, **colori** e **tratto**, e in fondo,
-sempre a portata di mano, annulla, cestino, salva, suoni, musica e
-solo-Pencil.
+- all'**estrema destra la colonna degli strumenti**, fissa, larga un bottone:
+  in cima la galleria 🖼️ e lo schermo intero ⛶, poi in fila i sette pennelli,
+  il secchiello, la gomma e gli adesivi. E' quella che la mano raggiunge
+  senza guardare;
+- **subito a sinistra la colonna dei colori** (o degli adesivi, quando si
+  sceglie 😀): venti pastiglie su due file, sotto le tre misure del tratto
+  come tre pillole una sopra l'altra, e in fondo i sei bottoni di servizio:
+  annulla, cestino, salva, suoni, musica e solo-Pencil.
+
+Su un iPad **non c'e' niente da scorrere**, ne' in orizzontale ne' su un iPad
+mini: tutto sta sotto gli occhi. Un dito di tre anni scorre male, e prima
+meta' dei colori e le tre misure del tratto stavano nascoste sotto. Per lo
+stesso motivo sono spariti i titolini "Strumenti" e "Tratto": i bottoni si
+spiegano da soli. Resta il titolino della tavolozza, che dice se stai
+guardando i colori o gli adesivi. La barra in tutto e' larga ~175 px, e il
+foglio su un iPad da 11" viene ~955x680.
 
 **Lo strumento scelto porta un anello del colore scelto.** Cosi' a colpo
 d'occhio si vede "con cosa" e "di che colore" si sta colorando, senza cercare
@@ -201,9 +206,9 @@ si potrebbe usare comunque, quindi tenere due file separate era solo spazio
 buttato. Il titolino sopra la tavolozza dice sempre quale delle due stai
 guardando, e la tavolozza si porta da sola sotto gli occhi quando cambia.
 
-**Se deve scorrere, si vede che scorre.** Sugli schermi bassi (iPad mini di
-traverso, iPhone) la barra non ci sta tutta e diventa l'unica cosa scorrevole
-di tutta l'app; lo dichiara in tre modi: le sfumature in cima e in fondo
+**Se deve scorrere, si vede che scorre.** Sugli schermi bassissimi (un iPhone
+di traverso) la colonna dei colori non ci sta tutta e diventa l'unica cosa
+scorrevole di tutta l'app; lo dichiara in tre modi: le sfumature in cima e in fondo
 compaiono solo dal lato dove c'e' ancora roba, la barretta di scorrimento resta
 visibile, e sotto c'e' una linguetta ▾ che si agita un attimo e che si puo'
 toccare per scorrere (un dito piccolo tocca meglio di quanto trascina).
