@@ -11,14 +11,15 @@ const TAU = Math.PI * 2;
 const lerp = (a, b, t) => a + (b - a) * t;
 const rnd = (a, b) => a + Math.random() * (b - a);
 
+// `icon` e' il nome dell'icona in icons.js (l'id del pennello, di fatto)
 export const BRUSHES = [
-  { id: 'pennarello',  icon: '🖊️', name: 'Pennarello',  min: 16, max: 52,  kind: 'marker' },
-  { id: 'pastello',    icon: '🖍️', name: 'Pastello',    min: 26, max: 68,  kind: 'crayon' },
-  { id: 'pennello',    icon: '🖌️', name: 'Pennello',    min: 60, max: 150, kind: 'soft' },
-  { id: 'matita',      icon: '✏️', name: 'Matita',      min: 9,  max: 24,  kind: 'pencil' },
-  { id: 'spruzzo',     icon: '💨', name: 'Spruzzo',     min: 60, max: 150, kind: 'spray' },
-  { id: 'brillantini', icon: '✨', name: 'Brillantini', min: 50, max: 130, kind: 'glitter' },
-  { id: 'arcobaleno',  icon: '🌈', name: 'Arcobaleno',  min: 22, max: 64,  kind: 'rainbow' },
+  { id: 'pennarello',  icon: 'pennarello',  name: 'Pennarello',  min: 16, max: 52,  kind: 'marker' },
+  { id: 'pastello',    icon: 'pastello',    name: 'Pastello',    min: 26, max: 68,  kind: 'crayon' },
+  { id: 'pennello',    icon: 'pennello',    name: 'Pennello',    min: 60, max: 150, kind: 'soft' },
+  { id: 'matita',      icon: 'matita',      name: 'Matita',      min: 9,  max: 24,  kind: 'pencil' },
+  { id: 'spruzzo',     icon: 'spruzzo',     name: 'Spruzzo',     min: 60, max: 150, kind: 'spray' },
+  { id: 'brillantini', icon: 'brillantini', name: 'Brillantini', min: 50, max: 130, kind: 'glitter' },
+  { id: 'arcobaleno',  icon: 'arcobaleno',  name: 'Arcobaleno',  min: 22, max: 64,  kind: 'rainbow' },
 ];
 
 export const BRUSH_BY_ID = new Map(BRUSHES.map((b) => [b.id, b]));

@@ -1,6 +1,10 @@
 /**
  * pages.js — i disegni, raggruppati per tema.
  *
+ * Ogni tema ha una `cover` (l'id del disegno che fa da copertina nella
+ * schermata dei temi: l'app lo colora da sola con la sua `palette`, su un
+ * fondo `tint`) e la `tint` colora anche le carte del tema.
+ *
  * Per aggiungerne uno: mettilo in art/, aggiungi una riga nel tema giusto e
  * aggiungi il file alla lista in sw.js (così è disponibile offline).
  * Funziona con SVG e con PNG/JPG (linee scure su fondo chiaro), purché le aree
@@ -14,6 +18,9 @@ export const THEMES = [
     id: 'mare',
     name: 'Mare',
     icon: '🐠',
+    cover: 'pesce',
+    tint: '#dff3ff',
+    palette: ['#ffa62b', '#ff7b54', '#ffd93d', '#4cc86a', '#1fc4b8', '#ff4d6d', '#9edcff'],
     pages: [
       { id: 'pesce',     name: 'Pesciolino', file: 'art/pesce.svg' },
       { id: 'polpo',     name: 'Polpo',      file: 'art/polpo.svg' },
@@ -27,6 +34,9 @@ export const THEMES = [
     id: 'fattoria',
     name: 'Fattoria',
     icon: '🐷',
+    cover: 'maialino',
+    tint: '#eaf7d9',
+    palette: ['#ffb3c7', '#ff9ecb', '#f7c9a3', '#b06a3b', '#ffd93d', '#4cc86a', '#ff7b54'],
     pages: [
       { id: 'maialino', name: 'Maialino', file: 'art/maialino.svg' },
       { id: 'mucca',    name: 'Mucca',    file: 'art/mucca.svg' },
@@ -38,6 +48,9 @@ export const THEMES = [
     id: 'dinosauri',
     name: 'Dinosauri',
     icon: '🦕',
+    cover: 'dinosauro',
+    tint: '#fff3c4',
+    palette: ['#4cc86a', '#c5e75f', '#ffa62b', '#ff7b54', '#1fc4b8', '#ffd93d', '#8b5cf6'],
     pages: [
       { id: 'dinosauro',   name: 'Stegosauro',  file: 'art/dinosauro.svg' },
       { id: 'brontosauro', name: 'Brontosauro', file: 'art/brontosauro.svg' },
@@ -49,6 +62,9 @@ export const THEMES = [
     id: 'giardino',
     name: 'Giardino',
     icon: '🌼',
+    cover: 'fiore',
+    tint: '#e4f2ff',
+    palette: ['#ff4d6d', '#ffd93d', '#4cc86a', '#c5e75f', '#ffa62b', '#ff9ecb', '#3aa0ff'],
     pages: [
       { id: 'fiore',    name: 'Fiore',    file: 'art/fiore.svg' },
       { id: 'farfalla', name: 'Farfalla', file: 'art/farfalla.svg' },
@@ -60,6 +76,9 @@ export const THEMES = [
     id: 'spazio',
     name: 'Spazio',
     icon: '🚀',
+    cover: 'razzo',
+    tint: '#e6e4ff',
+    palette: ['#ff4d6d', '#3aa0ff', '#ffd93d', '#ffa62b', '#8b5cf6', '#1fc4b8', '#c4b5fd'],
     pages: [
       { id: 'razzo',     name: 'Razzo',     file: 'art/razzo.svg' },
       { id: 'astronave', name: 'Astronave', file: 'art/astronave.svg' },
@@ -69,6 +88,9 @@ export const THEMES = [
     id: 'festa',
     name: 'Festa',
     icon: '🎂',
+    cover: 'torta',
+    tint: '#ffe4ee',
+    palette: ['#ff9ecb', '#c4b5fd', '#ffd93d', '#ff4d6d', '#9edcff', '#c5e75f', '#ffa62b'],
     pages: [
       { id: 'torta',  name: 'Torta',  file: 'art/torta.svg' },
       { id: 'gelato', name: 'Gelato', file: 'art/gelato.svg' },
@@ -78,6 +100,9 @@ export const THEMES = [
     id: 'strada',
     name: 'Per strada',
     icon: '🚗',
+    cover: 'treno',
+    tint: '#e2f5ee',
+    palette: ['#ff4d6d', '#3aa0ff', '#ffd93d', '#4cc86a', '#ffa62b', '#a3adb8', '#8b5cf6'],
     pages: [
       { id: 'macchina', name: 'Macchina', file: 'art/macchina.svg' },
       { id: 'treno',    name: 'Treno',    file: 'art/treno.svg' },

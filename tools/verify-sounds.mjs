@@ -22,6 +22,9 @@ page.on('pageerror', (e) => console.log('  [pageerror]', e.message));
 const PORT = process.env.PORT || '8123';
 await page.goto(`http://127.0.0.1:${PORT}/index.html`);
 await page.waitForFunction(() => window.__pastellandia && window.__pastellandia.regions());
+// l'app si apre sui temi: per disegnare serve il foglio davanti
+await page.evaluate(() => window.__pastellandia.openPage({ id: 'pesce', name: 'p', file: 'art/pesce.svg' }));
+await page.waitForFunction(() => window.__pastellandia.regions() !== null);
 
 let failures = 0;
 const ok = (m) => console.log(`  ✓ ${m}`);

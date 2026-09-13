@@ -19,6 +19,9 @@ import { buildRegions, labelAt, regionMask } from './regions.js';
 import { sounds } from './sounds.js';
 import { music } from './music.js';
 import { saveDrawing, loadDrawing, deleteDrawing } from './storage.js';
+import { icon } from './icons.js';
+import { loadArtImage, drawArtCentered, soloInchiostro } from './art.js';
+import { coverUrl } from './covers.js';
 
 const W = 1820;
 const H = 1300;
@@ -34,9 +37,9 @@ const COLORS = [
   '#a3adb8', '#5b6472', '#111827', '#ffffff',
 ];
 const SIZES = [
-  { id: 'S', mul: 0.55, dot: 14 },
-  { id: 'M', mul: 1,    dot: 22 },
-  { id: 'L', mul: 1.7,  dot: 32 },
+  { id: 'S', mul: 0.55, dot: 8 },
+  { id: 'M', mul: 1,    dot: 13 },
+  { id: 'L', mul: 1.7,  dot: 18 },
 ];
 
 /* ---------- livelli ---------- */
@@ -162,47 +165,28 @@ function renderAll() {
 
 /* ---------- caricamento disegno ---------- */
 
-function loadArtImage(url) {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    // Il blob URL e' same-origin, quindi getImageData non viene bloccato.
-    fetch(url)
-      .then((r) => {
-        if (!r.ok) throw new Error(`${url}: ${r.status}`);
-        return r.blob();
-      })
-      .then((blob) => {
-        const objUrl = URL.createObjectURL(blob);
-        img.onload = () => {
-          URL.revokeObjectURL(objUrl);
-          resolve(img);
-        };
-        img.onerror = () => {
-          URL.revokeObjectURL(objUrl);
-          reject(new Error(`immagine non caricata: ${url}`));
-        };
-        img.src = objUrl;
-      })
-      .catch(reject);
-  });
-}
-
-async function openPage(page) {
-  setLoading(true);
+/**
+ * Apre un disegno sul foglio. Con `show: false` lo prepara soltanto, senza
+ * mostrare il foglio: e' quello che si fa all'avvio con l'ultimo disegno,
+ * cosi' "Continua" e' istantaneo mentre lei guarda i temi.
+ */
+async function openPage(page, { show = true } = {}) {
+  if (!page.theme) {
+    const nota = PAGES.find((p) => p.id === page.id);
+    if (nota) page = { ...nota, ...page, theme: nota.theme };
+  }
+  if (show) showScreen('foglio');
+  // e' gia' sul foglio: niente da ricaricare
+  if (state.page && state.page.id === page.id && regions) return;
+  if (show) setLoading(true);
   state.page = page;
   const img = await loadArtImage(page.file);
 
-  artCtx.clearRect(0, 0, W, H);
   // Il disegno viene inserito senza deformarlo, centrato: così va bene
   // qualunque proporzione (un A4 verticale scaricato, un quadrato...) e i
   // margini diventano semplicemente parte dello sfondo colorabile.
-  const iw = img.naturalWidth || img.width || W;
-  const ih = img.naturalHeight || img.height || H;
-  const scala = Math.min(W / iw, H / ih);
-  const dw = iw * scala;
-  const dh = ih * scala;
-  artCtx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
-  soloInchiostro();
+  drawArtCentered(artCtx, img, W, H);
+  soloInchiostro(artCtx, W, H);
   paintCtx.clearRect(0, 0, W, H);
   strokeCtx.clearRect(0, 0, W, H);
   maskedCtx.clearRect(0, 0, W, H);
@@ -230,34 +214,6 @@ async function openPage(page) {
   localStorage.setItem('ultimaPagina', page.id);
   setLoading(false);
   invalidate();
-}
-
-/**
- * Tiene solo l'inchiostro del disegno, buttando il fondo.
- *
- * Serve per la line art raster: un PNG scaricato ha il fondo bianco OPACO, e
- * siccome le linee stanno sopra il livello del colore, quel bianco copriva
- * tutto quello che veniva colorato. Qui ogni pixel diventa nero con
- * trasparenza pari a quanto e' scuro: il fondo sparisce, le linee restano e
- * l'antialiasing si conserva.
- *
- * La formula tiene conto dell'alpha di partenza (colore visto su bianco),
- * quindi va bene anche per i nostri SVG, che il fondo trasparente lo hanno
- * gia': per loro e' quasi un'operazione a vuoto.
- */
-function soloInchiostro() {
-  const img = artCtx.getImageData(0, 0, W, H);
-  const d = img.data;
-  for (let i = 0; i < d.length; i += 4) {
-    const a = d[i + 3] / 255;
-    const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-    const suBianco = lum * a + 255 * (1 - a);
-    d[i] = 0;
-    d[i + 1] = 0;
-    d[i + 2] = 0;
-    d[i + 3] = 255 - Math.round(suBianco);
-  }
-  artCtx.putImageData(img, 0, 0);
 }
 
 /* ---------- maschere ---------- */
@@ -674,13 +630,10 @@ const barActions = document.getElementById('baractions');
 const barScroll = document.getElementById('barscroll');
 const barWrap = document.getElementById('barwrap');
 const scrollHint = document.getElementById('scrollhint');
-const gallery = document.getElementById('gallery');
-const themesRow = document.getElementById('themes');
-const cardsBox = document.getElementById('cards');
 
 function button(label, cls, onClick, title) {
   const b = document.createElement('button');
-  b.className = `btn ${cls || ''}`;
+  b.className = cls;
   b.type = 'button';
   b.innerHTML = label;
   if (title) {
@@ -786,7 +739,7 @@ function updateScrollHints() {
   scrollHint.classList.toggle('invisible', !su && !giu);
   const versoSu = su && !giu;
   scrollHint.classList.toggle('up', versoSu);
-  scrollHint.textContent = versoSu ? '▴' : '▾';
+  scrollHint.innerHTML = icon(versoSu ? 'su' : 'giu', 16, 2.8);
   scrollHint.setAttribute('aria-label', versoSu ? 'Torna in cima' : 'Scorri per vedere il resto');
 }
 
@@ -859,11 +812,13 @@ let audioBtn = null;
 let musicBtn = null;
 let fsBtn = null;
 
+const ICO = 20;   // le icone dei bottoni di servizio
 function buildBarTop() {
   barTop.innerHTML = '';
-  barTop.appendChild(button('🖼️', 'ghost', openGallery, 'Scegli disegno'));
+  // la galleria porta ai disegni dello stesso tema: un passo indietro, non due
+  barTop.appendChild(button(icon('galleria', ICO), 'btn act', () => showTema(themeOf(state.page).id), 'Scegli disegno'));
   if (fsSupported && !fsStandalone()) {
-    fsBtn = button('⛶', 'ghost', toggleFullscreen, 'Schermo intero');
+    fsBtn = button(icon('schermo', ICO), 'btn act', toggleFullscreen, 'Schermo intero');
     barTop.appendChild(fsBtn);
   }
 }
@@ -871,37 +826,37 @@ function buildBarTop() {
 function buildTools() {
   toolsRow.innerHTML = '';
   toolButtons = [];
-  const add = (id, icon, name) => {
-    const b = button(icon, '', () => setTool(id), name);
+  const add = (id, ico, name) => {
+    const b = button(icon(ico, 28, 2.4), 'tool', () => setTool(id), name);
     b.dataset.tool = id;
     toolButtons.push(b);
     toolsRow.appendChild(b);
   };
   for (const br of BRUSHES) add(br.id, br.icon, br.name);
-  add('riempi', '🪣', 'Riempi tutta l\'area');
-  add('gomma', '🧽', 'Gomma');
-  add('sticker', '😀', 'Adesivi');
+  add('riempi', 'riempi', 'Riempi tutta l\'area');
+  add('gomma', 'gomma', 'Gomma');
+  add('sticker', 'sticker', 'Adesivi');
 }
 
 function buildActions() {
   barActions.innerHTML = '';
-  undoBtn = button('↩️', 'ghost', undo, 'Annulla');
+  undoBtn = button(icon('annulla', ICO), 'btn act', undo, 'Annulla');
   barActions.appendChild(undoBtn);
-  barActions.appendChild(button('🗑️', 'ghost', askClear, 'Ricomincia da capo'));
-  barActions.appendChild(button('💾', 'ghost', exportImage, 'Salva nelle foto'));
-  audioBtn = button('🔊', 'ghost', () => {
+  barActions.appendChild(button(icon('cestino', ICO), 'btn act', askClear, 'Ricomincia da capo'));
+  barActions.appendChild(button(icon('salva', ICO), 'btn act', exportImage, 'Salva nelle foto'));
+  audioBtn = button(icon('suoni', ICO), 'btn act', () => {
     sounds.setEnabled(!sounds.enabled);
     if (sounds.enabled) sounds.oneShot('sticker'); // fa sentire che e' tornato
     refreshTools();
   }, 'Suoni degli strumenti');
   barActions.appendChild(audioBtn);
-  musicBtn = button('🎵', 'ghost', () => {
+  musicBtn = button(icon('musica', ICO), 'btn act', () => {
     // il click e' un gesto dell'utente: e' qui che la musica puo' partire
     music.setEnabled(!music.enabled);
     refreshTools();
   }, 'Musica di sottofondo');
   barActions.appendChild(musicBtn);
-  penBtn = button('✋', 'ghost', () => setPenOnly(!state.penOnly), 'Solo Pencil (ignora le dita)');
+  penBtn = button(icon('mano', ICO), 'btn act', () => setPenOnly(!state.penOnly), 'Solo Pencil (ignora le dita)');
   barActions.appendChild(penBtn);
 }
 
@@ -959,9 +914,9 @@ function buildStickerBar() {
 }
 
 function refreshTools() {
-  // l'anello attorno allo strumento scelto prende il colore scelto (il bianco
-  // non si vedrebbe: per lui un giallo caldo)
-  const accent = state.color === '#ffffff' ? '#ffd978' : state.color;
+  // lo strumento scelto si riempie del colore scelto (il bianco non si
+  // vedrebbe: per lui un giallo caldo)
+  const accent = state.color === '#ffffff' ? '#ffd93d' : state.color;
   document.documentElement.style.setProperty('--accent', accent);
   for (const b of toolButtons) b.classList.toggle('on', b.dataset.tool === state.tool);
   for (const b of colorsRow.querySelectorAll('.swatch')) {
@@ -977,35 +932,67 @@ function refreshTools() {
   if (undoBtn) undoBtn.disabled = undoStack.length === 0;
   if (penBtn) {
     penBtn.classList.toggle('on', state.penOnly);
-    penBtn.innerHTML = state.penOnly ? '✏️' : '✋';
+    penBtn.innerHTML = icon(state.penOnly ? 'penna' : 'mano', ICO);
   }
   if (audioBtn) {
     audioBtn.classList.toggle('on', sounds.enabled);
-    audioBtn.innerHTML = sounds.enabled ? '🔊' : '🔇';
+    audioBtn.innerHTML = icon(sounds.enabled ? 'suoni' : 'suoniNo', ICO);
   }
   if (musicBtn) {
     musicBtn.classList.toggle('on', music.enabled);
-    musicBtn.innerHTML = music.enabled ? '🎵' : '🤫';
+    musicBtn.innerHTML = icon(music.enabled ? 'musica' : 'musicaNo', ICO);
   }
+  homeMusic.classList.toggle('off', !music.enabled);
+  homeMusic.innerHTML = icon(music.enabled ? 'musica' : 'musicaNo', 26, 2.4);
   if (fsBtn) {
     const pieno = fsActive();
     fsBtn.classList.toggle('on', pieno);
-    fsBtn.innerHTML = pieno ? '⤡' : '⛶';
+    fsBtn.innerHTML = icon(pieno ? 'schermoEsci' : 'schermo', ICO);
     fsBtn.title = pieno ? 'Esci da schermo intero' : 'Schermo intero';
     fsBtn.setAttribute('aria-label', fsBtn.title);
   }
 }
 
-/* ---------- galleria ---------- */
+/* ---------- le tre schermate: temi, disegni di un tema, foglio ---------- */
 
 /**
- * Una linguetta per tema in alto, sotto le carte del tema scelto. Ogni carta
- * e' il disegno com'e' ADESSO: le linee piu' il colore che lei ci ha messo,
- * preso dal salvataggio automatico. Cosi' riconosce "il suo" pesciolino, e
- * si vede subito cosa e' ancora bianco.
+ * Tre schermate, una alla volta: si apre sui temi, un tema porta ai suoi
+ * disegni, un disegno al foglio. Dal foglio la galleria torna ai disegni
+ * dello stesso tema (un passo indietro), e da li' la freccia ai temi.
  */
-const TINTE = ['#ffe1ef', '#e3f7ea', '#fff3cf', '#e2eeff', '#f1e4ff', '#ffe9d6', '#dff7f4'];
-let temaAperto = null;
+const screens = {
+  home: document.getElementById('home'),
+  tema: document.getElementById('tema'),
+  foglio: document.getElementById('foglio'),
+};
+const temiBox = document.getElementById('temi');
+const disegniBox = document.getElementById('disegni');
+const temaTitle = document.getElementById('tema-title');
+const temaCount = document.getElementById('tema-count');
+const homeMusic = document.getElementById('home-music');
+let foglioVisto = false;
+
+function showScreen(name) {
+  for (const [k, el] of Object.entries(screens)) el.classList.toggle('hidden', k !== name);
+  if (name === 'foglio') {
+    // finche' era nascosto la barra non aveva misure: adesso si'
+    requestAnimationFrame(() => {
+      updateScrollHints();
+      if (!foglioVisto) {
+        foglioVisto = true;
+        setTimeout(peekScroll, 700);
+      }
+    });
+  }
+}
+
+/** Il tema di un disegno (anche di uno aperto "a mano", senza il campo). */
+function themeOf(page) {
+  return THEMES.find((t) => page && t.id === page.theme)
+    || THEMES.find((t) => page && t.pages.some((p) => p.id === page.id))
+    || THEMES[0];
+}
+
 const artCache = new Map();  // file -> Promise<Image>, per le anteprime
 
 function artImage(file) {
@@ -1022,7 +1009,11 @@ function artImage(file) {
   return p;
 }
 
-/** Disegna in `canvas` la pagina con il colore salvato (o quello in corso). */
+/**
+ * Disegna in `canvas` la pagina con il colore salvato (o quello in corso).
+ * Ritorna true se c'e' del colore: e' cosi' che le carte sanno di essere
+ * "gia' colorate".
+ */
 async function thumbnail(pg, canvas) {
   const tw = 546;
   const th = 390;
@@ -1066,70 +1057,110 @@ async function thumbnail(pg, canvas) {
   return colorata;
 }
 
-function buildGallery() {
-  themesRow.innerHTML = '';
-  THEMES.forEach((tema, i) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'theme';
-    b.dataset.theme = tema.id;
-    b.style.setProperty('--tinta', TINTE[i % TINTE.length]);
-    b.innerHTML = `<span aria-hidden="true">${tema.icon}</span>${tema.name}`;
-    b.addEventListener('click', () => showTheme(tema.id));
-    themesRow.appendChild(b);
+/** Una carta: immagine (o canvas) sopra, nome sotto, tinta del tema. */
+function card({ name, tint, media, cls = '', onClick }) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = `card ${cls}`;
+  b.style.setProperty('--tinta', tint);
+  const thumb = document.createElement('div');
+  thumb.className = 'thumb';
+  thumb.appendChild(media);
+  b.appendChild(thumb);
+  const label = document.createElement('span');
+  label.className = 'name';
+  label.innerHTML = name;
+  b.appendChild(label);
+  b.addEventListener('click', () => {
+    sounds.oneShot('sticker');
+    onClick();
   });
-  document.getElementById('gallery-close').addEventListener('click', closeGallery);
-  gallery.addEventListener('click', (e) => {
-    if (e.target === gallery) closeGallery();
-  });
+  return { el: b, thumb, label };
 }
 
-function showTheme(id) {
-  const i = Math.max(0, THEMES.findIndex((t) => t.id === id));
-  const tema = THEMES[i];
-  temaAperto = tema.id;
-  for (const b of themesRow.querySelectorAll('.theme')) {
-    b.classList.toggle('on', b.dataset.theme === tema.id);
+/**
+ * La schermata dei temi. La prima carta e' "Continua": l'ultimo disegno
+ * com'e' stato lasciato, un tocco e ci torna sopra. Poi un tema per carta,
+ * con la copertina che l'app ha colorato da sola (covers.js): finche' non e'
+ * pronta si vede il disegno in bianco e nero.
+ */
+function buildHome() {
+  temiBox.innerHTML = '';
+  const lastId = localStorage.getItem('ultimaPagina');
+  const last = PAGES.find((p) => p.id === lastId);
+  if (last) {
+    const cv = document.createElement('canvas');
+    cv.setAttribute('role', 'img');
+    cv.setAttribute('aria-label', last.name);
+    const c = card({
+      name: `${icon('play', 22, 2.6)} Continua`,
+      tint: themeOf(last).tint,
+      media: cv,
+      cls: 'continua',
+      onClick: () => openPage(last).catch(showError),
+    });
+    temiBox.appendChild(c.el);
+    // "Continua" ha senso solo se c'e' qualcosa da continuare: su un foglio
+    // ancora bianco la carta sparisce
+    thumbnail(last, cv).then((colorata) => { if (!colorata) c.el.remove(); }).catch(console.warn);
   }
-  cardsBox.innerHTML = '';
-  cardsBox.scrollTop = 0;
+  for (const tema of THEMES) {
+    const img = document.createElement('img');
+    img.alt = tema.name;
+    const coverPage = tema.pages.find((p) => p.id === tema.cover) || tema.pages[0];
+    img.src = coverPage.file;
+    const c = card({ name: tema.name, tint: tema.tint, media: img, onClick: () => showTema(tema.id) });
+    temiBox.appendChild(c.el);
+    coverUrl(tema).then((url) => { if (url) img.src = url; }).catch(console.warn);
+  }
+}
+
+function showHome() {
+  buildHome();
+  showScreen('home');
+}
+
+/** I disegni di un tema: quelli gia' colorati si vedono colorati. */
+function showTema(id) {
+  const tema = THEMES.find((t) => t.id === id) || THEMES[0];
+  temaTitle.textContent = tema.name;
+  const n = tema.pages.length;
+  temaCount.textContent = n === 1 ? '1 disegno' : `${n} disegni`;
+  disegniBox.innerHTML = '';
+  disegniBox.scrollTop = 0;
   for (const p of tema.pages) {
-    const card = document.createElement('button');
-    card.type = 'button';
-    card.className = 'card';
-    card.style.setProperty('--tinta', TINTE[i % TINTE.length]);
-    if (state.page && p.id === state.page.id) card.classList.add('current');
     const cv = document.createElement('canvas');
     cv.setAttribute('role', 'img');
     cv.setAttribute('aria-label', p.name);
-    card.appendChild(cv);
-    const label = document.createElement('span');
-    label.textContent = p.name;
-    card.appendChild(label);
-    card.addEventListener('click', () => {
-      closeGallery();
-      if (!state.page || p.id !== state.page.id) openPage(p).catch(showError);
+    const corrente = state.page && p.id === state.page.id;
+    const c = card({
+      name: p.name,
+      tint: tema.tint,
+      media: cv,
+      cls: corrente ? 'current' : '',
+      onClick: () => openPage(p).catch(showError),
     });
-    cardsBox.appendChild(card);
+    disegniBox.appendChild(c.el);
     thumbnail(p, cv).then((colorata) => {
       if (!colorata) return;
-      const tag = document.createElement('small');
-      tag.textContent = '🖍️';
-      tag.setAttribute('aria-label', 'gia\' colorato');
-      label.appendChild(tag);
+      const tag = document.createElement('span');
+      tag.className = 'badge';
+      tag.innerHTML = `${icon('check', 16, 3)} Colorato`;
+      c.thumb.appendChild(tag);
     }).catch(console.warn);
   }
+  showScreen('tema');
 }
 
-function openGallery() {
-  gallery.classList.remove('hidden');
-  // si apre sul tema del disegno che ha in mano: e' li' vicino che cerca
-  showTheme(state.page ? state.page.theme : (temaAperto || THEMES[0].id));
-}
-
-function closeGallery() {
-  gallery.classList.add('hidden');
-}
+document.getElementById('tema-back').addEventListener('click', () => {
+  sounds.oneShot('sticker');
+  showHome();
+});
+homeMusic.addEventListener('click', () => {
+  // il click e' un gesto dell'utente: e' qui che la musica puo' partire
+  music.setEnabled(!music.enabled);
+  refreshTools();
+});
 
 function setLoading(on) {
   document.getElementById('loading').classList.toggle('hidden', !on);
@@ -1145,22 +1176,27 @@ function showError(err) {
 
 /* ---------- avvio ---------- */
 
+document.getElementById('tema-back').innerHTML = icon('indietro', 30, 3);
+document.getElementById('loading').querySelector('.crayon').innerHTML = icon('pastello', 26, 2.4);
+document.querySelector('#confirm-no .ico-wrap').innerHTML = icon('sorriso', 32, 2.4);
+document.querySelector('#confirm-yes .ico-wrap').innerHTML = icon('cestino', 32, 2.4);
+
 buildBarTop();
 buildTools();
 buildColors();
 buildSizes();
 buildStickerBar();
 buildActions();
-buildGallery();
 setPenOnly(localStorage.getItem('soloPencil') === '1', true);
 setTool('pennarello');
 refreshTools();
-updateScrollHints();
-setTimeout(peekScroll, 900);
 
+// Si apre sui temi. L'ultimo disegno si prepara intanto sotto, senza
+// mostrarlo: cosi' "Continua" e' istantaneo.
+showHome();
 const lastId = localStorage.getItem('ultimaPagina');
 const first = PAGES.find((p) => p.id === lastId) || PAGES[0];
-openPage(first).catch(showError);
+openPage(first, { show: false }).catch(showError);
 
 // isSecureContext e' esattamente la condizione che serve: vero su https, su
 // localhost e su 127.0.0.1, falso su file:// e su http in rete locale.
@@ -1184,7 +1220,7 @@ document.addEventListener('visibilitychange', () => {
 // comodo per i test automatici e per smanettare dalla console
 window.__pastellandia = {
   state, regions: () => regions, openPage, undo, clearAll, setTool, sounds, music,
-  openGallery, showTheme, festa, pages: PAGES,
+  showHome, showTema, festa, pages: PAGES,
   layers: { view, art, paint, stroke, masked },
   labelAt: (x, y) => labelAt(regions, x, y),
   size: { W, H },

@@ -16,13 +16,17 @@ tratto resta dentro quell'area finché non sollevi la penna.
 - due musiche di sottofondo che si passano il turno in dissolvenza (🎵)
 - adesivi (emoji), gomma (toglie anche gli adesivi), annulla, salva nelle
   Foto con una pioggia di coriandoli
-- il cestino chiede prima, con due bottoni grandi con l'emoji
+- il cestino chiede prima, con due bottoni grandi con l'icona
 - disegno in corso salvato da solo: riapri e ritrovi tutto
-- galleria a schede, una per tema: ogni carta mostra il disegno com'e' adesso,
-  colore compreso
+- tre schermate: i **temi** (con la carta "Continua" e le copertine che l'app
+  colora da sola), i **disegni del tema** (quelli gia' colorati si vedono
+  colorati) e il **foglio**
 - barra a destra in due colonne larghe un bottone: gli strumenti, fissi,
   all'estrema destra; i colori (o gli adesivi) in fila subito a sinistra,
   che scorrono col dito; in fondo i bottoni di servizio
+- stile "blob pop": contorni spessi blu notte, ombre dure, sfondo sabbia con
+  macchie pastello, icone disegnate (niente emoji nell'interfaccia), carattere
+  Fredoka servito in locale
 - va a schermo intero da sola, appena tocchi qualcosa
 - funziona offline, si installa sulla Home dell'iPad come un'app
 
@@ -160,6 +164,53 @@ Poi la riga in `TRACKS` (`js/music.js`) e il file in `ASSETS` (`sw.js`), come
 per i disegni. La rotazione e' automatica: i brani girano in ordine, e il primo
 di ogni sessione viene tirato a sorte.
 
+## Come e' fatta: le tre schermate
+
+Si apre sui **temi**: una carta per tema, con la copertina gia' colorata. La
+prima carta e' **"Continua"**, l'ultimo disegno com'e' stato lasciato: un tocco
+e ci torna sopra. Compare solo se sul foglio c'e' davvero del colore. Un tema
+porta ai **suoi disegni**, in griglia grande: quelli gia' toccati si vedono
+colorati, con l'etichetta "Colorato"; un disegno porta al **foglio**. Dal
+foglio il bottone galleria torna ai disegni dello stesso tema (un passo
+indietro, non due), e da li' la freccia ai temi.
+
+L'ultimo disegno viene preparato all'avvio sotto la schermata dei temi, senza
+mostrarlo (`openPage(pagina, { show: false })`): cosi' "Continua" e'
+istantaneo, e i test automatici trovano il foglio pronto come prima.
+
+### Le copertine se le colora l'app
+
+Nessuno dipinge le copertine a mano. `js/covers.js` rasterizza il disegno di
+copertina del tema a meta' risoluzione, riconosce le aree con lo stesso flood
+fill del foglio e le riempie dalla piu' grande alla piu' piccola con la
+`palette` del tema (lo sfondo prende la `tint`, che colora anche le carte).
+Costa qualche centinaio di millisecondi a copertina, quindi il PNG finisce in
+IndexedDB (store `copertine`) e la volta dopo si legge da li'. La chiave
+include i colori: cambi la tavolozza di un tema in `js/pages.js` e la
+copertina si rifa' da sola. Finche' non e' pronta la carta mostra il disegno in
+bianco e nero.
+
+### Lo stile
+
+"Blob pop": colori pieni, **contorni spessi blu notte** (`--navy`), **ombre
+dure** che non sfumano (un `box-shadow` senza blur, spostato in basso a
+destra), sfondo sabbia con quattro macchie pastello uguali per tutte le
+schermate. Le carte e i bottoni si abbassano quando li premi (l'ombra si
+accorcia): e' il feedback tattile.
+
+Le icone dell'interfaccia sono **disegnate** (`js/icons.js`, tratti SVG su
+griglia 24 in `currentColor`), non emoji: ogni sistema disegna le emoji a
+modo suo, non si possono colorare e stonano con i contorni spessi. Gli
+adesivi restano emoji perche' li' sono contenuto. Il carattere e' **Fredoka**
+(OFL), servito da `fonts/` e in cache offline: un font da rete non
+funzionerebbe senza rete.
+
+**La selezione non sborda mai.** Lo strumento scelto si *riempie* del colore
+scelto (niente ingrandimenti che uscivano dalla colonna e venivano tagliati),
+e la pastiglia del colore scelto ha un anello che sta dentro il margine della
+colonna. Per il bianco, che sul fondo chiaro non si vedrebbe, il riempimento
+e' giallo.
+
 ## Il pennello arcobaleno
 
 Il 🌈 non ha un colore suo: lo decide il **punto del foglio**. La tonalita'
@@ -194,10 +245,9 @@ piu': i bottoni si spiegano da soli. Resta quello della tavolozza, che dice
 se stai guardando i colori o gli adesivi. La barra in tutto e' larga ~150 px,
 e il foglio su un iPad da 11" viene ~980x700, quasi come senza barra.
 
-**Lo strumento scelto porta un anello del colore scelto.** Cosi' a colpo
-d'occhio si vede "con cosa" e "di che colore" si sta colorando, senza cercare
-il pallino nella tavolozza. Per il bianco, che sul fondo chiaro non si
-vedrebbe, l'anello e' giallo caldo.
+**Lo strumento scelto si riempie del colore scelto.** Cosi' a colpo d'occhio
+si vede "con cosa" e "di che colore" si sta colorando, senza cercare il
+pallino nella tavolozza.
 
 **Gli adesivi prendono il posto dei colori.** Quando scegli 😀 la fila dei
 colori sparisce e al suo posto arrivano le emoji: con un adesivo il colore non
@@ -225,26 +275,13 @@ Due dettagli tecnici che sembrano scemi ma non lo sono:
   dell'utente, e qui il gesto c'e' sempre (il dito che tocca la linguetta),
   quindi con `smooth` non si muoveva niente.
 
-## La galleria
-
-Si apre a tutto schermo, con una **linguetta per tema** in alto (emoji grande
-e nome) e sotto le carte del tema scelto: un tocco sulla linguetta e cambiano
-i disegni, niente elenchi lunghi da scorrere. Si apre sul tema del disegno che
-ha in mano, che e' li' vicino che di solito cerca.
-
-Ogni carta e' il disegno **com'e' adesso**: le linee piu' il colore che ci ha
-messo lei, preso dal salvataggio automatico (`thumbnail` in `js/main.js`
-ricompone foglio, colore, linee e adesivi in un canvas piccolo). Cosi'
-riconosce "il suo" pesciolino, vede subito cosa e' ancora bianco, e le carte
-gia' toccate hanno un 🖍️ accanto al nome. La carta del disegno aperto ha
-l'anello del colore scelto.
-
 ## Il cestino chiede prima
 
 Un dito di tre anni finisce sul 🗑️ per sbaglio, e vedersi sparire il disegno
 e' un dramma (annulla c'e', ma lei non lo sa). Quindi il cestino apre una
-finestra con la domanda e **due bottoni grandi con l'emoji** — 😊 "No,
-continuo" e 🗑️ "Si', cancella" — che si capiscono anche senza saper leggere.
+finestra con la domanda e **due bottoni grandi con l'icona** — un sorriso per
+"No, continuo", un cestino per "Si', cancella" — che si capiscono anche senza
+saper leggere.
 Su un foglio ancora bianco non chiede niente. La **gomma**, invece, toglie
 anche gli adesivi: un tocco sopra e via (con annulla), che e' quello che una
 gomma dovrebbe fare.
@@ -577,15 +614,19 @@ PORT=8125 ROOT=/tmp/site node tools/verify-offline.mjs
 ## Struttura
 
 ```
-index.html              markup: il foglio + la barra verticale a destra
-css/style.css           bottoni grandi, la barra che scorre, niente zoom
+index.html              markup: le tre schermate (temi, disegni, foglio)
+css/style.css           lo stile "blob pop": contorni, ombre dure, la barra
+js/icons.js             le icone dell'interfaccia, disegnate (SVG)
+js/art.js               caricare un disegno e tenerne solo l'inchiostro
+js/covers.js            le copertine dei temi, colorate dall'app e in cache
+fonts/fredoka.woff2     il carattere, servito in locale
 js/main.js              livelli, input della penna, barra, salvataggio
 js/regions.js           flood fill delle aree + maschere
 js/brushes.js           i sette pennelli (l'arcobaleno prende il colore dal punto)
 js/sounds.js            il rumore di ogni strumento (Web Audio, zero file)
 js/music.js             la musica di sottofondo e il cross fade fra i brani
 js/stickers.js          adesivi (emoji disegnate sul canvas)
-js/storage.js           IndexedDB per i disegni in corso
+js/storage.js           IndexedDB per i disegni in corso e le copertine
 js/pages.js             i 24 disegni, raggruppati in 7 temi
 art/*.svg               i disegni
 audio/*.mp3             i due brani di sottofondo
