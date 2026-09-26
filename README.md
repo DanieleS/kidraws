@@ -310,6 +310,14 @@ Due strade, a seconda di come e' stata aperta:
   ⛶ in cima alla barra per entrare e uscire a mano. Se esci col pulsante la
   scelta viene ricordata e l'app non insiste piu'.
 
+Sull'iPad c'e' un tranello: tutti i browser sono WebKit (anche Chrome), e
+WebKit fa uscire dallo schermo intero con un colpo di dito verso il basso. E'
+un gesto di sistema, la pagina non lo puo' bloccare, e in un'app di disegno
+capita di continuo. Quindi se si esce senza il pulsante ⛶, l'app rientra da
+sola al primo dito alzato. Per non vedere proprio mai le barre del browser la
+strada giusta resta **Aggiungi a Home** (c'e' anche in Chrome, dal menu
+Condividi): da li' il gesto non esiste.
+
 ## Provarla sul computer
 
 Serve un server HTTP: aperta da `file://` Safari e Chrome bloccano
