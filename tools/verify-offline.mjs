@@ -7,7 +7,8 @@
  * di deploy): il test deve modificare il file che il server sta davvero
  * servendo, altrimenti l'aggiornamento non puo' arrivare.
  * Il server va servito senza cache HTTP (http-server -c-1), come fa
- * Cloudflare Pages grazie al file _headers.
+ * Cloudflare Pages grazie al file _headers. Per provare anche i redirect di
+ * Cloudflare (`/index.html` -> `/`) c'e' tools/serve-pages.mjs.
  */
 import { chromium } from 'playwright';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -60,6 +61,14 @@ try {
   await pronta();
   const aree = await page.evaluate(() => window.__pastellandia.regions().regions.length);
   aree > 5 ? ok(`l'app parte offline e riconosce ${aree} aree`) : fail(`offline rotta (${aree} aree)`);
+  // l'app installata si apre da start_url, e su Cloudflare Pages `/index.html`
+  // e' un redirect: se il service worker risponde con una risposta rediretta
+  // il browser la scarta ("Response served by service worker has redirections")
+  // e sull'iPad non parte niente
+  for (const indirizzo of [URL_APP, URL_APP.replace(/index\.html$/, '')]) {
+    const r = await page.goto(indirizzo).then(() => pronta()).then(() => true, () => false);
+    r ? ok(`offline si apre anche da ${new URL(indirizzo).pathname}`) : fail(`offline ${new URL(indirizzo).pathname} non si apre`);
+  }
   const carteOffline = await nCarte();
   carteOffline === attesi
     ? ok(`galleria completa offline (${attesi} disegni)`)

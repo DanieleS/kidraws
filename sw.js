@@ -9,7 +9,9 @@
  * Non ricarichiamo la pagina da soli: se lo facessimo mentre la bimba sta
  * colorando le sparirebbe il disegno sotto le mani.
  */
-const CACHE_VERSION = 'pastellandia-v1';
+// v2: le copie in cache della v1 potevano essere risposte "redirette" (vedi
+// pulita()), inservibili per aprire l'app: meglio buttarle e rifarle
+const CACHE_VERSION = 'pastellandia-v2';
 const ASSETS = [
   './',
   './index.html',
@@ -57,10 +59,32 @@ const ASSETS = [
   './icons/icon-512.png',
 ];
 
+/**
+ * Cloudflare Pages non serve `/index.html`: risponde con un 308 verso `/`.
+ * fetch() segue il redirect da solo, ma la risposta che ne esce si porta
+ * dietro il segno `redirected`, e il browser si rifiuta di aprire una pagina
+ * con una risposta cosi' presa dal service worker ("Response served by service
+ * worker has redirections"). Online non se ne accorge nessuno, offline l'app
+ * installata non parte. Quindi in cache ci va sempre una copia pulita: stesso
+ * contenuto, stesse intestazioni, niente redirect.
+ */
+async function pulita(res) {
+  if (!res || !res.redirected) return res;
+  return new Response(await res.blob(), {
+    status: res.status,
+    statusText: res.statusText,
+    headers: res.headers,
+  });
+}
+
 self.addEventListener('install', (e) => {
   e.waitUntil(
     caches.open(CACHE_VERSION)
-      .then((c) => c.addAll(ASSETS))
+      .then((c) => Promise.all(ASSETS.map(async (url) => {
+        const res = await fetch(url, { cache: 'no-cache' });
+        if (!res.ok) throw new Error(`${url}: ${res.status}`);
+        await c.put(url, await pulita(res));
+      })))
       .then(() => self.skipWaiting())
   );
 });
@@ -111,16 +135,21 @@ self.addEventListener('fetch', (e) => {
 
   e.respondWith((async () => {
     const cache = await caches.open(CACHE_VERSION);
+    // Aprire l'app, da qualunque indirizzo ci si arrivi (`/`, `/index.html`,
+    // con o senza `?qualcosa`), e' sempre la stessa pagina: la teniamo sotto
+    // `./` e la riscarichiamo da li'. Chiedendo `/index.html` torna solo il
+    // redirect, e la copia in cache non si aggiornerebbe mai piu'.
+    const req = e.request.mode === 'navigate' ? new Request('./') : e.request;
     // le richieste a pezzi non stanno in cache con l'header: si cerca l'intero
-    const cached = await cache.match(e.request, { ignoreVary: true });
+    const cached = await pulita(await cache.match(req, { ignoreVary: true }));
 
     if (cached && range) return partial(cached, range);
 
-    const fresh = fetch(e.request)
-      .then((res) => {
+    const fresh = fetch(req)
+      .then(async (res) => {
         // un 206 in cache non ci va (e non ci starebbe: Cache API lo rifiuta)
-        if (res && res.ok && res.status !== 206) cache.put(e.request, res.clone());
-        return res;
+        if (res && res.ok && res.status !== 206) await cache.put(req, await pulita(res.clone()));
+        return pulita(res);
       })
       .catch(() => null);
 

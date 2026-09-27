@@ -631,6 +631,18 @@ PORT=8125 node tools/verify.mjs
 PORT=8125 ROOT=/tmp/site node tools/verify-offline.mjs
 ```
 
+`http-server` pero' non fa quello che fa Cloudflare Pages: li' `/index.html`
+risponde con un **308 verso `/`**. Se il service worker mette in cache quella
+risposta cosi' com'e', il browser si rifiuta di aprirci la pagina ("Response
+served by service worker has redirections") e l'app installata offline non
+parte. Per questo `sw.js` salva sempre copie ripulite dal redirect e tiene la
+pagina sotto `./`. Per provarlo c'e' un server che imita Cloudflare:
+
+```bash
+npm run start:pages &              # http://127.0.0.1:8124, con i redirect
+PORT=8124 npm run verify:offline
+```
+
 ## Struttura
 
 ```
@@ -654,6 +666,7 @@ sw.js                   service worker (offline)
 tools/verify.mjs        test: aree dei disegni e vincolo dei bordi
 tools/verify-input.mjs  test: mouse, dito, Pencil, palm rejection
 tools/verify-offline.mjs test: offline e aggiornamento dopo un deploy
+tools/serve-pages.mjs   server di prova che imita i redirect di Cloudflare
 tools/verify-sounds.mjs test: i suoni degli strumenti, misurati
 tools/verify-music.mjs  test: la musica, il cross fade e i file
 .github/workflows/     deploy automatico su Cloudflare Pages
