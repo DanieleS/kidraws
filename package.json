@@ -6,6 +6,7 @@
   "description": "Pastellandia: album da colorare per iPad con Apple Pencil. Nessun build: sono file statici.",
   "scripts": {
     "start": "npx --yes http-server -p 8123 -c-1 .",
+    "start:pages": "node tools/serve-pages.mjs",
     "verify": "node tools/verify.mjs",
     "verify:input": "node tools/verify-input.mjs",
     "verify:offline": "node tools/verify-offline.mjs",

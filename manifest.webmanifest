@@ -2,7 +2,7 @@
   "name": "Pastellandia",
   "short_name": "Pastellandia",
   "description": "Il paese dei pastelli: album da colorare con la Apple Pencil.",
-  "start_url": "./index.html",
+  "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
   "display_override": ["fullscreen", "standalone"],

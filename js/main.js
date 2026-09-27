@@ -717,11 +717,13 @@ function toggleFullscreen() {
   const vai = !fsActive();
   localStorage.setItem('schermoIntero', vai ? '1' : '0');
   fsChiesto = true;
+  fsUscitaVoluta = !vai;
   if (vai) fsEnter();
   else fsLeave();
 }
 
 let fsChiesto = false;
+let fsUscitaVoluta = false;
 function fullscreenAlPrimoTocco() {
   if (fsChiesto || !fsSupported || fsActive() || fsStandalone()) return;
   if (localStorage.getItem('schermoIntero') === '0') return;
@@ -731,8 +733,23 @@ function fullscreenAlPrimoTocco() {
 // al *rilascio*, non al tocco: cosi' il primo tratto lo finisce in pace, senza
 // che la pagina gli cambi dimensione sotto la penna
 document.addEventListener('pointerup', fullscreenAlPrimoTocco);
+
+/*
+ * Sull'iPad ogni browser e' WebKit (Chrome compreso), e WebKit mette sopra la
+ * pagina a schermo intero un gesto di sistema: un colpo di dito verso il basso
+ * e si esce. E' un riconoscitore di UIKit, non un evento della pagina, quindi
+ * ne' preventDefault ne' touch-action lo fermano; e per un'app di disegno un
+ * tratto veloce all'ingiu' e' la cosa piu' normale del mondo.
+ * Non potendo impedirlo, lo ripariamo: se si esce senza passare dal pulsante
+ * ⛶, al prossimo dito alzato si rientra. Il pulsante resta l'unico modo per
+ * uscire davvero (e quella scelta viene ricordata).
+ */
 for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) {
   document.addEventListener(ev, () => {
+    if (!fsActive()) {
+      if (!fsUscitaVoluta) fsChiesto = false;
+      fsUscitaVoluta = false;
+    }
     refreshTools();
     updateScrollHints();
   });
