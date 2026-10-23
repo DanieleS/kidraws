@@ -4,3 +4,7 @@ _site/
 __pycache__/
 .DS_Store
 _prove/
+
+
+# Local SVG rasterization and validation output
+_checks/

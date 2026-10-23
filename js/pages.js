@@ -10,7 +10,7 @@
  * Funziona con SVG e con PNG/JPG (linee scure su fondo chiaro), purché le aree
  * siano chiuse. Proporzione 7:5, es. 1820x1300.
  *
- * I disegni nuovi si generano con `python3 tools/draw_pages.py`: così lo stile
+ * L’album Morbidi amici si genera con `python3 tools/draw_pages.py`: così lo stile
  * resta coerente e gli attacchi cadono esatti sui contorni.
  */
 export const THEMES = [
@@ -110,5 +110,18 @@ export const THEMES = [
   },
 ];
 
+// Nuova geometria = nuove chiavi di salvataggio: i colori del vecchio album
+// restano in IndexedDB senza essere sovrapposti ai contorni nuovi.
+export const ART_EDITION = 'morbidi-v1';
+for (const theme of THEMES) {
+  theme.cover = `${theme.cover}-${ART_EDITION}`;
+  theme.pages = theme.pages.map((page) => ({
+    ...page,
+    id: `${page.id}-${ART_EDITION}`,
+    file: `art/${ART_EDITION}/${page.id}.svg`,
+  }));
+}
+
 /** Elenco piatto, con il tema di provenienza attaccato a ogni disegno. */
 export const PAGES = THEMES.flatMap((t) => t.pages.map((p) => ({ ...p, theme: t.id })));
+

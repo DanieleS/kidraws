@@ -47,7 +47,7 @@ jobs:
         run: |
           mkdir -p _site
           cp -r index.html manifest.webmanifest sw.js _headers .nojekyll \
-                css js art icons audio _site/
+                css js art icons audio fonts _site/
           echo "File pubblicati:"
           find _site -type f | sort
 
@@ -57,3 +57,4 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy _site --project-name=${{ env.CF_PROJECT }} --branch=main --commit-dirty=true
+

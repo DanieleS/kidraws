@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1820" height="1300" viewBox="0 0 980 700" role="img" aria-labelledby="title desc">
+<title id="title">Gattino — Morbidi amici</title><desc id="desc">Gattino seduto con testa inclinata, grandi orecchie, pancia e coda ricurva da colorare.</desc>
+<g transform="translate(240 0)" fill="white" stroke="#141018" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">
+<!-- Coda e corpo dietro la testa; le sovrapposizioni sono opache. -->
+<path id="coda" d="M310 626 C391 650 476 588 476 501 C476 443 444 420 437 384 C476 383 486 333 457 310 C429 283 389 295 375 330 C348 395 416 441 417 500 C419 549 383 593 335 600 Z"/>
+<path id="corpo" d="M170 350 C145 395 128 427 95 448 C49 476 25 524 34 575 C42 623 75 646 137 641 L327 641 C373 629 400 601 400 557 C400 511 370 475 347 459 C350 400 331 360 301 336 Z"/>
+<path id="pancia" d="M239 398 C192 396 173 441 180 478 C184 510 216 537 225 582 C230 602 246 600 250 582 C258 539 292 515 298 477 C306 436 281 400 239 398 Z"/>
+<path id="zampa-sinistra" d="M137 582 C112 603 110 640 135 650 C158 657 202 657 222 649 C246 640 244 600 225 583 C208 568 159 567 137 582 Z"/>
+<path id="zampa-destra" d="M324 580 C350 599 355 635 332 648 C308 660 268 656 249 650 C230 643 229 602 250 582 C268 568 306 567 324 580 Z"/>
+<path d="M119 488 C117 528 126 560 137 582 M344 475 C345 518 335 557 324 580" fill="none"/>
+<!-- Contorno della testa include entrambe le orecchie, senza linee nascoste. -->
+<path id="testa" d="M142 151 C105 131 48 130 30 149 C15 173 31 263 80 295 C91 351 136 384 200 382 C246 383 307 363 348 337 C392 311 405 271 390 229 C385 207 376 189 363 171 C366 126 348 56 320 39 C300 25 252 89 231 126 C197 125 163 137 142 151 Z"/>
+<path id="orecchio-sinistro" d="M82 263 C54 244 43 204 45 180 C47 164 82 172 108 190 C95 211 87 236 82 263 Z"/>
+<path id="orecchio-destro" d="M279 129 C283 106 303 74 316 65 C335 90 345 128 343 157 C326 144 302 135 279 129 Z"/>
+<g fill="#141018" stroke="none"><ellipse cx="166" cy="285" rx="15" ry="18" transform="rotate(-15 166 285)"/><ellipse cx="303" cy="231" rx="15" ry="18" transform="rotate(-15 303 231)"/><path d="M230 268 Q246 257 255 266 Q259 274 244 287 Q237 288 230 277 Q225 272 230 268 Z"/></g>
+<g fill="none"><path d="M244 283 C253 310 224 324 215 309 M245 294 C260 313 276 301 279 287"/><path d="M137 322 Q99 324 73 345 M141 335 Q103 350 88 367 M340 246 Q372 221 405 220 M343 258 Q375 247 407 250"/></g>
+</g></svg>

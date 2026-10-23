@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1820" height="1300" viewBox="0 0 980 700" role="img" aria-labelledby="title desc">
+<title id="title">Razzo — Morbidi amici</title><desc id="desc">Razzo arrotondato con grande oblò, due pinne, fiamma, stella e luna.</desc>
+<g transform="translate(240 0)" fill="white" stroke="#141018" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">
+<path id="stella" d="M116 65 C125 65 132 103 143 110 C153 117 185 123 185 133 C185 143 151 151 143 158 C134 167 128 204 118 205 C108 206 99 170 91 162 C82 153 48 147 47 137 C46 127 79 118 88 110 C99 101 106 66 116 65 Z"/>
+<path id="luna" d="M380 43 C414 33 465 62 471 101 C479 144 450 177 412 185 C400 188 397 181 405 172 C440 132 430 84 380 55 C373 51 374 46 380 43 Z"/>
+<path id="pinna-sinistra" d="M140 315 C83 317 36 361 28 419 C21 458 29 493 43 490 C60 488 77 458 104 450 L147 434 Z"/>
+<path id="pinna-destra" d="M330 379 C371 404 393 453 381 501 C372 536 349 568 332 571 C317 572 319 537 301 514 L279 483 Z"/>
+<path id="fiamma" d="M163 485 C124 514 94 554 107 574 C112 582 120 578 126 575 C112 611 125 652 141 654 C174 650 212 609 225 581 C231 603 241 594 249 581 C267 555 269 525 257 503 Z"/>
+<path id="collier" d="M146 456 L277 487 L268 509 C238 523 165 503 141 482 Z"/>
+<path id="corps" d="M132 437 C119 359 162 221 232 164 C266 132 310 108 331 117 C354 128 367 184 371 232 C383 330 354 437 304 478 C278 500 151 471 132 437 Z"/>
+<path id="coiffe" d="M232 164 C266 132 310 108 331 117 C354 128 367 184 371 232 C326 234 268 207 232 164 Z"/>
+<circle id="cadre-hublot" cx="259" cy="313" r="69"/><circle id="hublot" cx="259" cy="313" r="51"/>
+</g></svg>

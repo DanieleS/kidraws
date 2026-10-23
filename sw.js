@@ -11,7 +11,8 @@
  */
 // v2: le copie in cache della v1 potevano essere risposte "redirette" (vedi
 // pulita()), inservibili per aprire l'app: meglio buttarle e rifarle
-const CACHE_VERSION = 'pastellandia-v2';
+// v3: album Morbidi amici, URL versionati e precache completo.
+const CACHE_VERSION = 'pastellandia-v3-morbidi';
 const ASSETS = [
   './',
   './index.html',
@@ -29,30 +30,30 @@ const ASSETS = [
   './js/art.js',
   './js/covers.js',
   './fonts/fredoka.woff2',
-  './art/pesce.svg',
-  './art/polpo.svg',
-  './art/tartaruga.svg',
-  './art/granchio.svg',
-  './art/balena.svg',
-  './art/dinosauro.svg',
-  './art/brontosauro.svg',
-  './art/triceratopo.svg',
-  './art/trex.svg',
-  './art/fiore.svg',
-  './art/farfalla.svg',
-  './art/ape.svg',
-  './art/gatto.svg',
-  './art/macchina.svg',
-  './art/barca.svg',
-  './art/maialino.svg',
-  './art/mucca.svg',
-  './art/pulcino.svg',
-  './art/coniglio.svg',
-  './art/razzo.svg',
-  './art/astronave.svg',
-  './art/torta.svg',
-  './art/gelato.svg',
-  './art/treno.svg',
+  './art/morbidi-v1/pesce.svg',
+  './art/morbidi-v1/polpo.svg',
+  './art/morbidi-v1/tartaruga.svg',
+  './art/morbidi-v1/granchio.svg',
+  './art/morbidi-v1/balena.svg',
+  './art/morbidi-v1/dinosauro.svg',
+  './art/morbidi-v1/brontosauro.svg',
+  './art/morbidi-v1/triceratopo.svg',
+  './art/morbidi-v1/trex.svg',
+  './art/morbidi-v1/fiore.svg',
+  './art/morbidi-v1/farfalla.svg',
+  './art/morbidi-v1/ape.svg',
+  './art/morbidi-v1/gatto.svg',
+  './art/morbidi-v1/macchina.svg',
+  './art/morbidi-v1/barca.svg',
+  './art/morbidi-v1/maialino.svg',
+  './art/morbidi-v1/mucca.svg',
+  './art/morbidi-v1/pulcino.svg',
+  './art/morbidi-v1/coniglio.svg',
+  './art/morbidi-v1/razzo.svg',
+  './art/morbidi-v1/astronave.svg',
+  './art/morbidi-v1/torta.svg',
+  './art/morbidi-v1/gelato.svg',
+  './art/morbidi-v1/treno.svg',
   './audio/ninnananna.mp3',
   './audio/mattino.mp3',
   './icons/icon-192.png',
@@ -161,3 +162,4 @@ self.addEventListener('fetch', (e) => {
     return (await fresh) || new Response('offline', { status: 503 });
   })());
 });
+

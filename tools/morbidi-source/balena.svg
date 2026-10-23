@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1820" height="1300" viewBox="0 0 980 700" role="img" aria-labelledby="title desc">
+<title id="title">Balena — Morbidi amici</title><desc id="desc">Balena sorridente con grande pancia, pinna e spruzzo a cuore.</desc>
+<g transform="translate(240 0)" fill="white" stroke="#141018" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">
+<path id="spruzzo" d="M307 266 C307 192 296 169 266 153 C228 133 192 109 203 82 C215 51 251 53 277 82 C296 50 334 37 353 61 C375 88 359 121 335 149 C313 174 317 204 317 257 Z"/>
+<circle id="bolla-grande" cx="420" cy="158" r="28"/><circle id="bolla-piccola" cx="447" cy="225" r="24"/>
+<path id="corpo" d="M102 349 C91 371 94 392 118 400 C152 414 182 366 232 314 C285 255 328 221 376 242 C435 264 477 354 465 447 C453 523 392 577 306 598 C226 618 133 595 85 546 C31 490 24 421 49 345 C15 337 1 308 7 276 C11 252 21 253 37 268 C58 291 75 279 79 305 C91 282 112 284 131 266 C150 247 158 257 157 283 C159 320 139 345 102 349 Z"/>
+<!-- La linea del corpo si chiude lungo la parte superiore: nessuna fuga verso lo sfondo. -->
+<path id="pancia" d="M85 546 C150 560 200 500 270 478 C340 450 410 430 465 447 C453 523 392 577 306 598 C226 618 133 595 85 546 Z"/>
+<path id="pinna" d="M127 503 C170 460 230 428 252 450 C278 475 234 548 188 576 C153 598 113 613 103 594 C91 576 105 536 127 503 Z"/>
+<ellipse cx="346" cy="392" rx="15" ry="18" fill="#141018" stroke="none"/>
+<path d="M393 411 C409 431 430 430 440 412" fill="none"/>
+</g></svg>
