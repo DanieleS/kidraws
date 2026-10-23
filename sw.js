@@ -12,7 +12,7 @@
 // v2: le copie in cache della v1 potevano essere risposte "redirette" (vedi
 // pulita()), inservibili per aprire l'app: meglio buttarle e rifarle
 // v4: 20 nuove tavole raster → SVG, per un totale di 44 disegni offline.
-const CACHE_VERSION = 'pastellandia-v4-morbidi-extra';
+const CACHE_VERSION = 'pastellandia-v5-visi';
 const ASSETS = [
   './',
   './index.html',
@@ -66,7 +66,7 @@ const ASSETS = [
   './art/morbidi-extra-v1/pterodattilo.svg',
   './art/morbidi-extra-v1/anchilosauro.svg',
   './art/morbidi-extra-v1/coccinella.svg',
-  './art/morbidi-extra-v1/chiocciola.svg',
+  './art/morbidi-extra-v1/chiocciola-v2.svg',
   './art/morbidi-extra-v1/riccio.svg',
   './art/morbidi-extra-v1/ranocchio.svg',
   './art/morbidi-extra-v1/astronauta.svg',
@@ -74,7 +74,7 @@ const ASSETS = [
   './art/morbidi-extra-v1/cupcake.svg',
   './art/morbidi-extra-v1/palloncini.svg',
   './art/morbidi-extra-v1/camioncino.svg',
-  './art/morbidi-extra-v1/elicottero.svg',
+  './art/morbidi-extra-v1/elicottero-v2.svg',
   './audio/ninnananna.mp3',
   './audio/mattino.mp3',
   './icons/icon-192.png',

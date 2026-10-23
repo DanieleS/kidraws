@@ -67,10 +67,10 @@ export const EXTRA_PAGES = [
     "file": "art/morbidi-extra-v1/coccinella.svg"
   },
   {
-    "id": "chiocciola-extra-v1",
+    "id": "chiocciola-extra-v2",
     "name": "Chiocciola",
     "theme": "giardino",
-    "file": "art/morbidi-extra-v1/chiocciola.svg"
+    "file": "art/morbidi-extra-v1/chiocciola-v2.svg"
   },
   {
     "id": "riccio-extra-v1",
@@ -115,9 +115,9 @@ export const EXTRA_PAGES = [
     "file": "art/morbidi-extra-v1/camioncino.svg"
   },
   {
-    "id": "elicottero-extra-v1",
+    "id": "elicottero-extra-v2",
     "name": "Elicottero",
     "theme": "strada",
-    "file": "art/morbidi-extra-v1/elicottero.svg"
+    "file": "art/morbidi-extra-v1/elicottero-v2.svg"
   }
 ];

@@ -24,7 +24,7 @@ for(const entry of manifest){
   const ids=points.map(([x,y])=>R.labels[y*w+x]);
   const lost=ids.some(id=>id<0||id===bg)||new Set(ids).size!==ids.length;
   const result={name:entry.id,width:w,sourceRegions:source.probes.length,regions:regions.length,small:small.length,probeIds:ids};
-  if(lost||regions.length<(entry.id==='chiocciola'?3:4)||small.length||regions.length!==source.probes.length){result.fail=true;failures++;}
+  if(lost||regions.length<(entry.id==='chiocciola'?2:4)||small.length||regions.length!==source.probes.length){result.fail=true;failures++;}
   report.push(result);console.log(JSON.stringify(result));
   if(w===1820)writeFileSync(stem+'.labels',Buffer.from(R.labels.buffer));
  }

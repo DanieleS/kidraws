@@ -223,21 +223,21 @@
     "id": "chiocciola",
     "name": "Chiocciola",
     "theme": "giardino",
-    "source": "art-sources/morbidi-extra-v1/chiocciola.png",
-    "source_sha256": "9e99ddb638c04e2a8e25a220311de7dc65309199ac4ce9b44934d2c6094e053c",
-    "sheet": "exec-e90325f7-51aa-4202-9d90-c17bea463687.png",
+    "source": "art-sources/morbidi-extra-v1/chiocciola-v2.png",
+    "source_sha256": "44f1f6498b96d6a49f8ad5bd984052da94315bbedc4379a4bd9578c3f8919fd2",
+    "sheet": "exec-5a2b1f78-647e-41d6-8613-7f0ae6a2060d.png",
     "crop": [
-      42,
-      54,
-      1333,
-      1101
+      22,
+      21,
+      1345,
+      1126
     ],
-    "width": 1291,
-    "height": 1047,
+    "width": 1323,
+    "height": 1105,
     "threshold": 170,
-    "min_area_fraction": 0.0029167900751510545,
+    "min_area_fraction": 0.003003911738362794,
     "closing": 0,
-    "file": "art/morbidi-extra-v1/chiocciola.svg"
+    "file": "art/morbidi-extra-v1/chiocciola-v2.svg"
   },
   {
     "id": "riccio",
@@ -383,20 +383,20 @@
     "id": "elicottero",
     "name": "Elicottero",
     "theme": "strada",
-    "source": "art-sources/morbidi-extra-v1/elicottero.png",
-    "source_sha256": "3c4dbb273014be27135f149e6995686a5d4fa3dc2699bc99a64fe709b259b9c9",
-    "sheet": "exec-29caec0b-446f-47b5-9ad3-853e65f86d40.png",
+    "source": "art-sources/morbidi-extra-v1/elicottero-v2.png",
+    "source_sha256": "c9b6555e4914b9a23ae546c5594ce89d6d0ffe7f4445e889580f5d4f662eea23",
+    "sheet": "exec-80b79e0a-9da1-4c19-90d5-014738db9ed6.png",
     "crop": [
-      627,
-      678,
-      1247,
-      1199
+      20,
+      19,
+      1349,
+      1131
     ],
-    "width": 620,
-    "height": 521,
+    "width": 1329,
+    "height": 1112,
     "threshold": 170,
-    "min_area_fraction": 0.0030222526561873033,
+    "min_area_fraction": 0.003009293454131553,
     "closing": 0,
-    "file": "art/morbidi-extra-v1/elicottero.svg"
+    "file": "art/morbidi-extra-v1/elicottero-v2.svg"
   }
 ]

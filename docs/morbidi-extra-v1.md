@@ -24,6 +24,10 @@ La preparazione binarizza l’inchiostro, rimuove minuscoli puntini isolati e ri
 
 `npm run verify:extra` rasterizza gli SVG con Inkscape a 1820×1300 e 910×650 e usa il vero `buildRegions` dell’app. I punti di prova vengono scelti all’interno di ogni regione bianca del raster sorgente, prima del ricalco: ogni regione deve sopravvivere come area distinta, senza comunicare con lo sfondo o altre regioni. Il numero delle aree deve restare identico a quello della sorgente pulita. Nessuna area finale deve essere inferiore allo 0,15% del foglio.
 
-La chiocciola è volutamente più semplice, con tre grandi regioni: corpo, pancia e guscio. Le altre tavole hanno almeno quattro aree. Il rapporto viene scritto in `_checks/morbidi-extra/validation.json`. Resta utile la verifica interattiva su Safari/iPad.
+La chiocciola è volutamente più semplice, con due grandi regioni: corpo e guscio. Le altre tavole hanno almeno quattro aree. Il rapporto viene scritto in `_checks/morbidi-extra/validation.json`. Resta utile la verifica interattiva su Safari/iPad.
 
 I 24 ID precedenti restano invariati. Le 20 aggiunte hanno suffisso `-extra-v1` e sono incluse nel precache offline insieme al nuovo modulo del catalogo.
+
+## Correzione dei visi (v2)
+
+Recuperata la sagoma della prima chiocciola con un solo occhio sul viso e antenne senza pupille; conservata la forma originale dell’elicottero con occhio chiuso sorridente. Le due nuove tavole hanno URL e ID v2, per non applicare vecchie colorazioni alle nuove geometrie.
