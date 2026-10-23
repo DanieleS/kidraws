@@ -1,0 +1,402 @@
+[
+  {
+    "id": "cavalluccio",
+    "name": "Cavalluccio marino",
+    "theme": "mare",
+    "source": "art-sources/morbidi-extra-v1/cavalluccio.png",
+    "source_sha256": "66c04c4ffae8c653768d8ec2d6e38c2851f38bfb479f97c1357c571fd245b0b1",
+    "sheet": "exec-6b955a94-eb53-4f4b-a4b1-acb304ff0d3d.png",
+    "crop": [
+      124,
+      19,
+      538,
+      664
+    ],
+    "width": 414,
+    "height": 645,
+    "threshold": 170,
+    "min_area_fraction": 0.005603302999662959,
+    "closing": 0,
+    "file": "art/morbidi-extra-v1/cavalluccio.svg"
+  },
+  {
+    "id": "medusa",
+    "name": "Medusa",
+    "theme": "mare",
+    "source": "art-sources/morbidi-extra-v1/medusa.png",
+    "source_sha256": "4048877e4f4707c9a65724de199d605206cd3003d82260c47489ae1e2ce7f2fd",
+    "sheet": "exec-6b955a94-eb53-4f4b-a4b1-acb304ff0d3d.png",
+    "crop": [
+      662,
+      59,
+      1190,
+      636
+    ],
+    "width": 528,
+    "height": 577,
+    "threshold": 170,
+    "min_area_fraction": 0.00393030835668748,
+    "closing": 0,
+    "file": "art/morbidi-extra-v1/medusa.svg"
+  },
+  {
+    "id": "stella-marina",
+    "name": "Stella marina",
+    "theme": "mare",
+    "source": "art-sources/morbidi-extra-v1/stella-marina.png",
+    "source_sha256": "8a5bd62bf3b8088815d8c0b12ecfcab582fc70b24b068695bb06b758b9f1e1cc",
+    "sheet": "exec-6b955a94-eb53-4f4b-a4b1-acb304ff0d3d.png",
+    "crop": [
+      43,
+      667,
+      578,
+      1190
+    ],
+    "width": 535,
+    "height": 523,
+    "threshold": 170,
+    "min_area_fraction": 0.003515868643318187,
+    "closing": 0,
+    "file": "art/morbidi-extra-v1/stella-marina.svg"
+  },
+  {
+    "id": "squaletto",
+    "name": "Squaletto",
+    "theme": "mare",
+    "source": "art-sources/morbidi-extra-v1/squaletto.png",
+    "source_sha256": "49429889e97afb8f68014b4d0fc044fd8d894decb390a7bdc25b5b2d634edc8e",
+    "sheet": "exec-6b955a94-eb53-4f4b-a4b1-acb304ff0d3d.png",
+    "crop": [
+      607,
+      688,
+      1230,
+      1171
+    ],
+    "width": 623,
+    "height": 483,
+    "threshold": 170,
+    "min_area_fraction": 0.0027883277325733316,
+    "closing": 0,
+    "file": "art/morbidi-extra-v1/squaletto.svg"
+  },
+  {
+    "id": "cagnolino",
+    "name": "Cagnolino",
+    "theme": "fattoria",
+    "source": "art-sources/morbidi-extra-v1/cagnolino.png",
+    "source_sha256": "b561a3a578cb068216c70b2e2135a6c1e930f9b5a6532f7ca1bdea7d76cacab2",
+    "sheet": "exec-57703a04-b944-4c8f-822c-0223902d7e6b.png",
+    "crop": [
+      35,
+      11,
+      587,
+      628
+    ],
+    "width": 552,
+    "height": 617,
+    "threshold": 170,
+    "min_area_fraction": 0.00402004412882796,
+    "closing": 0,
+    "file": "art/morbidi-extra-v1/cagnolino.svg"
+  },
+  {
+    "id": "pecorella",
+    "name": "Pecorella",
+    "theme": "fattoria",
+    "source": "art-sources/morbidi-extra-v1/pecorella.png",
+    "source_sha256": "92f2bfd292ae986cac7d913ced0e111b7f8287b38e72a4c8343417dbf81d4d80",
+    "sheet": "exec-57703a04-b944-4c8f-822c-0223902d7e6b.png",
+    "crop": [
+      590,
+      12,
+      1231,
+      628
+    ],
+    "width": 641,
+    "height": 616,
+    "threshold": 170,
+    "min_area_fraction": 0.0034562680506138588,
+    "closing": 0,
+    "file": "art/morbidi-extra-v1/pecorella.svg"
+  },
+  {
+    "id": "cavallino",
+    "name": "Cavallino",
+    "theme": "fattoria",
+    "source": "art-sources/morbidi-extra-v1/cavallino.png",
+    "source_sha256": "797bd769763cc71e1e05c8fd822751e24e91100f8ec25c13977b6dc8aba3d819",
+    "sheet": "exec-57703a04-b944-4c8f-822c-0223902d7e6b.png",
+    "crop": [
+      34,
+      625,
+      697,
+      1238
+    ],
+    "width": 663,
+    "height": 613,
+    "threshold": 170,
+    "min_area_fraction": 0.003325306492360226,
+    "closing": 0,
+    "file": "art/morbidi-extra-v1/cavallino.svg"
+  },
+  {
+    "id": "anatroccolo",
+    "name": "Anatroccolo",
+    "theme": "fattoria",
+    "source": "art-sources/morbidi-extra-v1/anatroccolo.png",
+    "source_sha256": "83b7c038bb49a48f2584a20188b10bd91f2ff1df5bcce05bd04a2d6fe2046451",
+    "sheet": "exec-57703a04-b944-4c8f-822c-0223902d7e6b.png",
+    "crop": [
+      717,
+      625,
+      1202,
+      1239
+    ],
+    "width": 485,
+    "height": 614,
+    "threshold": 170,
+    "min_area_fraction": 0.0045531438002152196,
+    "closing": 0,
+    "file": "art/morbidi-extra-v1/anatroccolo.svg"
+  },
+  {
+    "id": "pterodattilo",
+    "name": "Pterodattilo",
+    "theme": "dinosauri",
+    "source": "art-sources/morbidi-extra-v1/pterodattilo.png",
+    "source_sha256": "b2ea867ebd6b5d284c91b1e110208c3cf91295c841fcf35e1fcefef3496a1195",
+    "sheet": "exec-ad4e84be-ff75-4a1c-8563-6d17bceb183d.png",
+    "crop": [
+      7,
+      98,
+      644,
+      596
+    ],
+    "width": 637,
+    "height": 498,
+    "threshold": 170,
+    "min_area_fraction": 0.0028117366678751215,
+    "closing": 0,
+    "file": "art/morbidi-extra-v1/pterodattilo.svg"
+  },
+  {
+    "id": "anchilosauro",
+    "name": "Anchilosauro",
+    "theme": "dinosauri",
+    "source": "art-sources/morbidi-extra-v1/anchilosauro.png",
+    "source_sha256": "242cbce64b4eab6f40e6c46ad924de486e75e64cc79ff56db72b8eacbcf9de74",
+    "sheet": "exec-ad4e84be-ff75-4a1c-8563-6d17bceb183d.png",
+    "crop": [
+      597,
+      150,
+      1248,
+      619
+    ],
+    "width": 651,
+    "height": 469,
+    "threshold": 170,
+    "min_area_fraction": 0.002591054740429294,
+    "closing": 0,
+    "file": "art/morbidi-extra-v1/anchilosauro.svg"
+  },
+  {
+    "id": "coccinella",
+    "name": "Coccinella",
+    "theme": "giardino",
+    "source": "art-sources/morbidi-extra-v1/coccinella.png",
+    "source_sha256": "60fe239227908f63f9d2e2b5a23056ccb80da7d29a873a88974c6083c7dcf10b",
+    "sheet": "exec-ad4e84be-ff75-4a1c-8563-6d17bceb183d.png",
+    "crop": [
+      33,
+      653,
+      592,
+      1166
+    ],
+    "width": 559,
+    "height": 513,
+    "threshold": 170,
+    "min_area_fraction": 0.003300580210160499,
+    "closing": 0,
+    "file": "art/morbidi-extra-v1/coccinella.svg"
+  },
+  {
+    "id": "chiocciola",
+    "name": "Chiocciola",
+    "theme": "giardino",
+    "source": "art-sources/morbidi-extra-v1/chiocciola.png",
+    "source_sha256": "9e99ddb638c04e2a8e25a220311de7dc65309199ac4ce9b44934d2c6094e053c",
+    "sheet": "exec-e90325f7-51aa-4202-9d90-c17bea463687.png",
+    "crop": [
+      42,
+      54,
+      1333,
+      1101
+    ],
+    "width": 1291,
+    "height": 1047,
+    "threshold": 170,
+    "min_area_fraction": 0.0029167900751510545,
+    "closing": 0,
+    "file": "art/morbidi-extra-v1/chiocciola.svg"
+  },
+  {
+    "id": "riccio",
+    "name": "Riccio",
+    "theme": "giardino",
+    "source": "art-sources/morbidi-extra-v1/riccio.png",
+    "source_sha256": "aa12ceb9b84a40a40a2e2d559db84ca1ddfa80e02e9b23c9ea845a18792d42c5",
+    "sheet": "exec-c316b731-f361-4675-b287-4b5f76618ff5.png",
+    "crop": [
+      39,
+      10,
+      609,
+      613
+    ],
+    "width": 570,
+    "height": 603,
+    "threshold": 170,
+    "min_area_fraction": 0.0038047593293672266,
+    "closing": 0,
+    "file": "art/morbidi-extra-v1/riccio.svg"
+  },
+  {
+    "id": "ranocchio",
+    "name": "Ranocchio",
+    "theme": "giardino",
+    "source": "art-sources/morbidi-extra-v1/ranocchio.png",
+    "source_sha256": "dee8f59227fab0747f9fb8eb2c003e0f0c4e6596edc7324a588c3970829d46c8",
+    "sheet": "exec-c316b731-f361-4675-b287-4b5f76618ff5.png",
+    "crop": [
+      670,
+      80,
+      1212,
+      619
+    ],
+    "width": 542,
+    "height": 539,
+    "threshold": 170,
+    "min_area_fraction": 0.003576631628944738,
+    "closing": 0,
+    "file": "art/morbidi-extra-v1/ranocchio.svg"
+  },
+  {
+    "id": "astronauta",
+    "name": "Astronauta",
+    "theme": "spazio",
+    "source": "art-sources/morbidi-extra-v1/astronauta.png",
+    "source_sha256": "ad4c7a1110a1a81eacc767b4f052e9e10bb2a37161643880be62cb4bbd9ec8d7",
+    "sheet": "exec-c316b731-f361-4675-b287-4b5f76618ff5.png",
+    "crop": [
+      39,
+      605,
+      587,
+      1238
+    ],
+    "width": 548,
+    "height": 633,
+    "threshold": 170,
+    "min_area_fraction": 0.004154395944937686,
+    "closing": 0,
+    "file": "art/morbidi-extra-v1/astronauta.svg"
+  },
+  {
+    "id": "rover",
+    "name": "Rover lunare",
+    "theme": "spazio",
+    "source": "art-sources/morbidi-extra-v1/rover.png",
+    "source_sha256": "bbbed6fb5b7b97d836549a0468c67242d6a588d048f675a014d983afe05c64fe",
+    "sheet": "exec-c316b731-f361-4675-b287-4b5f76618ff5.png",
+    "crop": [
+      596,
+      683,
+      1238,
+      1203
+    ],
+    "width": 642,
+    "height": 520,
+    "threshold": 170,
+    "min_area_fraction": 0.0029130842806332977,
+    "closing": 0,
+    "file": "art/morbidi-extra-v1/rover.svg"
+  },
+  {
+    "id": "cupcake",
+    "name": "Cupcake",
+    "theme": "festa",
+    "source": "art-sources/morbidi-extra-v1/cupcake.png",
+    "source_sha256": "912152bec067e3bd2c9bb9a9dcbc662c14a2101e9a023814d3e3e995e5bb20b5",
+    "sheet": "exec-29caec0b-446f-47b5-9ad3-853e65f86d40.png",
+    "crop": [
+      71,
+      16,
+      575,
+      637
+    ],
+    "width": 504,
+    "height": 621,
+    "threshold": 170,
+    "min_area_fraction": 0.004431449432125473,
+    "closing": 0,
+    "file": "art/morbidi-extra-v1/cupcake.svg"
+  },
+  {
+    "id": "palloncini",
+    "name": "Palloncini",
+    "theme": "festa",
+    "source": "art-sources/morbidi-extra-v1/palloncini.png",
+    "source_sha256": "5cb7499a27f9fda6556711370bda36f1839a37a49c1529f48e4d9ac2edde14c2",
+    "sheet": "exec-29caec0b-446f-47b5-9ad3-853e65f86d40.png",
+    "crop": [
+      644,
+      50,
+      1223,
+      650
+    ],
+    "width": 579,
+    "height": 600,
+    "threshold": 170,
+    "min_area_fraction": 0.003726983077255036,
+    "closing": 0,
+    "file": "art/morbidi-extra-v1/palloncini.svg"
+  },
+  {
+    "id": "camioncino",
+    "name": "Camioncino",
+    "theme": "strada",
+    "source": "art-sources/morbidi-extra-v1/camioncino.png",
+    "source_sha256": "036239565652ef6faa2a7d38fa332984f702495af97eed6ee0eef2cc17d92ab0",
+    "sheet": "exec-29caec0b-446f-47b5-9ad3-853e65f86d40.png",
+    "crop": [
+      4,
+      698,
+      634,
+      1191
+    ],
+    "width": 630,
+    "height": 493,
+    "threshold": 170,
+    "min_area_fraction": 0.0028144342287122173,
+    "closing": 0,
+    "file": "art/morbidi-extra-v1/camioncino.svg"
+  },
+  {
+    "id": "elicottero",
+    "name": "Elicottero",
+    "theme": "strada",
+    "source": "art-sources/morbidi-extra-v1/elicottero.png",
+    "source_sha256": "3c4dbb273014be27135f149e6995686a5d4fa3dc2699bc99a64fe709b259b9c9",
+    "sheet": "exec-29caec0b-446f-47b5-9ad3-853e65f86d40.png",
+    "crop": [
+      627,
+      678,
+      1247,
+      1199
+    ],
+    "width": 620,
+    "height": 521,
+    "threshold": 170,
+    "min_area_fraction": 0.0030222526561873033,
+    "closing": 0,
+    "file": "art/morbidi-extra-v1/elicottero.svg"
+  }
+]

@@ -1,3 +1,5 @@
+import { EXTRA_PAGES } from './extra-pages.js';
+
 /**
  * pages.js — i disegni, raggruppati per tema.
  *
@@ -120,6 +122,14 @@ for (const theme of THEMES) {
     id: `${page.id}-${ART_EDITION}`,
     file: `art/${ART_EDITION}/${page.id}.svg`,
   }));
+}
+
+// Estensione raster → SVG: identità stabili, nessuna modifica ai salvataggi esistenti.
+for (const page of EXTRA_PAGES) {
+  const theme = THEMES.find((theme) => theme.id === page.theme);
+  if (!theme) throw new Error(`Tema sconosciuto: ${page.theme}`);
+  const { theme: _, ...entry } = page;
+  theme.pages.push(entry);
 }
 
 /** Elenco piatto, con il tema di provenienza attaccato a ogni disegno. */

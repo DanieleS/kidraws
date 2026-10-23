@@ -8,3 +8,6 @@ _prove/
 
 # Local SVG rasterization and validation output
 _checks/
+
+# Derived bitmap masks; original grayscale rasters are versioned
+art-sources/morbidi-extra-v1/*-ink.png

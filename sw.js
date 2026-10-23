@@ -11,8 +11,8 @@
  */
 // v2: le copie in cache della v1 potevano essere risposte "redirette" (vedi
 // pulita()), inservibili per aprire l'app: meglio buttarle e rifarle
-// v3: album Morbidi amici, URL versionati e precache completo.
-const CACHE_VERSION = 'pastellandia-v3-morbidi';
+// v4: 20 nuove tavole raster → SVG, per un totale di 44 disegni offline.
+const CACHE_VERSION = 'pastellandia-v4-morbidi-extra';
 const ASSETS = [
   './',
   './index.html',
@@ -25,6 +25,7 @@ const ASSETS = [
   './js/stickers.js',
   './js/storage.js',
   './js/pages.js',
+  './js/extra-pages.js',
   './js/music.js',
   './js/icons.js',
   './js/art.js',
@@ -54,6 +55,26 @@ const ASSETS = [
   './art/morbidi-v1/torta.svg',
   './art/morbidi-v1/gelato.svg',
   './art/morbidi-v1/treno.svg',
+  './art/morbidi-extra-v1/cavalluccio.svg',
+  './art/morbidi-extra-v1/medusa.svg',
+  './art/morbidi-extra-v1/stella-marina.svg',
+  './art/morbidi-extra-v1/squaletto.svg',
+  './art/morbidi-extra-v1/cagnolino.svg',
+  './art/morbidi-extra-v1/pecorella.svg',
+  './art/morbidi-extra-v1/cavallino.svg',
+  './art/morbidi-extra-v1/anatroccolo.svg',
+  './art/morbidi-extra-v1/pterodattilo.svg',
+  './art/morbidi-extra-v1/anchilosauro.svg',
+  './art/morbidi-extra-v1/coccinella.svg',
+  './art/morbidi-extra-v1/chiocciola.svg',
+  './art/morbidi-extra-v1/riccio.svg',
+  './art/morbidi-extra-v1/ranocchio.svg',
+  './art/morbidi-extra-v1/astronauta.svg',
+  './art/morbidi-extra-v1/rover.svg',
+  './art/morbidi-extra-v1/cupcake.svg',
+  './art/morbidi-extra-v1/palloncini.svg',
+  './art/morbidi-extra-v1/camioncino.svg',
+  './art/morbidi-extra-v1/elicottero.svg',
   './audio/ninnananna.mp3',
   './audio/mattino.mp3',
   './icons/icon-192.png',

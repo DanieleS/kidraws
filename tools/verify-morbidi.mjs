@@ -23,7 +23,7 @@ const probes={
 };
 // Manual semantic probes catch an opened contour even if other regions survive.
 let failures=0;const report=[];
-if(PAGES.length!==24||new Set(PAGES.map(p=>p.id)).size!==24||PAGES.some(p=>!p.id.endsWith('-morbidi-v1')||!p.file.startsWith('art/morbidi-v1/')))throw Error('Catalogo/versione album incoerenti');
+if(PAGES.filter(p=>p.file.startsWith('art/morbidi-v1/')).length!==24||new Set(PAGES.map(p=>p.id)).size!==PAGES.length)throw Error('Catalogo/versione album incoerenti');
 for(const name of names)for(const w of [1820,910]){
  const stem=out+name+'-'+w;
  execFileSync('inkscape',[root+'art/morbidi-v1/'+name+'.svg','--export-filename='+stem+'.png','--export-width='+w],{stdio:'ignore'});

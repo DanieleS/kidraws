@@ -19,7 +19,9 @@
     "anteprima": "node tools/demo.mjs",
     "disegni": "python3 tools/draw_pages.py",
     "icone": "python3 tools/make_icons.py",
-    "verify:morbidi": "node tools/verify-morbidi.mjs"
+    "verify:morbidi": "node tools/verify-morbidi.mjs",
+    "disegni:extra": "python3 tools/raster/trace_extra.py",
+    "verify:extra": "node tools/verify-extra.mjs"
   },
   "devDependencies": {
     "playwright": "^1.56.1",
