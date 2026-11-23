@@ -25,7 +25,7 @@
   --swatch-gap: 16px;
   --colw: 98px;                   /* larghezza della striscia dei colori */
   --toolw: 152px;                 /* larghezza della colonna degli strumenti */
-  --tool-h: 74px;                 /* altezza di uno strumento disegnato */
+  --tool-min: 54px;               /* altezza minima di uno strumento disegnato */
   --radius: 16px;
 }
 
@@ -345,11 +345,16 @@ button { font: inherit; color: inherit; }
    specchia). Quello scelto sta su
    una "mattonella" bianca col contorno e scivola un po' verso il foglio,
    come uno strumento preso in mano. */
+/* Gli strumenti si dividono l'altezza della colonna (fino a 84 px l'uno):
+   cosi' su ogni iPad si vedono tutti e dieci, senza dover scorrere per
+   scoprire che la gomma c'e'. Scorrono solo sotto la misura minima
+   (telefoni di traverso). */
 .tool {
   --k: var(--accent);
-  flex: 0 0 auto;
+  flex: 1 1 0;
   width: 100%;
-  height: var(--tool-h);
+  min-height: var(--tool-min);
+  max-height: 84px;
   border: 4px solid transparent;
   border-radius: 18px;
   background: transparent;
@@ -371,18 +376,10 @@ button { font: inherit; color: inherit; }
   transform: translateX(-8px);
 }
 .tool.on:active { transform: translateX(-8px) scale(0.96); }
-.tool:not(.foto) .art { transform: scaleX(-1); }
-
-/* la macchina fotografica in cima: ha sempre la sua mattonella */
-.tool.foto {
-  height: calc(var(--tool-h) + 4px);
-  background: var(--lilla-chiaro);
-  border-color: var(--navy);
-  box-shadow: 0 4px 0 var(--navy);
-}
-.tool.foto:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--navy); }
+.tool .art { transform: scaleX(-1); }
 
 .bar-fixed { flex: 0 0 auto; }
+.bar-fixed.top:empty { display: none; }
 .bar-fixed.actions {
   display: flex;
   gap: 10px;
@@ -720,13 +717,13 @@ button { font: inherit; color: inherit; }
 /* iPad mini di traverso: tutto un filo piu' piccolo, cosi' la barra ci sta
    ancora senza che scorrano gli strumenti */
 @media (max-height: 790px) {
-  :root { --btn: 48px; --btn-small: 36px; --swatch: 56px; --swatch-gap: 14px; --colw: 86px; --toolw: 136px; --tool-h: 64px; }
+  :root { --btn: 48px; --btn-small: 36px; --swatch: 56px; --swatch-gap: 14px; --colw: 86px; --toolw: 136px; --tool-min: 48px; }
   .head h1 { font-size: 36px; }
   .card .name { height: 48px; font-size: 20px; }
 }
 /* schermi bassissimi (iPhone di traverso) */
 @media (max-height: 560px) {
-  :root { --btn: 36px; --btn-small: 32px; --swatch: 40px; --swatch-gap: 10px; --colw: 62px; --toolw: 96px; --tool-h: 42px; }
+  :root { --btn: 36px; --btn-small: 32px; --swatch: 40px; --swatch-gap: 10px; --colw: 62px; --toolw: 96px; --tool-min: 40px; }
   #toolbar { gap: 8px; padding: 8px; }
   .pagina { gap: 12px; padding: 14px 20px; }
   .head { min-height: 48px; }

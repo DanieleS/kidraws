@@ -866,9 +866,11 @@ document.addEventListener('pointerdown', (e) => {
 }, true);
 
 function buildBarTop() {
+  // La macchina fotografica stava qui, in cima alla barra. Ma su iPad
+  // "salva" apre il foglio di condivisione di iOS (AirDrop, Messaggi...):
+  // roba da grandi. Adesso sta dietro l'ingranaggio, e qui gli strumenti
+  // ci stanno tutti senza scorrere.
   barTop.innerHTML = '';
-  // in cima, grande e disegnata: la macchina fotografica salva nelle Foto
-  barTop.appendChild(button(toolArt('salva'), 'tool foto', exportImage, 'Salva nelle foto'));
 }
 
 /** Anche la colonna degli strumenti puo' scorrere: sfuma dal lato dove c'e' altro. */
@@ -916,6 +918,7 @@ function buildActions() {
     riga.appendChild(t);
     altroBox.appendChild(riga);
   };
+  voce(button(icon('salva', ICO), 'btn act', () => { setAltro(false); exportImage(); }, 'Salva nelle foto'), 'Salva nelle Foto');
   voce(button(icon('cestino', ICO), 'btn act', () => { setAltro(false); askClear(); }, 'Ricomincia da capo'), 'Ricomincia');
   audioBtn = button(icon('suoni', ICO), 'btn act', () => {
     sounds.setEnabled(!sounds.enabled);

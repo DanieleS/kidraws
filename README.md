@@ -23,8 +23,8 @@ tratto resta dentro quell'area finché non sollevi la penna.
   colorati) e il **foglio**
 - barra a destra, lilla, in due colonne: gli strumenti **disegnati**
   (un pastello, un pennello, una bomboletta... con la punta del colore scelto)
-  all'estrema destra, con la macchina fotografica in cima e annulla /
-  torna ai disegni in fondo; subito accanto i colori grandi (o gli adesivi)
+  all'estrema destra, tutti in vista senza scorrere, con annulla / torna ai
+  disegni in fondo; subito accanto i colori grandi (o gli adesivi)
   che scorrono col dito, le misure del tratto e un ingranaggio con le cose da
   grandi
 - stile "blob pop": contorni spessi blu notte, ombre dure, sfondo sabbia con
@@ -251,24 +251,26 @@ E' un pannello lilla con **due colonne**:
   specchia): pennarello, pastello, pennello, matita,
   bomboletta, bacchetta dei brillantini, arcobaleno, secchiello, gomma e
   adesivi. Non sono icone a fil di ferro ma oggetti riconoscibili: una bimba
-  che non legge sceglie quello che *vede*. In cima la **macchina
-  fotografica** salva nelle Foto; in fondo **annulla** (giallo) e **torna ai
-  disegni** (verde), grandi;
+  che non legge sceglie quello che *vede*. Si dividono l'altezza della
+  colonna (fino a 84 px l'uno), cosi' **su ogni iPad si vedono tutti e
+  dieci**: una cosa che non si vede, per lei, non esiste. Scorrono solo sui
+  telefoni di traverso. In fondo **annulla** (giallo) e **torna ai disegni**
+  (verde), grandi;
 - **subito accanto, verso il foglio, la striscia dei colori** (o degli adesivi, quando si
   sceglie la faccina): pastiglie tonde e grandi (64 px) in fila singola, che
   **scorrono col dito**; sotto, fissi, il bottone dello **spessore** (un
   pallino del colore scelto che a ogni tocco cresce: piccolo, medio, grande e
   di nuovo piccolo) e un **ingranaggio** piccolo e smorto.
 
-**Poca roba, ma grande.** Gli strumenti sono alti ~74 px e larghi quanto la
-colonna (~150 px), i colori 64 px con parecchia aria fra uno e l'altro, niente
-separatori e niente linguetta per scorrere. Se gli strumenti non ci stanno
-tutti (succede sull'iPad da 11"), la colonna scorre anche lei e sfuma dal lato
-dove ce n'e' altri. Il foglio viene un po' piu' piccolo: e' il prezzo di
+**Poca roba, ma grande.** Gli strumenti sono larghi quanto la colonna
+(~150 px), i colori 64 px con parecchia aria fra uno e l'altro, niente
+separatori e niente linguetta per scorrere. Il foglio viene un po' piu' piccolo: e' il prezzo di
 bottoni che un dito di tre anni prende al primo colpo.
 
-**Le cose da grandi stanno dietro l'ingranaggio**: ricomincia, suoni,
-musica, solo Pencil e schermo intero. Prima erano otto bottoncini sempre in
+**Le cose da grandi stanno dietro l'ingranaggio**: salva nelle Foto,
+ricomincia, suoni, musica, solo Pencil e schermo intero. Salva c'e' finito
+anche lui: su iPad apre il foglio di condivisione di iOS (AirDrop,
+Messaggi...), che non e' un posto per una bimba di tre anni. Prima erano otto bottoncini sempre in
 vista, tutti uguali, proprio dove la mano cerca i colori. Il pannello si apre
 a sinistra della barra, con l'icona e il nome, e si chiude toccando fuori.
 

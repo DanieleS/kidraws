@@ -105,15 +105,6 @@ const ART = {
     <circle cx="29" cy="20" r="2.8" fill="${NAVY}"/><circle cx="43" cy="20" r="2.8" fill="${NAVY}"/>
     <path d="M27 28c4 5 14 5 18 0" fill="none" ${S}/>
     <circle cx="24" cy="27" r="3" fill="#ff7b54" opacity=".5"/><circle cx="48" cy="27" r="3" fill="#ff7b54" opacity=".5"/>`,
-
-  // non e' uno strumento ma vive nella stessa colonna: salva nelle foto
-  salva: `
-    <rect x="24" y="8" width="52" height="36" rx="9" fill="#f7a26b" ${S}/>
-    <rect x="24" y="30" width="52" height="14" rx="0" ${SHADE}/>
-    <rect x="58" y="3" width="12" height="7" rx="2" fill="#fff" ${S}/>
-    <circle cx="48" cy="26" r="12" fill="#fff" ${S}/>
-    <circle cx="48" cy="26" r="6" fill="#9edcff" ${S}/>
-    <circle cx="68" cy="16" r="2.6" fill="#fff"/>`,
 };
 
 /** L'illustrazione di uno strumento: un <svg> che si adatta al bottone. */
