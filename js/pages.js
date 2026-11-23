@@ -1,4 +1,5 @@
 import { EXTRA_PAGES } from './extra-pages.js';
+import { MORBIDI_V2_PAGES } from './morbidi-v2-pages.js';
 
 /**
  * pages.js — i disegni, raggruppati per tema.
@@ -125,7 +126,8 @@ for (const theme of THEMES) {
 }
 
 // Estensione raster → SVG: identità stabili, nessuna modifica ai salvataggi esistenti.
-for (const page of EXTRA_PAGES) {
+// Morbidi amici v2 (tools/draw_morbidi_v2.py) in coda ai rispettivi temi.
+for (const page of [...EXTRA_PAGES, ...MORBIDI_V2_PAGES]) {
   const theme = THEMES.find((theme) => theme.id === page.theme);
   if (!theme) throw new Error(`Tema sconosciuto: ${page.theme}`);
   const { theme: _, ...entry } = page;

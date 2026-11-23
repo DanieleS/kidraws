@@ -12,7 +12,8 @@
 // v2: le copie in cache della v1 potevano essere risposte "redirette" (vedi
 // pulita()), inservibili per aprire l'app: meglio buttarle e rifarle
 // v4: 20 nuove tavole raster → SVG, per un totale di 44 disegni offline.
-const CACHE_VERSION = 'pastellandia-v6-barra';
+// v7: 9 disegni Morbidi amici v2, per un totale di 53.
+const CACHE_VERSION = 'pastellandia-v7-morbidi-v2';
 const ASSETS = [
   './',
   './index.html',
@@ -26,6 +27,7 @@ const ASSETS = [
   './js/storage.js',
   './js/pages.js',
   './js/extra-pages.js',
+  './js/morbidi-v2-pages.js',
   './js/music.js',
   './js/icons.js',
   './js/tool-art.js',
@@ -76,6 +78,15 @@ const ASSETS = [
   './art/morbidi-extra-v1/palloncini.svg',
   './art/morbidi-extra-v1/camioncino.svg',
   './art/morbidi-extra-v1/elicottero-v2.svg',
+  './art/morbidi-v2/pinguino.svg',
+  './art/morbidi-v2/sottomarino.svg',
+  './art/morbidi-v2/topolino.svg',
+  './art/morbidi-v2/gufo.svg',
+  './art/morbidi-v2/sole.svg',
+  './art/morbidi-v2/cucciolo.svg',
+  './art/morbidi-v2/pianeta.svg',
+  './art/morbidi-v2/regalo.svg',
+  './art/morbidi-v2/autobus.svg',
   './audio/ninnananna.mp3',
   './audio/mattino.mp3',
   './icons/icon-192.png',

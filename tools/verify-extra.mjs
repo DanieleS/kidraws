@@ -7,7 +7,7 @@ import {PAGES} from '../js/pages.js';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const out=root+'_checks/morbidi-extra/';mkdirSync(out,{recursive:true});
 const manifest=JSON.parse(readFileSync(root+'art-sources/morbidi-extra-v1/manifest.json'));
-if(PAGES.length!==44||new Set(PAGES.map(p=>p.id)).size!==44||manifest.some(e=>!PAGES.some(p=>p.file===e.file)))throw Error('Extra catalog mismatch');
+if(new Set(PAGES.map(p=>p.id)).size!==PAGES.length||manifest.some(e=>!PAGES.some(p=>p.file===e.file)))throw Error('Extra catalog mismatch');
 let failures=0;const report=[];
 for(const entry of manifest){
  execFileSync('python',[root+'tools/raster/source_probes.py',root+entry.source,out+entry.id+'-probes.json',String(entry.min_area_fraction),String(entry.closing)],{stdio:'ignore'});

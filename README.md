@@ -6,7 +6,7 @@ tratto resta dentro quell'area finché non sollevi la penna.
 
 ![anteprima](docs/anteprima.png)
 
-- 24 disegni in 7 temi: Mare, Fattoria, Dinosauri, Giardino, Spazio, Festa,
+- 53 disegni in 7 temi: Mare, Fattoria, Dinosauri, Giardino, Spazio, Festa,
   Per strada
 - 7 pennelli (pennarello, pastello, pennello, matita, spruzzo, brillantini,
   arcobaleno)
@@ -429,6 +429,19 @@ canvas   quello visibile: bianco + paint + masked + art + adesivi
 ```
 
 ## Aggiungere disegni
+
+**Morbidi amici v2** (pinguino, sottomarino, topolino, gufetto, sole, cucciolo
+nell'uovo, pianeta, regalo, autobus) sono scritti come curve nello stesso stile
+dell'album v1 e si rigenerano con
+
+```bash
+npm run disegni:v2         # python3 tools/draw_morbidi_v2.py → art/morbidi-v2/ + js/morbidi-v2-pages.js
+npm run verify:morbidi-v2  # aree vere in Chromium a 1820 e 910 px, niente schegge < 0,15%
+```
+
+Per aggiungerne uno: una riga `add(...)` nel tema giusto, rigenera, verifica, e
+aggiungi il file a `sw.js` (alzando `CACHE_VERSION`).
+
 
 I disegni nuovi si **generano**, non si scrivono a mano:
 
