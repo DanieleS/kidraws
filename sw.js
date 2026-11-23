@@ -12,7 +12,7 @@
 // v2: le copie in cache della v1 potevano essere risposte "redirette" (vedi
 // pulita()), inservibili per aprire l'app: meglio buttarle e rifarle
 // v4: 20 nuove tavole raster → SVG, per un totale di 44 disegni offline.
-const CACHE_VERSION = 'pastellandia-v5-visi';
+const CACHE_VERSION = 'pastellandia-v6-barra';
 const ASSETS = [
   './',
   './index.html',
@@ -28,6 +28,7 @@ const ASSETS = [
   './js/extra-pages.js',
   './js/music.js',
   './js/icons.js',
+  './js/tool-art.js',
   './js/art.js',
   './js/covers.js',
   './fonts/fredoka.woff2',

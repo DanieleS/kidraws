@@ -34,6 +34,7 @@ const PATHS = {
   musicaNo: '<path d="M9 18V5l10-2v6"/><circle cx="6.5" cy="18" r="2.5"/><path d="M15 15l5 5M20 15l-5 5"/>',
   mano: '<path d="M8 12V6a1.5 1.5 0 0 1 3 0v5M11 5a1.5 1.5 0 0 1 3 0v6M14 6a1.5 1.5 0 0 1 3 0v6M8 11a1.5 1.5 0 0 0-3 1v3c0 3.5 2.5 6 6 6h2c3.5 0 6-2.5 6-6v-3a1.5 1.5 0 0 0-3 0"/>',
   penna: '<path d="M12 21l-2-6 8-11 3 2-8 11z"/><path d="M10 15l3 2"/><path d="M4 21h5"/>',
+  ingranaggio: '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/><circle cx="12" cy="12" r="6.5"/>',
   // navigazione
   giu: '<path d="M6 9l6 6 6-6"/>',
   su: '<path d="M6 15l6-6 6 6"/>',
