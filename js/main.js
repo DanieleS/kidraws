@@ -871,6 +871,16 @@ function buildBarTop() {
   barTop.appendChild(button(toolArt('salva'), 'tool foto', exportImage, 'Salva nelle foto'));
 }
 
+/** Anche la colonna degli strumenti puo' scorrere: sfuma dal lato dove c'e' altro. */
+function updateToolsFade() {
+  const max = toolsRow.scrollHeight - toolsRow.clientHeight;
+  toolsRow.classList.toggle('more-up', toolsRow.scrollTop > 4);
+  toolsRow.classList.toggle('more-down', toolsRow.scrollTop < max - 4);
+}
+toolsRow.addEventListener('scroll', updateToolsFade, { passive: true });
+window.addEventListener('resize', updateToolsFade);
+if (window.ResizeObserver) new ResizeObserver(updateToolsFade).observe(toolsRow);
+
 function buildTools() {
   toolsRow.innerHTML = '';
   toolButtons = [];
@@ -947,21 +957,25 @@ function buildColors() {
   }
 }
 
+/**
+ * Lo spessore del tratto e' un bottone solo: un pallino del colore scelto
+ * che a ogni tocco si fa piu' grosso, e dopo il piu' grosso torna piccolo.
+ * Tre pillole una sopra l'altra rubavano posto ai colori.
+ */
+let sizeBtn = null;
 function buildSizes() {
   sizesRow.innerHTML = '';
-  for (const s of SIZES) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'size';
-    b.dataset.size = s.id;
-    b.innerHTML = `<i style="width:${s.dot}px;height:${s.dot}px"></i>`;
-    b.setAttribute('aria-label', `tratto ${s.id}`);
-    b.addEventListener('click', () => {
-      state.size = s.mul;
-      refreshTools();
-    });
-    sizesRow.appendChild(b);
-  }
+  sizeBtn = document.createElement('button');
+  sizeBtn.type = 'button';
+  sizeBtn.className = 'size';
+  sizeBtn.title = 'Spessore del tratto';
+  sizeBtn.innerHTML = '<i></i>';
+  sizeBtn.addEventListener('click', () => {
+    const i = SIZES.findIndex((x) => x.mul === state.size);
+    state.size = SIZES[(i + 1) % SIZES.length].mul;
+    refreshTools();
+  });
+  sizesRow.appendChild(sizeBtn);
 }
 
 function buildStickerBar() {
@@ -989,9 +1003,10 @@ function refreshTools() {
   for (const b of colorsRow.querySelectorAll('.swatch')) {
     b.classList.toggle('on', b.dataset.color === state.color);
   }
-  for (const b of sizesRow.querySelectorAll('.size')) {
-    const s = SIZES.find((x) => x.id === b.dataset.size);
-    b.classList.toggle('on', s && s.mul === state.size);
+  if (sizeBtn) {
+    const s = SIZES.find((x) => x.mul === state.size) || SIZES[1];
+    sizeBtn.dataset.size = s.id;
+    sizeBtn.setAttribute('aria-label', `tratto ${s.id}`);
   }
   for (const b of stickerRow.querySelectorAll('.sticker')) {
     b.classList.toggle('on', b.dataset.sticker === state.sticker);

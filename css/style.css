@@ -21,12 +21,11 @@
   --line: 5px;                    /* il contorno dei pannelli e delle carte */
   --btn: 54px;
   --btn-small: 40px;
-  --swatch: 50px;
-  --swatch-gap: 14px;
-  --size-h: 30px;
-  --colw: 76px;                   /* larghezza della striscia dei colori */
-  --toolw: 124px;                 /* larghezza della colonna degli strumenti */
-  --tool-h: 58px;                 /* altezza di uno strumento disegnato */
+  --swatch: 64px;
+  --swatch-gap: 16px;
+  --colw: 98px;                   /* larghezza della striscia dei colori */
+  --toolw: 152px;                 /* larghezza della colonna degli strumenti */
+  --tool-h: 74px;                 /* altezza di uno strumento disegnato */
   --radius: 16px;
 }
 
@@ -295,9 +294,9 @@ button { font: inherit; color: inherit; }
   min-height: 0;
   display: flex;
   flex-direction: row-reverse;
-  gap: 8px;
-  padding: 10px 8px 10px 10px;
-  padding-right: calc(8px + env(safe-area-inset-right));
+  gap: 14px;
+  padding: 14px 12px 14px 14px;
+  padding-right: calc(12px + env(safe-area-inset-right));
   margin-right: calc(-1 * env(safe-area-inset-right));
   background: var(--lilla);
   border: var(--line) solid var(--navy);
@@ -319,7 +318,7 @@ button { font: inherit; color: inherit; }
 
 .col-tools {
   width: var(--toolw);
-  gap: 6px;
+  gap: 12px;
 }
 
 .tools {
@@ -327,8 +326,7 @@ button { font: inherit; color: inherit; }
   min-height: 0;
   display: flex;
   flex-direction: column;
-  justify-content: space-evenly;
-  gap: 2px;
+  gap: 6px;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: none;
@@ -337,6 +335,10 @@ button { font: inherit; color: inherit; }
   padding-left: 8px;
 }
 .tools::-webkit-scrollbar { display: none; }
+/* quando gli strumenti non ci stanno tutti, sfumano dal lato dove ce n'e' altri */
+.tools.more-down { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 40px), transparent); }
+.tools.more-up { -webkit-mask-image: linear-gradient(to top, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(to top, #000 calc(100% - 40px), transparent); }
+.tools.more-up.more-down { -webkit-mask-image: linear-gradient(transparent, #000 40px, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(transparent, #000 40px, #000 calc(100% - 40px), transparent); }
 
 /* Lo strumento e' il disegno, senza bottone intorno, con la punta verso il
    foglio (che sta a sinistra: il disegno, fatto a punta a destra, si
@@ -353,7 +355,7 @@ button { font: inherit; color: inherit; }
   background: transparent;
   display: grid;
   place-items: center;
-  padding: 0 4px;
+  padding: 2px 8px;
   cursor: pointer;
   transition: transform 0.12s ease, background 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
 }
@@ -381,12 +383,9 @@ button { font: inherit; color: inherit; }
 .tool.foto:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--navy); }
 
 .bar-fixed { flex: 0 0 auto; }
-.bar-fixed.top { padding-bottom: 6px; border-bottom: 4px dashed rgba(27, 36, 64, 0.35); }
 .bar-fixed.actions {
   display: flex;
-  gap: 8px;
-  padding-top: 8px;
-  border-top: 4px dashed rgba(27, 36, 64, 0.35);
+  gap: 10px;
 }
 
 .act {
@@ -410,9 +409,9 @@ button { font: inherit; color: inherit; }
 .act.undo, .act.back {
   flex: 1 1 0;
   width: auto;
-  height: var(--btn);
+  height: calc(var(--btn) + 6px);
   border-width: 4px;
-  border-radius: 16px;
+  border-radius: 18px;
   box-shadow: 0 4px 0 var(--navy);
 }
 .act.undo { background: #ffd93d; }
@@ -423,8 +422,8 @@ button { font: inherit; color: inherit; }
 
 .col-palette {
   width: var(--colw);
-  gap: 8px;
-  padding: 8px 0;
+  gap: 10px;
+  padding: 6px 0 12px;
   align-items: center;
   background: var(--lilla-chiaro);
   border: 4px solid var(--navy);
@@ -456,7 +455,7 @@ button { font: inherit; color: inherit; }
   overscroll-behavior: contain;
   touch-action: pan-y;
   -webkit-overflow-scrolling: touch;
-  padding: 12px 0 14px;
+  padding: 14px 0 16px;
   display: flex;
   flex-direction: column;
   scrollbar-width: none;
@@ -484,6 +483,9 @@ button { font: inherit; color: inherit; }
 /* La freccia: si tocca e la colonna scorre da sola, per chi non sa ancora
    trascinare. Finche' c'e' qualcosa da scorrere tiene il posto (visibility)
    per non far ballare la barra; se ci sta tutto sparisce. */
+/* (con colori cosi' grandi la linguetta non c'e' piu': bastano le sfumature
+   e la spintarella all'avvio; il bottone resta nel markup, spento) */
+.scroll-hint { display: none !important; }
 .scroll-hint {
   flex: 0 0 auto;
   width: calc(100% - 14px);
@@ -517,17 +519,17 @@ button { font: inherit; color: inherit; }
   flex: 0 0 auto;
   width: var(--swatch);
   height: var(--swatch);
-  border: 3px solid rgba(27, 36, 64, 0.22);
+  border: 3px solid rgba(27, 36, 64, 0.18);
   border-radius: 50%;
   padding: 0;
-  box-shadow: inset 0 -5px 0 rgba(27, 36, 64, 0.16);
+  box-shadow: inset 0 -6px 0 rgba(27, 36, 64, 0.16);
   transition: transform 0.12s ease, box-shadow 0.12s ease;
 }
 .swatch:active { transform: scale(0.92); }
 .swatch.on {
   border: 4px solid var(--navy);
-  transform: scale(1.12);
-  box-shadow: inset 0 -5px 0 rgba(27, 36, 64, 0.16), 0 0 0 3px #fff, 0 0 0 6px var(--navy);
+  transform: scale(1.08);
+  box-shadow: inset 0 -6px 0 rgba(27, 36, 64, 0.16), 0 0 0 4px #fff, 0 0 0 8px var(--navy);
 }
 
 /* adesivi: stanno nel posto dei colori */
@@ -547,37 +549,37 @@ button { font: inherit; color: inherit; }
 }
 .sticker.on { background: #ffd93d; box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--navy); }
 
-/* le tre misure del tratto: pallini sempre piu' grossi, uno sotto l'altro */
-.sizes {
-  flex: 0 0 auto;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-  padding-top: 8px;
-  border-top: 4px dashed rgba(27, 36, 64, 0.3);
-  width: calc(100% - 12px);
-}
+/* lo spessore del tratto: un bottone solo, col pallino del colore scelto
+   che cresce a ogni tocco (S, M, L e di nuovo S) */
+.sizes { flex: 0 0 auto; }
 .size {
-  width: calc(var(--colw) - 24px);
-  height: var(--size-h);
-  border: 3px solid var(--navy);
-  border-radius: 999px;
+  width: calc(var(--swatch) - 4px);
+  height: calc(var(--swatch) - 4px);
+  border: 4px solid var(--navy);
+  border-radius: 50%;
   background: #fff;
   display: grid;
   place-items: center;
   padding: 0;
-  box-shadow: 0 3px 0 var(--navy);
+  box-shadow: 0 4px 0 var(--navy);
 }
-.size:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--navy); }
-.size i { display: block; border-radius: 50%; background: var(--navy); }
-.size.on { background: #ffd93d; }
+.size:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--navy); }
+.size i {
+  display: block;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid var(--navy);
+  transition: width 0.15s ease, height 0.15s ease;
+}
+.size[data-size="S"] i { width: 14px; height: 14px; }
+.size[data-size="M"] i { width: 24px; height: 24px; }
+.size[data-size="L"] i { width: 36px; height: 36px; }
 
 /* l'ingranaggio: piccolo e smorto, apposta */
 .btn.gear {
   flex: 0 0 auto;
-  width: 40px;
-  height: 40px;
+  width: 42px;
+  height: 42px;
   border-width: 3px;
   border-radius: 50%;
   box-shadow: 0 3px 0 var(--navy);
@@ -718,13 +720,14 @@ button { font: inherit; color: inherit; }
 /* iPad mini di traverso: tutto un filo piu' piccolo, cosi' la barra ci sta
    ancora senza che scorrano gli strumenti */
 @media (max-height: 790px) {
-  :root { --btn: 48px; --btn-small: 36px; --swatch: 44px; --swatch-gap: 12px; --size-h: 26px; --colw: 68px; --toolw: 100px; --tool-h: 48px; }
+  :root { --btn: 48px; --btn-small: 36px; --swatch: 56px; --swatch-gap: 14px; --colw: 86px; --toolw: 136px; --tool-h: 64px; }
   .head h1 { font-size: 36px; }
   .card .name { height: 48px; font-size: 20px; }
 }
 /* schermi bassissimi (iPhone di traverso) */
 @media (max-height: 560px) {
-  :root { --btn: 40px; --btn-small: 32px; --swatch: 34px; --swatch-gap: 10px; --size-h: 22px; --colw: 54px; --toolw: 80px; --tool-h: 34px; }
+  :root { --btn: 36px; --btn-small: 32px; --swatch: 40px; --swatch-gap: 10px; --colw: 62px; --toolw: 96px; --tool-h: 42px; }
+  #toolbar { gap: 8px; padding: 8px; }
   .pagina { gap: 12px; padding: 14px 20px; }
   .head { min-height: 48px; }
   .head h1 { font-size: 28px; }

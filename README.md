@@ -255,9 +255,17 @@ E' un pannello lilla con **due colonne**:
   fotografica** salva nelle Foto; in fondo **annulla** (giallo) e **torna ai
   disegni** (verde), grandi;
 - **subito accanto, verso il foglio, la striscia dei colori** (o degli adesivi, quando si
-  sceglie la faccina): pastiglie tonde e grandi (50 px) in fila singola, che
-  **scorrono col dito**; sotto, fisse, le tre misure del tratto e un
-  **ingranaggio** piccolo e smorto.
+  sceglie la faccina): pastiglie tonde e grandi (64 px) in fila singola, che
+  **scorrono col dito**; sotto, fissi, il bottone dello **spessore** (un
+  pallino del colore scelto che a ogni tocco cresce: piccolo, medio, grande e
+  di nuovo piccolo) e un **ingranaggio** piccolo e smorto.
+
+**Poca roba, ma grande.** Gli strumenti sono alti ~74 px e larghi quanto la
+colonna (~150 px), i colori 64 px con parecchia aria fra uno e l'altro, niente
+separatori e niente linguetta per scorrere. Se gli strumenti non ci stanno
+tutti (succede sull'iPad da 11"), la colonna scorre anche lei e sfuma dal lato
+dove ce n'e' altri. Il foglio viene un po' piu' piccolo: e' il prezzo di
+bottoni che un dito di tre anni prende al primo colpo.
 
 **Le cose da grandi stanno dietro l'ingranaggio**: ricomincia, suoni,
 musica, solo Pencil e schermo intero. Prima erano otto bottoncini sempre in
@@ -275,14 +283,13 @@ si potrebbe usare comunque, quindi tenere due file separate era solo spazio
 buttato. Il titolino della tavolozza (solo per chi legge lo schermo) dice
 quale delle due stai guardando, e la tavolozza si porta da sola sotto gli occhi quando cambia.
 
-**Si scorre, e si vede che si scorre.** La colonna dei colori e' l'unica
-cosa scorrevole di tutta l'app, e lo dichiara in tre modi: le sfumature in cima e in fondo
-compaiono solo dal lato dove c'e' ancora roba, la barretta di scorrimento resta
-visibile, e sotto c'e' una linguetta ▾ che si agita un attimo e che si puo'
-toccare per scorrere (un dito piccolo tocca meglio di quanto trascina).
-All'avvio la barra fa un mezzo scatto verso il basso e torna su: e' il modo
-piu' corto per dire "qui sotto c'e' dell'altro". Quando invece ci sta tutta,
-la linguetta sparisce del tutto e lascia il posto ai bottoni.
+**Si scorre, e si vede che si scorre.** Colori e strumenti sono le uniche
+cose scorrevoli dell'app, e lo dichiarano con le sfumature in cima e in fondo,
+che compaiono solo dal lato dove c'e' ancora roba. All'avvio la striscia dei
+colori fa un mezzo scatto verso il basso e torna su: e' il modo piu' corto per
+dire "qui sotto c'e' dell'altro". (C'era anche una linguetta ▾ da toccare per
+scorrere: con i colori cosi' grandi rubava posto, e' rimasta nel markup ma
+spenta dal CSS.)
 
 Due dettagli tecnici che sembrano scemi ma non lo sono:
 
@@ -292,7 +299,7 @@ Due dettagli tecnici che sembrano scemi ma non lo sono:
   foglio dice `none` e la barra dice `pan-y`.
 - lo scorrimento morbido e' animato a mano, non con `behavior: 'smooth'`: il
   browser annulla le animazioni di scorrimento quando arriva un gesto
-  dell'utente, e qui il gesto c'e' sempre (il dito che tocca la linguetta),
+  dell'utente, e qui il gesto c'e' sempre (il dito che tocca la barra),
   quindi con `smooth` non si muoveva niente.
 
 ## Il cestino chiede prima
