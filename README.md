@@ -21,9 +21,12 @@ tratto resta dentro quell'area finché non sollevi la penna.
 - tre schermate: i **temi** (con la carta "Continua" e le copertine che l'app
   colora da sola), i **disegni del tema** (quelli gia' colorati si vedono
   colorati) e il **foglio**
-- barra a destra in due colonne larghe un bottone: gli strumenti, fissi,
-  all'estrema destra; i colori (o gli adesivi) in fila subito a sinistra,
-  che scorrono col dito; in fondo i bottoni di servizio
+- barra a sinistra, lilla, in due colonne: gli strumenti **disegnati**
+  (un pastello, un pennello, una bomboletta... con la punta del colore scelto)
+  all'estrema sinistra, con la macchina fotografica in cima e annulla /
+  torna ai disegni in fondo; subito accanto i colori grandi (o gli adesivi)
+  che scorrono col dito, le misure del tratto e un ingranaggio con le cose da
+  grandi
 - stile "blob pop": contorni spessi blu notte, ombre dure, sfondo sabbia con
   macchie pastello, icone disegnate (niente emoji nell'interfaccia), carattere
   Fredoka servito in locale
@@ -55,8 +58,8 @@ metterla sull'iPad.
 
 C'e' pero' una regola voluta, il **palm rejection**: appena l'app vede un evento
 della Pencil passa in "solo Pencil" e da quel momento ignora dita e palmo, cosi'
-la mano appoggiata sullo schermo non lascia segni. Il pulsante ✋/✏️ in fondo
-alla barra lo spegne e riaccende; la modalita' non viene ricordata tra una
+la mano appoggiata sullo schermo non lascia segni. Il pulsante ✋/✏️ dietro
+l'ingranaggio della barra lo spegne e riaccende; la modalita' non viene ricordata tra una
 sessione e l'altra, quindi ogni volta che riapre l'app il dito funziona di
 nuovo finche' non
 tocca la Pencil.
@@ -104,7 +107,7 @@ Il contesto audio nasce al **primo tocco**, non al caricamento: i browser non lo
 lasciano partire prima di un gesto, e su iPad va riattivato quando l'app torna
 in primo piano (lo fa da se' a ogni `pointerdown`).
 
-Il pulsante 🔊/🔇 in fondo alla barra spegne tutto, e la scelta viene ricordata
+Il pulsante 🔊/🔇 dietro l'ingranaggio della barra spegne tutto, e la scelta viene ricordata
 (a differenza del palm rejection: se la mamma zittisce l'app, resta zitta anche
 riaprendola).
 
@@ -141,7 +144,7 @@ Due dettagli che sembrano cavilli e invece sono la differenza fra "funziona" e
   puo' andare in rete, quindi il **service worker** taglia lui il pezzo dalla
   copia in cache (`partial()` in `sw.js`).
 
-Il pulsante 🎵/🤫 in fondo alla barra la accende e la spegne, ed e' separato
+Il pulsante 🎵/🤫 dietro l'ingranaggio della barra la accende e la spegne, ed e' separato
 dal 🔊 degli strumenti: sono due voglie diverse ("basta musica" non vuol dire
 "basta pastelli"). Come per i suoni, la scelta viene ricordata. Quando l'app
 va in secondo piano la musica si mette in pausa dov'e' e riprende da li'.
@@ -217,11 +220,11 @@ adesivi restano emoji perche' li' sono contenuto. Il carattere e' **Fredoka**
 (OFL), servito da `fonts/` e in cache offline: un font da rete non
 funzionerebbe senza rete.
 
-**La selezione non sborda mai.** Lo strumento scelto si *riempie* del colore
-scelto (niente ingrandimenti che uscivano dalla colonna e venivano tagliati),
-e la pastiglia del colore scelto ha un anello che sta dentro il margine della
-colonna. Per il bianco, che sul fondo chiaro non si vedrebbe, il riempimento
-e' giallo.
+**La selezione non sborda mai.** Lo strumento scelto sta su una mattonella
+bianca e scivola un po' verso il foglio (dentro il margine della colonna), e
+la pastiglia del colore scelto si gonfia con un anello che sta dentro la
+striscia dei colori. Per il bianco, che sul fondo chiaro non si vedrebbe, la
+punta degli strumenti diventa gialla.
 
 ## Il pennello arcobaleno
 
@@ -233,39 +236,43 @@ del tratto, due passate vicine farebbero un pasticcio. Scegliere un colore
 mentre e' in mano l'arcobaleno riporta al pennarello: se lei tocca un colore
 vuole colorare con quello.
 
-## La barra a destra: due colonne
+## La barra a sinistra: strumenti disegnati e colori grandi
 
-La barra sta **in verticale sulla destra**. Sul foglio, che e' largo 7:5, una
+La barra sta **in verticale sulla sinistra**. Sul foglio, che e' largo 7:5, una
 barra orizzontale rubava altezza proprio dove serve: in verticale il disegno
-viene fuori piu' grande.
+viene fuori piu' grande. E sta a **sinistra** perche' la mano che disegna (di
+solito la destra) appoggia il palmo alla sua destra: con la barra di la' il
+palmo finiva sui bottoni.
 
-E' fatta di **due colonne larghe un bottone**, piu' una striscia in fondo:
+E' un pannello lilla con **due colonne**:
 
-- all'**estrema destra la colonna degli strumenti**, fissa: in fila i sette
-  pennelli, il secchiello, la gomma e gli adesivi. E' quella che la mano
-  raggiunge senza guardare, e non si muove mai;
-- **subito a sinistra la colonna dei colori** (o degli adesivi, quando si
-  sceglie 😀): venti pastiglie grandi in fila singola, che **scorrono col
-  dito**; sotto, fisse, le tre misure del tratto come pillole una sopra
-  l'altra;
-- **in fondo, di traverso su tutte e due**, tre per fila: galleria 🖼️,
-  schermo intero ⛶, annulla, cestino, salva, suoni, musica e solo-Pencil.
+- all'**estrema sinistra gli strumenti**, disegnati sdraiati con la punta
+  verso il foglio (`js/tool-art.js`): pennarello, pastello, pennello, matita,
+  bomboletta, bacchetta dei brillantini, arcobaleno, secchiello, gomma e
+  adesivi. Non sono icone a fil di ferro ma oggetti riconoscibili: una bimba
+  che non legge sceglie quello che *vede*. In cima la **macchina
+  fotografica** salva nelle Foto; in fondo **annulla** (giallo) e **torna ai
+  disegni** (verde), grandi;
+- **subito accanto la striscia dei colori** (o degli adesivi, quando si
+  sceglie la faccina): pastiglie tonde e grandi (50 px) in fila singola, che
+  **scorrono col dito**; sotto, fisse, le tre misure del tratto e un
+  **ingranaggio** piccolo e smorto.
 
-Solo i colori scorrono, e le pastiglie sono grandi (48 px) perche' un dito
-piccolo le prenda al volo. I titolini "Strumenti" e "Tratto" non ci sono
-piu': i bottoni si spiegano da soli. Resta quello della tavolozza, che dice
-se stai guardando i colori o gli adesivi. La barra in tutto e' larga ~150 px,
-e il foglio su un iPad da 11" viene ~980x700, quasi come senza barra.
+**Le cose da grandi stanno dietro l'ingranaggio**: ricomincia, suoni,
+musica, solo Pencil e schermo intero. Prima erano otto bottoncini sempre in
+vista, tutti uguali, proprio dove la mano cerca i colori. Il pannello si apre
+a destra della barra, con l'icona e il nome, e si chiude toccando fuori.
 
-**Lo strumento scelto si riempie del colore scelto.** Cosi' a colpo d'occhio
-si vede "con cosa" e "di che colore" si sta colorando, senza cercare il
-pallino nella tavolozza.
+**La punta degli strumenti e' del colore scelto.** La parte che colora (la
+punta del pennarello, il corpo del pastello, la vernice nel secchiello) segue
+il colore scelto, cosi' a colpo d'occhio si vede "con cosa" e "di che colore"
+si sta colorando, senza cercare il pallino nella tavolozza.
 
 **Gli adesivi prendono il posto dei colori.** Quando scegli 😀 la fila dei
 colori sparisce e al suo posto arrivano le emoji: con un adesivo il colore non
 si potrebbe usare comunque, quindi tenere due file separate era solo spazio
-buttato. Il titolino sopra la tavolozza dice sempre quale delle due stai
-guardando, e la tavolozza si porta da sola sotto gli occhi quando cambia.
+buttato. Il titolino della tavolozza (solo per chi legge lo schermo) dice
+quale delle due stai guardando, e la tavolozza si porta da sola sotto gli occhi quando cambia.
 
 **Si scorre, e si vede che si scorre.** La colonna dei colori e' l'unica
 cosa scorrevole di tutta l'app, e lo dichiara in tre modi: le sfumature in cima e in fondo
@@ -307,7 +314,7 @@ Due strade, a seconda di come e' stata aperta:
 - **dentro il browser**: serve la Fullscreen API, che pero' vuole per forza un
   gesto. Quindi l'app ci prova da sola al **primo dito alzato** (al rilascio,
   non al tocco, cosi' il primo tratto lo finisce in pace) e mette un pulsante
-  ⛶ in cima alla barra per entrare e uscire a mano. Se esci col pulsante la
+  ⛶ dietro l'ingranaggio per entrare e uscire a mano. Se esci col pulsante la
   scelta viene ricordata e l'app non insiste piu'.
 
 Sull'iPad c'e' un tranello: tutti i browser sono WebKit (anche Chrome), e
@@ -649,6 +656,7 @@ PORT=8124 npm run verify:offline
 index.html              markup: le tre schermate (temi, disegni, foglio)
 css/style.css           lo stile "blob pop": contorni, ombre dure, la barra
 js/icons.js             le icone dell'interfaccia, disegnate (SVG)
+js/tool-art.js          gli strumenti della barra, illustrati a colori (SVG)
 js/art.js               caricare un disegno e tenerne solo l'inchiostro
 js/covers.js            le copertine dei temi, colorate dall'app e in cache
 fonts/fredoka.woff2     il carattere, servito in locale
@@ -685,7 +693,7 @@ tools/make_icons.py     genera le icone PNG (solo zlib, zero dipendenze)
 - più disegni: Spazio e Festa hanno due pezzi a testa, ne vogliono altri
 - riempimento con sfumatura, o texture tipo glitter per il secchiello
 - adesivi ruotabili/ridimensionabili a due dita
-- in verticale (iPad in piedi) la barra a destra stringe molto il foglio: una
+- in verticale (iPad in piedi) la barra a sinistra stringe molto il foglio: una
   barra orizzontale in basso, solo in quel caso, lo farebbe respirare
 - se vuoi il nativo: la logica delle maschere si ritraduce quasi uguale con
   `CGImage` + un flood fill in Swift, e PencilKit ti dà tratti più fluidi

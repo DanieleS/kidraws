@@ -20,6 +20,7 @@ import { sounds } from './sounds.js';
 import { music } from './music.js';
 import { saveDrawing, loadDrawing, deleteDrawing } from './storage.js';
 import { icon } from './icons.js';
+import { toolArt } from './tool-art.js';
 import { loadArtImage, drawArtCentered, soloInchiostro } from './art.js';
 import { coverUrl } from './covers.js';
 
@@ -843,52 +844,87 @@ let audioBtn = null;
 let musicBtn = null;
 let fsBtn = null;
 
-const ICO = 20;   // le icone dei bottoni di servizio
+const ICO = 24;   // le icone dei bottoni di servizio
+
+const gearBtn = document.getElementById('gear');
+const altroBox = document.getElementById('altro');
+
+/** Il pannello delle cose da grandi: si apre e si chiude con l'ingranaggio. */
+function setAltro(open) {
+  altroBox.classList.toggle('hidden', !open);
+  gearBtn.classList.toggle('on', open);
+  gearBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+gearBtn.innerHTML = icon('ingranaggio', 24, 2.4);
+gearBtn.addEventListener('click', () => setAltro(altroBox.classList.contains('hidden')));
+// un tocco fuori dal pannello lo chiude (anche sul foglio: e' un tocco "perso",
+// ma meglio di un pannello che resta aperto sopra il disegno)
+document.addEventListener('pointerdown', (e) => {
+  if (altroBox.classList.contains('hidden')) return;
+  if (altroBox.contains(e.target) || gearBtn.contains(e.target)) return;
+  setAltro(false);
+}, true);
+
 function buildBarTop() {
   barTop.innerHTML = '';
-  // la galleria porta ai disegni dello stesso tema: un passo indietro, non due
-  barTop.appendChild(button(icon('galleria', ICO), 'btn act', () => showTema(themeOf(state.page).id), 'Scegli disegno'));
-  if (fsSupported && !fsStandalone()) {
-    fsBtn = button(icon('schermo', ICO), 'btn act', toggleFullscreen, 'Schermo intero');
-    barTop.appendChild(fsBtn);
-  }
+  // in cima, grande e disegnata: la macchina fotografica salva nelle Foto
+  barTop.appendChild(button(toolArt('salva'), 'tool foto', exportImage, 'Salva nelle foto'));
 }
 
 function buildTools() {
   toolsRow.innerHTML = '';
   toolButtons = [];
-  const add = (id, ico, name) => {
-    const b = button(icon(ico, 28, 2.4), 'tool', () => setTool(id), name);
+  const add = (id, name) => {
+    const b = button(toolArt(id), 'tool', () => setTool(id), name);
     b.dataset.tool = id;
     toolButtons.push(b);
     toolsRow.appendChild(b);
   };
-  for (const br of BRUSHES) add(br.id, br.icon, br.name);
-  add('riempi', 'riempi', 'Riempi tutta l\'area');
-  add('gomma', 'gomma', 'Gomma');
-  add('sticker', 'sticker', 'Adesivi');
+  for (const br of BRUSHES) add(br.id, br.name);
+  add('riempi', 'Riempi tutta l\'area');
+  add('gomma', 'Gomma');
+  add('sticker', 'Adesivi');
 }
 
 function buildActions() {
+  // in fondo alla colonna degli strumenti: annulla e "torna ai disegni"
+  // (la galleria porta ai disegni dello stesso tema: un passo indietro, non due)
   barActions.innerHTML = '';
-  undoBtn = button(icon('annulla', ICO), 'btn act', undo, 'Annulla');
+  undoBtn = button(icon('annulla', 30, 2.8), 'btn act undo', undo, 'Annulla');
   barActions.appendChild(undoBtn);
-  barActions.appendChild(button(icon('cestino', ICO), 'btn act', askClear, 'Ricomincia da capo'));
-  barActions.appendChild(button(icon('salva', ICO), 'btn act', exportImage, 'Salva nelle foto'));
+  barActions.appendChild(button(icon('galleria', 30, 2.6), 'btn act back',
+    () => { setAltro(false); showTema(themeOf(state.page).id); }, 'Scegli disegno'));
+
+  // dietro l'ingranaggio
+  altroBox.innerHTML = '';
+  const voce = (btn, testo) => {
+    const riga = document.createElement('div');
+    riga.className = 'voce';
+    riga.appendChild(btn);
+    const t = document.createElement('span');
+    t.textContent = testo;
+    riga.appendChild(t);
+    altroBox.appendChild(riga);
+  };
+  voce(button(icon('cestino', ICO), 'btn act', () => { setAltro(false); askClear(); }, 'Ricomincia da capo'), 'Ricomincia');
   audioBtn = button(icon('suoni', ICO), 'btn act', () => {
     sounds.setEnabled(!sounds.enabled);
     if (sounds.enabled) sounds.oneShot('sticker'); // fa sentire che e' tornato
     refreshTools();
   }, 'Suoni degli strumenti');
-  barActions.appendChild(audioBtn);
+  voce(audioBtn, 'Suoni');
   musicBtn = button(icon('musica', ICO), 'btn act', () => {
     // il click e' un gesto dell'utente: e' qui che la musica puo' partire
     music.setEnabled(!music.enabled);
     refreshTools();
   }, 'Musica di sottofondo');
-  barActions.appendChild(musicBtn);
+  voce(musicBtn, 'Musica');
   penBtn = button(icon('mano', ICO), 'btn act', () => setPenOnly(!state.penOnly), 'Solo Pencil (ignora le dita)');
-  barActions.appendChild(penBtn);
+  voce(penBtn, 'Solo Pencil');
+  if (fsSupported && !fsStandalone()) {
+    fsBtn = button(icon('schermo', ICO), 'btn act', toggleFullscreen, 'Schermo intero');
+    voce(fsBtn, 'Schermo intero');
+  }
 }
 
 function buildColors() {

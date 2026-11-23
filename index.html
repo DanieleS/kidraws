@@ -46,44 +46,47 @@
     <div class="cards disegni" id="disegni"></div>
   </section>
 
-  <!-- 3. Il foglio, con la barra a due colonne: strumenti fissi a destra,
-       colori (o adesivi) che scorrono subito a sinistra, misure del tratto
-       fisse sotto, e in fondo galleria, schermo intero e bottoni di servizio. -->
+  <!-- 3. Il foglio, con la barra a SINISTRA (la mano che disegna, di solito
+       la destra, non ci appoggia sopra il palmo). Due colonne: gli strumenti
+       disegnati, grandi, all'estrema sinistra (in cima la macchina fotografica
+       per salvare, in fondo annulla e "torna ai disegni"); subito accanto i
+       colori (o gli adesivi) che scorrono, le misure del tratto e
+       l'ingranaggio con le cose da grandi. -->
   <section id="foglio" class="screen hidden">
+    <aside id="toolbar">
+      <div class="col col-tools">
+        <div class="bar-fixed top" id="bartop"></div>
+        <div class="tools" id="tools" aria-label="Strumenti"></div>
+        <div class="bar-fixed actions" id="baractions"></div>
+      </div>
+
+      <div class="col col-palette">
+        <div class="bar-wrap" id="barwrap">
+          <div class="bar-scroll" id="barscroll">
+            <!-- Colori e adesivi si danno il cambio: con gli adesivi il colore
+                 non si puo' usare, quindi tanto vale metterli nello stesso posto. -->
+            <section class="group" id="palette">
+              <h2 class="group-label" id="palette-label">Colori</h2>
+              <div class="pal" id="colors"></div>
+              <div class="pal hidden" id="stickerbar"></div>
+            </section>
+          </div>
+        </div>
+        <button class="scroll-hint" id="scrollhint" type="button" aria-label="Scorri per vedere il resto"></button>
+        <div class="sizes" id="sizes" aria-label="Tratto"></div>
+        <button class="btn gear" id="gear" type="button" aria-label="Altre cose" title="Altre cose" aria-expanded="false"></button>
+      </div>
+
+      <!-- le cose da grandi: ricomincia, suoni, musica, solo Pencil, schermo
+           intero. Stanno dietro l'ingranaggio, lontano dalle dita piccole. -->
+      <div class="altro hidden" id="altro" role="dialog" aria-label="Altre cose"></div>
+    </aside>
+
     <main id="stage">
       <div id="page">
         <canvas id="canvas" width="1820" height="1300"></canvas>
       </div>
     </main>
-
-    <aside id="toolbar">
-      <div class="cols">
-        <div class="col col-palette">
-          <div class="bar-wrap" id="barwrap">
-            <div class="bar-scroll" id="barscroll">
-              <!-- Colori e adesivi si danno il cambio: con gli adesivi il colore
-                   non si puo' usare, quindi tanto vale metterli nello stesso posto. -->
-              <section class="group" id="palette">
-                <h2 class="group-label" id="palette-label">Colori</h2>
-                <div class="pal" id="colors"></div>
-                <div class="pal hidden" id="stickerbar"></div>
-              </section>
-            </div>
-          </div>
-          <button class="scroll-hint" id="scrollhint" type="button" aria-label="Scorri per vedere il resto"></button>
-          <div class="grid sizes" id="sizes" aria-label="Tratto"></div>
-        </div>
-
-        <div class="col col-tools">
-          <div class="grid" id="tools" aria-label="Strumenti"></div>
-        </div>
-      </div>
-
-      <div class="bar-fixed bottom">
-        <div class="bar-fixed top" id="bartop"></div>
-        <div class="bar-fixed actions" id="baractions"></div>
-      </div>
-    </aside>
   </section>
 
   <div id="loading" class="hidden"><span class="crayon" aria-hidden="true"></span> Preparo i colori…</div>
