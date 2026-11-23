@@ -4,7 +4,7 @@
    leggere per usarli, niente zoom accidentale.
 
    Tre schermate, una alla volta: i temi (#home), i disegni di un tema
-   (#tema) e il foglio (#foglio) con la barra a sinistra in due colonne. */
+   (#tema) e il foglio (#foglio) con la barra a destra in due colonne. */
 
 @font-face {
   font-family: "Fredoka";
@@ -247,7 +247,8 @@ button { font: inherit; color: inherit; }
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 18px 24px 24px 20px;
+  order: 1;
+  padding: 18px 28px 24px 22px;
   position: relative;
   container-type: size;
 }
@@ -277,29 +278,32 @@ button { font: inherit; color: inherit; }
   touch-action: none;
 }
 
-/* ---------- la barra, a sinistra ---------- */
+/* ---------- la barra, a destra ---------- */
 
-/* Un pannello lilla attaccato al bordo sinistro, con due colonne: gli
-   strumenti disegnati (larghi, sul lilla) e i colori (su una striscia
-   chiara). Niente scritte: si sceglie guardando. */
+/* Un pannello lilla attaccato al bordo destro, con due colonne: i colori
+   (su una striscia chiara) accanto al foglio e gli strumenti disegnati
+   (larghi, sul lilla) all'estrema destra. Niente scritte: si sceglie
+   guardando. Nel markup la barra viene prima del foglio: qui la si porta a
+   destra con `order` e le colonne si invertono con `row-reverse`. */
 #toolbar {
   --lilla: #c9b8ff;
   --lilla-chiaro: #f3eeff;
+  order: 2;
   flex: 0 0 auto;
   touch-action: pan-y;
   height: 100%;
   min-height: 0;
   display: flex;
-  flex-direction: row;
+  flex-direction: row-reverse;
   gap: 8px;
-  padding: 10px 10px 10px 8px;
-  padding-left: calc(8px + env(safe-area-inset-left));
-  margin-left: calc(-1 * env(safe-area-inset-left));
+  padding: 10px 8px 10px 10px;
+  padding-right: calc(8px + env(safe-area-inset-right));
+  margin-right: calc(-1 * env(safe-area-inset-right));
   background: var(--lilla);
   border: var(--line) solid var(--navy);
-  border-left: 0;
-  border-radius: 0 30px 30px 0;
-  box-shadow: 8px 8px 0 rgba(27, 36, 64, 0.28);
+  border-right: 0;
+  border-radius: 30px 0 0 30px;
+  box-shadow: -8px 8px 0 rgba(27, 36, 64, 0.28);
   position: relative;
   z-index: 3;
 }
@@ -329,12 +333,14 @@ button { font: inherit; color: inherit; }
   overscroll-behavior: contain;
   scrollbar-width: none;
   /* posto perche' lo strumento scelto possa sporgere verso il foglio */
-  margin-right: -8px;
-  padding-right: 8px;
+  margin-left: -8px;
+  padding-left: 8px;
 }
 .tools::-webkit-scrollbar { display: none; }
 
-/* Lo strumento e' il disegno, senza bottone intorno. Quello scelto sta su
+/* Lo strumento e' il disegno, senza bottone intorno, con la punta verso il
+   foglio (che sta a sinistra: il disegno, fatto a punta a destra, si
+   specchia). Quello scelto sta su
    una "mattonella" bianca col contorno e scivola un po' verso il foglio,
    come uno strumento preso in mano. */
 .tool {
@@ -360,9 +366,10 @@ button { font: inherit; color: inherit; }
   background: #fff;
   border-color: var(--navy);
   box-shadow: 0 4px 0 var(--navy);
-  transform: translateX(8px);
+  transform: translateX(-8px);
 }
-.tool.on:active { transform: translateX(8px) scale(0.96); }
+.tool.on:active { transform: translateX(-8px) scale(0.96); }
+.tool:not(.foto) .art { transform: scaleX(-1); }
 
 /* la macchina fotografica in cima: ha sempre la sua mattonella */
 .tool.foto {
@@ -579,10 +586,10 @@ button { font: inherit; color: inherit; }
 }
 .btn.gear.on { background: #9edcff; color: var(--navy); }
 
-/* il pannello delle cose da grandi: esce a destra della barra, in basso */
+/* il pannello delle cose da grandi: esce a sinistra della barra, in basso */
 .altro {
   position: absolute;
-  left: calc(100% + 14px);
+  right: calc(100% + 14px);
   bottom: 12px;
   display: flex;
   flex-direction: column;

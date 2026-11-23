@@ -21,9 +21,9 @@ tratto resta dentro quell'area finché non sollevi la penna.
 - tre schermate: i **temi** (con la carta "Continua" e le copertine che l'app
   colora da sola), i **disegni del tema** (quelli gia' colorati si vedono
   colorati) e il **foglio**
-- barra a sinistra, lilla, in due colonne: gli strumenti **disegnati**
+- barra a destra, lilla, in due colonne: gli strumenti **disegnati**
   (un pastello, un pennello, una bomboletta... con la punta del colore scelto)
-  all'estrema sinistra, con la macchina fotografica in cima e annulla /
+  all'estrema destra, con la macchina fotografica in cima e annulla /
   torna ai disegni in fondo; subito accanto i colori grandi (o gli adesivi)
   che scorrono col dito, le misure del tratto e un ingranaggio con le cose da
   grandi
@@ -236,24 +236,25 @@ del tratto, due passate vicine farebbero un pasticcio. Scegliere un colore
 mentre e' in mano l'arcobaleno riporta al pennarello: se lei tocca un colore
 vuole colorare con quello.
 
-## La barra a sinistra: strumenti disegnati e colori grandi
+## La barra a destra: strumenti disegnati e colori grandi
 
-La barra sta **in verticale sulla sinistra**. Sul foglio, che e' largo 7:5, una
+La barra sta **in verticale sulla destra**. Sul foglio, che e' largo 7:5, una
 barra orizzontale rubava altezza proprio dove serve: in verticale il disegno
-viene fuori piu' grande. E sta a **sinistra** perche' la mano che disegna (di
-solito la destra) appoggia il palmo alla sua destra: con la barra di la' il
-palmo finiva sui bottoni.
+viene fuori piu' grande. (E' stata anche a sinistra, per tenerla lontana dal
+palmo della mano destra; e' tornata a destra per scelta. Il palm rejection
+della Pencil, vedi sopra, copre comunque i tocchi del palmo.)
 
 E' un pannello lilla con **due colonne**:
 
-- all'**estrema sinistra gli strumenti**, disegnati sdraiati con la punta
-  verso il foglio (`js/tool-art.js`): pennarello, pastello, pennello, matita,
+- all'**estrema destra gli strumenti**, disegnati sdraiati con la punta
+  verso il foglio (`js/tool-art.js` li disegna a punta a destra, il CSS li
+  specchia): pennarello, pastello, pennello, matita,
   bomboletta, bacchetta dei brillantini, arcobaleno, secchiello, gomma e
   adesivi. Non sono icone a fil di ferro ma oggetti riconoscibili: una bimba
   che non legge sceglie quello che *vede*. In cima la **macchina
   fotografica** salva nelle Foto; in fondo **annulla** (giallo) e **torna ai
   disegni** (verde), grandi;
-- **subito accanto la striscia dei colori** (o degli adesivi, quando si
+- **subito accanto, verso il foglio, la striscia dei colori** (o degli adesivi, quando si
   sceglie la faccina): pastiglie tonde e grandi (50 px) in fila singola, che
   **scorrono col dito**; sotto, fisse, le tre misure del tratto e un
   **ingranaggio** piccolo e smorto.
@@ -261,7 +262,7 @@ E' un pannello lilla con **due colonne**:
 **Le cose da grandi stanno dietro l'ingranaggio**: ricomincia, suoni,
 musica, solo Pencil e schermo intero. Prima erano otto bottoncini sempre in
 vista, tutti uguali, proprio dove la mano cerca i colori. Il pannello si apre
-a destra della barra, con l'icona e il nome, e si chiude toccando fuori.
+a sinistra della barra, con l'icona e il nome, e si chiude toccando fuori.
 
 **La punta degli strumenti e' del colore scelto.** La parte che colora (la
 punta del pennarello, il corpo del pastello, la vernice nel secchiello) segue
@@ -693,7 +694,7 @@ tools/make_icons.py     genera le icone PNG (solo zlib, zero dipendenze)
 - più disegni: Spazio e Festa hanno due pezzi a testa, ne vogliono altri
 - riempimento con sfumatura, o texture tipo glitter per il secchiello
 - adesivi ruotabili/ridimensionabili a due dita
-- in verticale (iPad in piedi) la barra a sinistra stringe molto il foglio: una
+- in verticale (iPad in piedi) la barra a destra stringe molto il foglio: una
   barra orizzontale in basso, solo in quel caso, lo farebbe respirare
 - se vuoi il nativo: la logica delle maschere si ritraduce quasi uguale con
   `CGImage` + un flood fill in Swift, e PencilKit ti dà tratti più fluidi
